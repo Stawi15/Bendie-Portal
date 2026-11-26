@@ -1,0 +1,227 @@
+[
+  {
+    "check": "A1 day chips with All days and counts",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "A2 first day shown in time order",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "A3 All days lists every session with its day",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "A4 search narrows and day counts follow",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "A5 sort by title",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "A6 type filter",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "A7 has-a-conflict filter",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "A8 no-match state with reset",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "B1 inspector beside the table with ?session=",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "C1 switching rows asks first",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "C2 keep editing keeps the edit and address",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "C3 Escape asks first",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "C4 Back asks first and keeps the address",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "C4b address restored",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "C5 sidebar link asks first",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "C6 Cancel asks first",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "C7 discard closes and clears the address",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "C8 a speaker-only change counts as unsaved",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "D1 validation messages",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "E1 Save & add another: next starts at last end, same length and location",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F1 live location conflict before saving",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F2 saved anyway; address now the new session",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F3 both rows flagged",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F4 live speaker conflict",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F5 speaker conflict on the rows after save",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F6 outside the event\u2019s dates",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F7 touching sessions do not conflict",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G1 breakout seeds one room in the summary",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G2 Escape closes only the room dialog",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G3 Done updates the summary",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G4 saved: row shows the breakout",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G5 Manage people available",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G6 people dialog opens",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G6b Escape closes only the people dialog",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G7 switching back to regular asks first",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G8 rooms removed on save",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "I1 deep link opens the session on its day",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "I2 Back closes the inspector and stays on Agenda",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "I3 unknown session: not-found message",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "no page errors (Stawi admin)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "K1 staff: no add or import",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "K2 staff: read-only inspector",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "L1 390px: list, no sideways scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "L2 390px: inspector opens as a sheet",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "Z cleanup: ZZ033 sessions removed (separate run after a dev-server timeout)",
+    "ok": true,
+    "detail": ""
+  }
+]

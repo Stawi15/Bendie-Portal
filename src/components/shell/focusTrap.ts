@@ -28,3 +28,18 @@ export function trapTab(e: React.KeyboardEvent | KeyboardEvent, container: HTMLE
     first.focus();
   }
 }
+
+/**
+ * Feature 033 — moves focus into the most recently opened modal dialog (e.g. a
+ * FormModal opened from the inspector), so its Escape and Tab work straight away.
+ */
+export function focusLatestModal() {
+  window.requestAnimationFrame(() => {
+    // The shell's own sheets (data-shell-chrome) are never the target.
+    const dialogs = document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]:not([data-shell-chrome])');
+    const latest = dialogs[dialogs.length - 1];
+    if (!latest || latest.contains(document.activeElement)) return;
+    const field = latest.querySelector<HTMLElement>('input:not([disabled]), select:not([disabled]), textarea:not([disabled])');
+    (field ?? latest.querySelector<HTMLElement>(FOCUSABLE))?.focus();
+  });
+}
