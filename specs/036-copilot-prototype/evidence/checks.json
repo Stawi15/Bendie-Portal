@@ -12,37 +12,37 @@
   {
     "check": "C3 readiness answer matches the Overview headline",
     "ok": true,
-    "detail": "The event is Ready with warnings.\n\n- 2 sessions clash (same place or a speaker in two places at once) \u2014 fix on the Agenda page.\n- 1 session has no speaker \u2014 Agenda page.\n- 8 speakers have incomplete profiles (3 without a bio, 8 without a photo) \u2014 Speakers page.\n- Hero & Branding not filled in yet.\n\nNothing is blocking, so the event can go ahead, but the clashes are worth sorting first.\n\nOpen Agenda\narrow_forward\nOpen Speakers\narrow_forward\nOpen Hero & Branding\narrow_forward\n\nChecked: readiness"
+    "detail": "Ready with warnings.\n\n- 2 sessions clash (same place or shared speaker) \u2014 fix on the Agenda page.\n- 1 session has no speaker (recommended) \u2014 Agenda page.\n- 8 speakers have incomplete profiles: 3 missing a bio, 8 missing a photo \u2014 Speakers page.\n- Hero & Branding not filled in yet.\n\nNo blocking issues. The clash is the main thing to sort first.\n\nOpen Agenda\narrow_forward\nOpen Speakers\narrow_forward\nOpen Hero & Branding\narrow_forward\n\nChecked: readiness"
   },
   {
     "check": "C4 readiness offers a link to the fix page",
     "ok": true,
-    "detail": "The event is Ready with warnings.\n\n- 2 sessions clash (same place or a speaker in two places at once) \u2014 fix on the Agenda page.\n- 1 session has no speaker \u2014 Agenda page.\n- 8 speakers have incomplete p"
+    "detail": "Ready with warnings.\n\n- 2 sessions clash (same place or shared speaker) \u2014 fix on the Agenda page.\n- 1 session has no speaker (recommended) \u2014 Agenda page.\n- 8 speakers have incomplete profiles: 3 missi"
   },
   {
     "check": "C5 clashes name the same sessions as the Agenda page",
     "ok": true,
-    "detail": "One clash:\n\n- Panel: Moving people and Workshop: Payments are both in Hall A at overlapping times on Wed, 10 Mar 2027 at 10:15.\n\nMove one of them to a different room or time on the Agenda page.\n\nOpen Agenda\narrow_forward\n\nChecked: agenda clashes"
+    "detail": "One clash:\n\n- Panel: Moving people and Workshop: Payments are both in Hall A at overlapping times, Wed 10 Mar 2027, 10:15.\n\nMove one of them to a different room or time on the Agenda page.\n\nOpen Agenda\narrow_forward\n\nChecked: agenda clashes"
   },
   {
-    "check": "C6 speakers without a bio answered from data",
-    "ok": false,
-    "detail": "Three speakers have no bio:\n\n- Priya Nair\n- Tom Becker\n- Yuki Tanaka\n\nYou can add bios on the Speakers page."
+    "check": "C6 speakers without a bio: the real names, from the speakers tool",
+    "ok": true,
+    "detail": "Three speakers have no bio:\n\n- Leila Test, Head of Events, Test Hospitality\n- Maya Test, Founder, Test Ventures\n- Tom Test, MC, Freelance\n\nYou can add bios on the Speakers page.\n\nOpen Speakers\narrow_forward\n\nChecked: speakers"
   },
   {
     "check": "C7 change request refused with a link to the page",
     "ok": true,
-    "detail": "I can't delete anything in this preview. You can remove the lunch session on the Agenda page.\n\nOpen Agenda\narrow_forward\nOpen Planner Overview\narrow_forward"
+    "detail": "I can't delete anything in this preview. You can remove the lunch session yourself on the Agenda page.\n\nOpen Agenda\narrow_forward\nOpen Agenda\narrow_forward\nOpen Bendie Planner\narrow_forward\n\nChecked: pages"
   },
   {
     "check": "C8 draft is labelled and copyable",
     "ok": true,
-    "detail": "edit_note\nDraft, not saved\nCopy\n\nWelcome to the 2027 Global Mobility Summit, where we'll explore how cities, companies and communities can move people and goods more sustainably. Over the next few day"
+    "detail": "edit_note\nDraft, not saved\nCopy\n\nWelcome to the Test Event 2027, taking place 10\u201311 March 2027 at Test Venue, London. We're delighted to have you here for two days of talks, workshops and panels \u2014 enj"
   },
   {
     "check": "C9 Copy puts the draft on the clipboard",
     "ok": true,
-    "detail": "Welcome to the 2027 Global Mobility Summit, where we'll explore how cities, comp"
+    "detail": "Welcome to the Test Event 2027, taking place 10\u201311 March 2027 at Test Venue, Lon"
   },
   {
     "check": "C10 links navigate; the conversation stays",
@@ -56,8 +56,8 @@
   },
   {
     "check": "C12 answers within 5 s",
-    "ok": true,
-    "detail": "[3.8, 2.4, 1.6, 2.6, 1.6]"
+    "ok": false,
+    "detail": "[3.7, 2.9, 3.3, 9.5, 1.7]"
   },
   {
     "check": "no page errors",
