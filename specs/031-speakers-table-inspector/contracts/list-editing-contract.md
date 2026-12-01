@@ -37,3 +37,9 @@ All functions take `client: SupabaseClient<Database>` first and run under the ca
 1. The v1 Speakers page is pixel-identical; only its data calls moved.
 2. Attendees' "Add to speakers" writes exactly what it wrote before (verified by a payload unit test).
 3. No way of leaving with unsaved changes skips the prompt (8 in-app ways plus reload and tab close; see research R5).
+
+## Addendum (Feature 033)
+
+- The address and history logic moved from `SpeakersPageV2` into `useRecordParam(param)` (`src/components/data/useRecordParam.ts`), unchanged in behaviour; Speakers (`speaker`) and Agenda (`session`) use it. See `specs/033-agenda-table-inspector/contracts/agenda-contract.md`.
+- `RightPanel.Portal` now also ignores Escape while another `[role="dialog"][aria-modal="true"]` (not itself) is open.
+- `focusLatestModal()` (`shell/focusTrap.ts`) moves focus into a modal opened from the inspector.
