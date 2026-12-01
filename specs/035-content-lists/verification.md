@@ -24,3 +24,16 @@ Test environment only. Test rows were prefixed ZZ035 and removed through the UI.
 ## Current-layout bugs found (not changed here; to fix on a branch from `main`)
 1. **Emergency contact types:** the current Emergency page offers Police, Ambulance, Fire and Venue. The database's `emergency_contact_type` enum accepts only `general`, `medical` and `security`, checked on test and production read-only. Saving any of the four fails, and the user sees a generic error. The Studio 2.0 inspector offers only the three accepted values (`SAVEABLE_CONTACT_TYPES`).
 2. **News published time:** the current News page converts the stored time to the form via UTC (`toISOString().slice(0, 16)`) but saves it as local time. So opening and re-saving an article outside UTC moves its published time, by 3 hours in Nairobi. The Studio 2.0 inspector uses the local-time helper; N3 confirms there's no shift.
+
+## T017 Review and converge (2026-12-01)
+
+| # | Finding | Severity | Outcome |
+|---|---|---|---|
+| R1 | The FAQs, News, Expo and Emergency modules had no unit tests | Important | Fixed: `content.test.ts` (14 tests: validation, payloads, filters, CSV parsers, the News local-time round trip, saveable emergency types) |
+| R2 | The read-only role wasn't checked | Minor | Checked: event staff editing an FAQ is refused by the database, a clear message shows, and the typed text is kept (X7) |
+| R3 | An unsaved safety-image caption wasn't guarded | Minor | Fixed: `useDirtyGuard` on the caption card. Leaving asks first (X4); after saving it doesn't (X5) |
+| R4 | Expo import gave every row the same position | Minor | Fixed in v2: rows keep their spreadsheet order at the end of the directory, and can be moved straight away (X1–X3). v1 is unchanged |
+
+Browser re-check 9/9 (`evidence/checks-fixes.json`); test rows removed (read-only SQL check). Tests 191; tsc clean; lint 0 errors.
+
+Converge: FR-001–FR-014 all map to code; no tasks appended.

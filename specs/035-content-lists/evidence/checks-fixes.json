@@ -1,0 +1,47 @@
+[
+  {
+    "check": "X1 imported rows keep spreadsheet order",
+    "ok": true,
+    "detail": "['storefront ZZ035 Import One first storefront Exhibitor \u2014 arrow_upward arrow_downward', 'storefront ZZ035 Import Two second storefront Exhibitor \u2014 arrow_upward arrow_downward', 'storefront ZZ035 Import Three third storefront Exhibitor \u2014 arrow_upward arrow_downward']"
+  },
+  {
+    "check": "X2 imported rows can be moved (distinct positions)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "X3 move works after import",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "X4 unsaved caption asks before leaving",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "X5 saved caption leaves without asking",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "X6 cleaned up",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "no page errors (admin)",
+    "ok": true,
+    "detail": "[]"
+  },
+  {
+    "check": "X7 staff save refused by the database; typed text kept",
+    "ok": true,
+    "detail": "You don\u2019t have permission to change this FAQ."
+  },
+  {
+    "check": "no page errors (staff)",
+    "ok": true,
+    "detail": "[]"
+  }
+]

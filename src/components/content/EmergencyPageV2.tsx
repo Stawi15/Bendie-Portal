@@ -12,6 +12,7 @@ import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import { ReorderButtons } from '@/components/data/ReorderButtons';
 import { useRecordParam } from '@/components/data/useRecordParam';
+import { useDirtyGuard } from '@/components/form/DirtyGuard';
 import { RightPanel } from '@/components/shell/RightPanel';
 import { EmergencyContactInspector } from '@/components/entities/EmergencyContactInspector';
 import { nextOrder, reorderWithin, saveOrder } from '@/lib/content/order';
@@ -59,6 +60,8 @@ function ImageCard({
   const [caption, setCaption] = useState(img.caption ?? '');
   const [saving, setSaving] = useState(false);
   const changed = caption.trim() !== (img.caption ?? '');
+  // An edited, unsaved caption is guarded like an inspector (review 035 #3).
+  useDirtyGuard(changed && !saving);
   const save = async () => {
     setSaving(true);
     const { data, error } = await updateEmergencyImageCaption(supabase, img.id, caption);

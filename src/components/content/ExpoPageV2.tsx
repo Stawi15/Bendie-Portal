@@ -35,6 +35,8 @@ import {
  */
 
 const NO_FILTERS: ExpoFilters = { kind: '', allEvents: false };
+/** Spreadsheet row positions of parsed import rows (the row objects are passed back to importRow). */
+const importPositions = new WeakMap<ExpoCsvRow, number>();
 
 function Logo({ s, size = 40 }: { s: ExpoSpace; size?: number }) {
   return s.image_url ? (
@@ -280,8 +282,13 @@ export function ExpoPageV2() {
         templateFilename="expo-template.csv"
         columns={EXPO_CSV_COLUMNS}
         sampleRows={EXPO_CSV_SAMPLES}
-        parseRow={parseExpoCsvRow}
-        importRow={(row) => importExpoRow(supabase, eventId, row, nextOrder(entries))}
+        parseRow={(raw, rowIndex) => {
+          const result = parseExpoCsvRow(raw, rowIndex);
+          if (result.data) importPositions.set(result.data, rowIndex);
+          return result;
+        }}
+        // Each imported row keeps its spreadsheet position at the end of the directory (review 035 #4).
+        importRow={(row) => importExpoRow(supabase, eventId, row, nextOrder(entries) + (importPositions.get(row) ?? 0))}
       />
     </div>
   );
