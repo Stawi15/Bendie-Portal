@@ -34,7 +34,9 @@ type ImageForm = { image_url: string; caption: string; display_order: string };
 const EMPTY_CONTACT: ContactForm = { name: '', phone: '', type: 'general', description: '', location: '', image_url: '', display_order: '0' };
 const EMPTY_IMAGE: ImageForm = { image_url: '', caption: '', display_order: '0' };
 
-const CONTACT_TYPES = ['general', 'police', 'ambulance', 'fire', 'medical', 'security', 'venue'];
+// Only the values the database's `emergency_contact_type` enum accepts (general, medical,
+// security). The list used to offer police/ambulance/fire/venue too, which failed on save.
+const CONTACT_TYPES = ['general', 'medical', 'security'];
 const TYPE_COLOR: Record<string, string> = {
   general: 'bg-surface-container-low text-on-surface-variant',
   police: 'bg-blue-100 text-blue-700',
