@@ -1,0 +1,112 @@
+'use client';
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import type { CopilotLink, CopilotMessage, CopilotReply } from '@/lib/ai/shared';
+
+/*
+ * Feature 036 — Copilot state for one event (Studio 2.0 layout). Lives in the event
+ * workspace, so the conversation survives moving between the event's pages; it is
+ * cleared on reload. Asks the server whether the Copilot is on for this event.
+ */
+
+export type ShownMessage = CopilotMessage & { links?: CopilotLink[]; isDraft?: boolean; tools?: string[] };
+
+type Ctx = {
+  enabled: boolean;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  messages: ShownMessage[];
+  pending: boolean;
+  failed: false | 'busy' | 'unavailable';
+  send: (text: string) => Promise<void>;
+  retry: () => Promise<void>;
+  clear: () => void;
+  page: string | null;
+};
+
+const CopilotCtx = createContext<Ctx | null>(null);
+export const useCopilot = () => useContext(CopilotCtx);
+
+export function CopilotProvider({ eventId, children }: { eventId: string; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const page = pathname.split('/').filter(Boolean)[3] ?? null;
+  const [enabled, setEnabled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<ShownMessage[]>([]);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState<false | 'busy' | 'unavailable'>(false);
+  const inflight = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setMessages([]);
+    setEnabled(false);
+    fetch(`/api/events/${eventId}/copilot`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((j: { enabled?: boolean }) => !cancelled && setEnabled(j.enabled === true))
+      .catch(() => !cancelled && setEnabled(false));
+    return () => {
+      cancelled = true;
+      inflight.current?.abort();
+    };
+  }, [eventId]);
+
+  const ask = useCallback(
+    async (history: ShownMessage[]) => {
+      inflight.current?.abort();
+      const controller = new AbortController();
+      inflight.current = controller;
+      setPending(true);
+      setFailed(false);
+      try {
+        const res = await fetch(`/api/events/${eventId}/copilot`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })), page }),
+          signal: controller.signal,
+        });
+        if (res.status === 429) {
+          setFailed('busy');
+          return;
+        }
+        if (!res.ok) throw new Error(String(res.status));
+        const r = (await res.json()) as CopilotReply;
+        setMessages((m) => [...m, { role: 'assistant', content: r.reply, links: r.links, isDraft: r.isDraft, tools: r.tools.map((t) => t.name) }]);
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') setFailed('unavailable');
+      } finally {
+        if (inflight.current === controller) setPending(false);
+      }
+    },
+    [eventId, page]
+  );
+
+  const send = useCallback(
+    async (text: string) => {
+      const content = text.trim();
+      if (!content || pending) return;
+      const next = [...messages, { role: 'user' as const, content }];
+      setMessages(next);
+      await ask(next);
+    },
+    [messages, pending, ask]
+  );
+
+  const retry = useCallback(async () => {
+    if (messages.length && messages[messages.length - 1].role === 'user') await ask(messages);
+  }, [messages, ask]);
+
+  const clear = useCallback(() => {
+    inflight.current?.abort();
+    setMessages([]);
+    setFailed(false);
+    setPending(false);
+  }, []);
+
+  const value = useMemo(
+    () => ({ enabled, open, setOpen, messages, pending, failed, send, retry, clear, page }),
+    [enabled, open, messages, pending, failed, send, retry, clear, page]
+  );
+  return <CopilotCtx.Provider value={value}>{children}</CopilotCtx.Provider>;
+}
