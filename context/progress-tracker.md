@@ -6,7 +6,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ---
 
-## Feature 033 — Agenda Table and Session Inspector 🔶 Built (2026-12-01) — verified; /review and converge pending
+## Feature 033 — Agenda Table and Session Inspector ✅ Built (2026-12-01) — verified, /review ✅ (fixes R1, R1b, R2), converged ✅, merged into `redesign`
 
 Spec/plan/tasks: `specs/033-agenda-table-inspector/`. Branch `033-agenda-table-inspector` (from `redesign`). Roadmap doc 36, Phase 3 (second half).
 
