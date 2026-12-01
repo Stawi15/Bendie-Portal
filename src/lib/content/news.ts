@@ -3,9 +3,8 @@
  * shown on every event. The app reads published_at newest first (display_order is
  * unused for news). CSV columns and parser moved verbatim.
  *
- * Times: the Studio 2.0 inspector uses the local-time helpers below. The current
- * layout keeps its own UTC conversion (a known bug: re-saving outside UTC shifts the
- * published time), to be fixed on a branch from main — not changed here.
+ * Times are edited in local time in both layouts (the current layout's UTC conversion,
+ * which shifted the published time on re-save, was fixed in fix-emergency-types-news-time).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getField, parseFlexibleBoolean, parseFlexibleDate, type ColumnSpec, type RowResult } from '../csvImport';

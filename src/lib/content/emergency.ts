@@ -19,14 +19,15 @@ export type EmergencyImage = { id: string; image_url: string; caption: string | 
 export type EmergencyContactInput = { name: string; phone: string; type: string; description: string; location: string; image_url: string };
 export const EMPTY_EMERGENCY_CONTACT: EmergencyContactInput = { name: '', phone: '', type: 'general', description: '', location: '', image_url: '' };
 
-/** The current layout's list (unchanged). Only some of these are accepted by the database. */
-export const CONTACT_TYPES = ['general', 'police', 'ambulance', 'fire', 'medical', 'security', 'venue'];
 /**
  * The values the database's `emergency_contact_type` enum accepts (checked on the test
- * and production databases, 2026-12-01). The Studio 2.0 inspector offers only these;
- * the current layout's extra options fail on save — flagged for a fix on `main`.
+ * and production databases, 2026-12-01). Both layouts offer only these; the current
+ * layout used to offer police/ambulance/fire/venue too, which failed on save (fixed on
+ * `main` in fix-emergency-types-news-time).
  */
 export const SAVEABLE_CONTACT_TYPES = ['general', 'medical', 'security'];
+/** The current layout's list — now the same accepted values. */
+export const CONTACT_TYPES = SAVEABLE_CONTACT_TYPES;
 export const CONTACT_TYPE_LABEL = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export const CONTACT_TYPE_ICON: Record<string, string> = {
   general: 'call',

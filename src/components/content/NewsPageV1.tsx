@@ -33,17 +33,26 @@ import {
 } from '@/lib/content/news';
 
 /* Feature 035 — the News page in the current layout (v1): today's page, moved from the
- * route unchanged apart from its data calls and rules (src/lib/content/news.ts). Its own
- * toLocal/nowLocal (UTC) are kept as they are; see the note in news.ts. */
+ * route unchanged apart from its data calls and rules (src/lib/content/news.ts). */
 
 type NewsForm = NewsInput;
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * ISO → `datetime-local` value in the browser's LOCAL time. This used
+ * `toISOString().slice(0, 16)` (UTC) while saving parses the input as local time, so
+ * outside UTC, opening and re-saving an article shifted its published time (the same
+ * fix the Agenda got in Feature 016; also fixed on `main`).
+ */
 function toLocal(iso: string | null) {
   if (!iso) return '';
-  return new Date(iso).toISOString().slice(0, 16);
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 function nowLocal() {
-  return new Date().toISOString().slice(0, 16);
+  return toLocal(new Date().toISOString());
 }
 
 const emptyForm = (): NewsForm => ({
