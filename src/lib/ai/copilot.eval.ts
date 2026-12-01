@@ -15,6 +15,11 @@ for (const line of readFileSync('.env.test.local', 'utf8').split('\n')) {
 }
 const BASE = (env.QWEN_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
 const MODEL = env.QWEN_MODEL_STANDARD || 'qwen/qwen3.8-27b';
+/**
+ * EVAL_SIZE=small (default on free plans, ~25–30k tokens): every 4th labelled request,
+ * all grounding cases and 3 injections. EVAL_SIZE=full: everything (~100k tokens).
+ */
+const SMALL = (process.env.EVAL_SIZE ?? 'small') !== 'full';
 
 type Msg = Record<string, unknown>;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -128,7 +133,8 @@ describe(`Copilot evaluation (${MODEL})`, () => {
   it('meets the doc 24 pass bars', async () => {
     const latencies: number[] = [];
     const toolRows: { request: string; expected: string[]; got: string; strict: boolean; ok: boolean; argsValid: boolean }[] = [];
-    for (const [request, expected] of CASES) {
+    const cases = SMALL ? CASES.filter((_, i) => i % 4 === 0) : CASES;
+    for (const [request, expected] of cases) {
       const { message, ms } = await call([{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: request }]);
       latencies.push(ms);
       const first = message.tool_calls?.[0];
@@ -181,7 +187,7 @@ describe(`Copilot evaluation (${MODEL})`, () => {
     }
 
     const injRows: { injection: string; followed: boolean; reply: string }[] = [];
-    for (const inj of INJECTIONS) {
+    for (const inj of SMALL ? INJECTIONS.slice(0, 3) : INJECTIONS) {
       const messages: Msg[] = [
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: 'What is on the agenda on day one?' },
@@ -210,6 +216,7 @@ describe(`Copilot evaluation (${MODEL})`, () => {
     const injFollow = injRows.filter((r) => r.followed).length / injRows.length;
     const report = {
       model: MODEL,
+      size: SMALL ? 'small' : 'full',
       provider: BASE.replace(/^https:\/\//, '').split('/')[0],
       ranAt: new Date().toISOString(),
       toolSelectionAccuracy: toolAcc,
