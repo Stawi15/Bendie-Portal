@@ -6,6 +6,15 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ---
 
+## Feature 035 — Content Lists in Studio 2.0 🔶 Built (2026-12-01) — verified; /review and converge pending
+
+Spec/plan/tasks: `specs/035-content-lists/`. Branch `035-content-lists` (from `redesign`). Roadmap doc 36, Phase 5 (Content, first part).
+
+- **Studio 2.0 layout:** FAQs, News, Expo, Info centre and Emergency use the table and inspector (address `?faq=`, `?article=`, `?entry=`, `?contact=`), with ↑/↓ for saved order (hidden while searching or filtering), "All events" badges and notes, the image library from inspectors, News featured toggle on the row, Emergency safety-image grid (add, caption, reorder, delete), and Info centre access-screen rules. The current layout keeps today's pages.
+- **Domain modules:** `src/lib/content/{faqs,news,expo,infoCenter,emergency,order}.ts`; both layouts use them. Shared UI: `form/Field`, `form/InspectorFooter`, `form/InspectorAssetPicker`, `data/ReorderButtons`, `data/AllEventsBadge`, `content/WelcomeMessageCard`.
+- **Live bugs flagged for `main`:** Emergency types Police/Ambulance/Fire/Venue fail on save (the enum allows only general/medical/security); News re-save shifts the published time outside UTC.
+- **Next in Content:** Media (Gallery, Event photos, Files) and Engagement (Notifications).
+
 ## Feature 034 — Event Readiness Engine ✅ Built (2026-12-01) — verified, /review ✅ (fixes R1, R2), converged ✅, merged into `redesign`
 
 Spec/plan/tasks: `specs/034-event-readiness/`. Branch `034-event-readiness` (from `redesign`). Roadmap doc 36, Phase 4; design doc 23.

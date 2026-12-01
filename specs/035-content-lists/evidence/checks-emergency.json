@@ -1,0 +1,57 @@
+[
+  {
+    "check": "M1 required message",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "M2 added at the end with type badge",
+    "ok": true,
+    "detail": "['shield Security ZZ035 Police 10111 arrow_upward arrow_downward']"
+  },
+  {
+    "check": "M3 type filter",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "M4 move up",
+    "ok": true,
+    "detail": "['shield Security ZZ035 Police 10111 arrow_upward arrow_downward', 'shield Security Test Venue Security +254700000000 arrow_upward arrow_downward']"
+  },
+  {
+    "check": "M5 contact deleted",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "M6 image required",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "M7 two images added",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "M8 image move up",
+    "ok": true,
+    "detail": "ZZ035 map one"
+  },
+  {
+    "check": "M9 caption edited",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "M10 images cleaned up",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]"
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "check": "E1 table with filters and order",
+    "ok": false,
+    "detail": "0"
+  },
+  {
+    "check": "E2 Save and add another keeps sponsor, clears the name",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "E3 All events note appears",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "E4 both added at the end",
+    "ok": true,
+    "detail": "['storefront ZZ035 Sponsor A workspace_premium Sponsor arrow_upward arrow_downward', 'storefront ZZ035 Sponsor B workspace_premium Sponsor arrow_upward arrow_downward']"
+  },
+  {
+    "check": "E5 sponsor filter; order hidden while filtered",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "E6 move up",
+    "ok": true,
+    "detail": "['storefront ZZ035 Sponsor B workspace_premium Sponsor arrow_upward arrow_downward', 'storefront ZZ035 Sponsor A workspace_premium Sponsor arrow_upward arrow_downward']"
+  },
+  {
+    "check": "E7 image library: Escape closes only the picker",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "E8 cleaned up",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]"
+  }
+]

@@ -1,0 +1,350 @@
+[
+  {
+    "check": "M1 required message",
+    "ok": true,
+    "detail": "",
+    "page": "emergency"
+  },
+  {
+    "check": "M2 added at the end with type badge",
+    "ok": true,
+    "detail": "['shield Security ZZ035 Police 10111 arrow_upward arrow_downward']",
+    "page": "emergency"
+  },
+  {
+    "check": "M3 type filter",
+    "ok": true,
+    "detail": "",
+    "page": "emergency"
+  },
+  {
+    "check": "M4 move up",
+    "ok": true,
+    "detail": "['shield Security ZZ035 Police 10111 arrow_upward arrow_downward', 'shield Security Test Venue Security +254700000000 arrow_upward arrow_downward']",
+    "page": "emergency"
+  },
+  {
+    "check": "M5 contact deleted",
+    "ok": true,
+    "detail": "",
+    "page": "emergency"
+  },
+  {
+    "check": "M6 image required",
+    "ok": true,
+    "detail": "",
+    "page": "emergency"
+  },
+  {
+    "check": "M7 two images added",
+    "ok": true,
+    "detail": "",
+    "page": "emergency"
+  },
+  {
+    "check": "M8 image move up",
+    "ok": true,
+    "detail": "ZZ035 map one",
+    "page": "emergency"
+  },
+  {
+    "check": "M9 caption edited",
+    "ok": true,
+    "detail": "",
+    "page": "emergency"
+  },
+  {
+    "check": "M10 images cleaned up",
+    "ok": true,
+    "detail": "",
+    "page": "emergency"
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]",
+    "page": "emergency"
+  },
+  {
+    "check": "E1 table with filters and order",
+    "ok": false,
+    "detail": "0",
+    "page": "expo"
+  },
+  {
+    "check": "E2 Save and add another keeps sponsor, clears the name",
+    "ok": true,
+    "detail": "",
+    "page": "expo"
+  },
+  {
+    "check": "E3 All events note appears",
+    "ok": true,
+    "detail": "",
+    "page": "expo"
+  },
+  {
+    "check": "E4 both added at the end",
+    "ok": true,
+    "detail": "['storefront ZZ035 Sponsor A workspace_premium Sponsor arrow_upward arrow_downward', 'storefront ZZ035 Sponsor B workspace_premium Sponsor arrow_upward arrow_downward']",
+    "page": "expo"
+  },
+  {
+    "check": "E5 sponsor filter; order hidden while filtered",
+    "ok": true,
+    "detail": "",
+    "page": "expo"
+  },
+  {
+    "check": "E6 move up",
+    "ok": true,
+    "detail": "['storefront ZZ035 Sponsor B workspace_premium Sponsor arrow_upward arrow_downward', 'storefront ZZ035 Sponsor A workspace_premium Sponsor arrow_upward arrow_downward']",
+    "page": "expo"
+  },
+  {
+    "check": "E7 image library: Escape closes only the picker",
+    "ok": true,
+    "detail": "",
+    "page": "expo"
+  },
+  {
+    "check": "E8 cleaned up",
+    "ok": true,
+    "detail": "",
+    "page": "expo"
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]",
+    "page": "expo"
+  },
+  {
+    "check": "F1 table with search, section filter, order column",
+    "ok": true,
+    "detail": "3",
+    "page": "faqs"
+  },
+  {
+    "check": "F2 filtered by section; Add uses the section",
+    "ok": true,
+    "detail": "General",
+    "page": "faqs"
+  },
+  {
+    "check": "F3 new FAQ starts in that section",
+    "ok": true,
+    "detail": "",
+    "page": "faqs"
+  },
+  {
+    "check": "F4 required messages",
+    "ok": true,
+    "detail": "",
+    "page": "faqs"
+  },
+  {
+    "check": "F5 added at the end of its section",
+    "ok": true,
+    "detail": "['Is there Wi-Fi? Yes, details at registration. General arrow_upward arrow_downward', 'ZZ035 question one Answer one General arrow_upward arrow_downward']",
+    "page": "faqs"
+  },
+  {
+    "check": "F6 move up within the section",
+    "ok": true,
+    "detail": "['ZZ035 question one Answer one General arrow_upward arrow_downward', 'Is there Wi-Fi? Yes, details at registration. General arrow_upward arrow_downward']",
+    "page": "faqs"
+  },
+  {
+    "check": "F7 unsaved-changes guard",
+    "ok": true,
+    "detail": "",
+    "page": "faqs"
+  },
+  {
+    "check": "F8 saved; order kept",
+    "ok": true,
+    "detail": "",
+    "page": "faqs"
+  },
+  {
+    "check": "F9 order controls hidden while searching",
+    "ok": true,
+    "detail": "",
+    "page": "faqs"
+  },
+  {
+    "check": "F10 deleted and closed",
+    "ok": true,
+    "detail": "",
+    "page": "faqs"
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]",
+    "page": "faqs"
+  },
+  {
+    "check": "I1 welcome card and contacts table",
+    "ok": false,
+    "detail": "None",
+    "page": "info"
+  },
+  {
+    "check": "I2 two contacts in a group, in order",
+    "ok": true,
+    "detail": "['Z ZZ035 Desk A 0700 ZZ Group No arrow_upward arrow_downward', 'Z ZZ035 Desk B 0700 ZZ Group No arrow_upward arrow_downward']",
+    "page": "info"
+  },
+  {
+    "check": "I3 move up within the group",
+    "ok": true,
+    "detail": "",
+    "page": "info"
+  },
+  {
+    "check": "I4 access screen needs phone or email",
+    "ok": true,
+    "detail": "",
+    "page": "info"
+  },
+  {
+    "check": "I5 public-visibility warning",
+    "ok": true,
+    "detail": "",
+    "page": "info"
+  },
+  {
+    "check": "I7 exactly one access-screen contact",
+    "ok": true,
+    "detail": "",
+    "page": "info"
+  },
+  {
+    "check": "I9 cleaned up",
+    "ok": true,
+    "detail": "",
+    "page": "info"
+  },
+  {
+    "check": "info",
+    "ok": false,
+    "detail": "exception: Locator.input_value: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_placeholder(\"Bullet text\").first\n",
+    "page": "info"
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]",
+    "page": "info"
+  },
+  {
+    "check": "N1 Save and add another keeps themes, clears title",
+    "ok": true,
+    "detail": "",
+    "page": "news"
+  },
+  {
+    "check": "N2 saved; newest first ordering",
+    "ok": true,
+    "detail": "",
+    "page": "news"
+  },
+  {
+    "check": "N3 published time unchanged after re-save (no time-zone shift)",
+    "ok": true,
+    "detail": "2027-03-01T10:30",
+    "page": "news"
+  },
+  {
+    "check": "N4 feature from the row",
+    "ok": true,
+    "detail": "",
+    "page": "news"
+  },
+  {
+    "check": "N5 featured filter",
+    "ok": true,
+    "detail": "",
+    "page": "news"
+  },
+  {
+    "check": "N6 cleaned up",
+    "ok": true,
+    "detail": "",
+    "page": "news"
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]",
+    "page": "news"
+  },
+  {
+    "check": "P faqs: 390px, no sideways scroll",
+    "ok": true,
+    "detail": "390",
+    "page": "phone"
+  },
+  {
+    "check": "P news: 390px, no sideways scroll",
+    "ok": true,
+    "detail": "390",
+    "page": "phone"
+  },
+  {
+    "check": "P expo: 390px, no sideways scroll",
+    "ok": true,
+    "detail": "390",
+    "page": "phone"
+  },
+  {
+    "check": "P info-center: 390px, no sideways scroll",
+    "ok": true,
+    "detail": "390",
+    "page": "phone"
+  },
+  {
+    "check": "P emergency: 390px, no sideways scroll",
+    "ok": true,
+    "detail": "390",
+    "page": "phone"
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]",
+    "page": "phone"
+  },
+  {
+    "check": "W1 welcome card and contacts heading",
+    "ok": true,
+    "detail": "",
+    "page": "welcome"
+  },
+  {
+    "check": "W2 shows the shared default when the event has none",
+    "ok": true,
+    "detail": "",
+    "page": "welcome"
+  },
+  {
+    "check": "W3 saving creates the event\u2019s own version",
+    "ok": true,
+    "detail": "",
+    "page": "welcome"
+  },
+  {
+    "check": "W4 revert removes it",
+    "ok": true,
+    "detail": "",
+    "page": "welcome"
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]",
+    "page": "welcome"
+  }
+]
