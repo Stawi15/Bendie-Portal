@@ -26,6 +26,6 @@ type ReadinessSummary = { eventId: string; headline: Headline; blocking: number;
 - `summarize(report): ReadinessSummary`.
 - `RULES`: the registry (the ids are stable; the Copilot will refer to them).
 
-Rule ids in batch 1: `event.basics`, `attendees.has_access`, `attendees.email`, `programme.sessions`, `programme.overlaps`, `programme.speakers_on_sessions`, `speakers.profiles`, `content.emergency`, `content.<section>`, `networking.select_options`, `planner.provisioned`, `planner.participants`, `planner.flights`, `planner.hotels`, `planner.transport`, `event.app_timezone`, `visibility.public`.
+Rule ids in batch 1: `event.basics`, `attendees.has_access`, `attendees.email`, `programme.sessions`, `programme.overlaps`, `programme.speakers_on_sessions`, `speakers.profiles`, `content.emergency`, `content.<section>`, `networking.select_options`, `planner.provisioned`, `planner.participants`, `planner.flights`, `planner.hotels`, `planner.transport`, `planner.tasks`, `planner.checklist`, `planner.vendors`, `planner.production`, `event.app_timezone`, `visibility.public`.
 
 Deferred (listed in the report docs, not evaluated): `planner.basics_drift`, `planner.identity_gaps`, `attendees.access_codes`.

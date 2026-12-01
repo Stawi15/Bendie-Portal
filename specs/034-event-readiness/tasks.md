@@ -24,4 +24,4 @@
 - [X] T011 Comparison against today's Dashboard on every test event; seeded issues; three roles; Overview vs list headlines; fix links; 390 px — SC-001–SC-005, SC-007
 - [X] T012 Walk-through v1 unchanged and v2 same access — SC-006
 - [X] T013 Docs: ui-registry (/imprint), progress tracker, verification.md
-- [ ] T014 /review, converge, merge to `redesign`
+- [X] T014 /review, converge, merge to `redesign`

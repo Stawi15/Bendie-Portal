@@ -38,3 +38,15 @@ Intended differences: any app role now counts (staff-only events pass), and a mi
 - **v1:** 252/252 visits, 0 access differences. Screenshots: 95 same, 1 differs only by the order of two activity-feed entries logged at the same time (data).
 - **v2:** 252/252 visits, 0 access differences.
 - 0 timeouts in any run.
+
+## T014 Review and converge (2026-12-01)
+
+| # | Finding | Severity | Outcome |
+|---|---|---|---|
+| R1 | The v2 Overview lacked four Planner reminders that today's Dashboard shows: outstanding tasks, unsourced checklist items, vendor items not on site, and an empty production schedule | Important | Fixed: `planner.tasks`, `planner.checklist`, `planner.vendors` (logistics) and `planner.production` (programme), all recommended. Each applies only when its module is in use, as on the Dashboard; a module with nothing in it is not applicable |
+| R2 | The networking content item said "No question rows yet" | Minor | Fixed on the Overview only ("No networking questions yet"); the Dashboard keeps its wording |
+| R3 | Org Home makes two summary requests (the list and the Next milestone card) | Minor | Deferred to the Phase 5 org workspace rebuild |
+
+Re-check: 20/20 readiness tests (167 in total); lint 0 errors / 28 warnings; tsc clean. The live Tester report shows Checklist and Vendors as not applicable (nothing in them yet); Tasks and Production don't appear because those modules aren't chosen. The Summit networking wording is updated. The rule-only changes don't touch v1, so the walk-through wasn't repeated.
+
+Converge: FR-001–FR-015 all map to code; FR-007 deferred rules are listed in `rules.ts` (`DEFERRED_RULES`) and in the contract; no tasks appended.

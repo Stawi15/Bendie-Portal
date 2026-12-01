@@ -12,6 +12,7 @@ import { findConflicts, sessionSpeakerIds, toConflictInput } from '../agenda';
 import { isPlannerProvisioningStale } from '../plannerProvisioningStaleness';
 import { ALWAYS_RECOMMENDED, SECTION_CHECKS } from './sections';
 import type { Area, ReadinessData, ReadinessRule } from './types';
+import type { PlannerReadinessCounts } from '../plannerReadinessCounts';
 
 export const DEFERRED_RULES = ['planner.basics_drift', 'planner.identity_gaps', 'attendees.access_codes'];
 
@@ -283,6 +284,30 @@ function coverageRule(id: string, title: string, why: string, section: string, k
   };
 }
 
+type CountKey = keyof PlannerReadinessCounts;
+
+/** "n of total still open" — not applicable while there's nothing in the module. */
+function outstandingRule(id: string, area: Area, title: string, why: string, section: string, totalKey: CountKey, openKey: CountKey, issueTitle: (n: number) => string, doneText: string): ReadinessRule {
+  return {
+    id,
+    area,
+    product: 'planner',
+    title,
+    why,
+    fix: { section },
+    severity: 'recommended',
+    appliesWhen: (d) => isPlannerEvent(d) && plannerReady(d) && shown(d, section),
+    check: (d) => {
+      if (!d.planner) return { status: 'not_available', detail: d.planner === undefined ? 'Shown on the event Overview' : undefined };
+      const total = d.planner[totalKey];
+      const open = d.planner[openKey];
+      if (total === null || open === null) return { status: 'not_available' };
+      if (total === 0) return { status: 'not_applicable' };
+      return open > 0 ? { status: 'issue', count: open, total, title: issueTitle(open) } : { status: 'done', detail: doneText };
+    },
+  };
+}
+
 const PLANNER_RULES: ReadinessRule[] = [
   {
     id: 'planner.participants',
@@ -303,9 +328,32 @@ const PLANNER_RULES: ReadinessRule[] = [
   coverageRule('planner.flights', 'Flights', 'Arrival and departure times drive pick-ups and rooming.', 'planner-logistics', 'flightsCovered', 'flight'),
   coverageRule('planner.hotels', 'Hotels', 'Everyone staying over needs a booking on file.', 'planner-logistics', 'hotelsCovered', 'hotel booking'),
   coverageRule('planner.transport', 'Ground transport', 'Participants without a vehicle may be left at the airport.', 'planner-logistics', 'groundTransportAssigned', 'ground transport'),
+  // The Planner reminders today's Dashboard shows (review 034 #1), as counts.
+  outstandingRule('planner.tasks', 'logistics', 'Planner tasks', 'Open tasks are work the team still has to do before the event.', 'planner-tasks', 'tasksTotal', 'tasksOutstanding', (n) => `${n} task${n === 1 ? '' : 's'} not yet completed`, 'All tasks completed'),
+  outstandingRule('planner.checklist', 'logistics', 'Checklist', 'Unsourced items may be missing on the day.', 'planner-checklist', 'checklistTotal', 'checklistUnsourced', (n) => `${n} checklist item${n === 1 ? '' : 's'} not yet sourced`, 'Every item sourced'),
+  outstandingRule('planner.vendors', 'logistics', 'Vendors', 'Vendor items that aren’t on site yet can hold up setup.', 'planner-vendors', 'vendorsTotal', 'vendorsNotOnSite', (n) => `${n} vendor item${n === 1 ? '' : 's'} not yet on site`, 'Every vendor item on site'),
+  {
+    id: 'planner.production',
+    area: 'programme',
+    product: 'planner',
+    title: 'Production schedule',
+    why: 'The run of show tells the crew what happens on stage and when.',
+    fix: { section: 'planner-production' },
+    severity: 'recommended',
+    appliesWhen: (d) => isPlannerEvent(d) && plannerReady(d) && shown(d, 'planner-production'),
+    check: (d) => {
+      if (!d.planner) return { status: 'not_available', detail: d.planner === undefined ? 'Shown on the event Overview' : undefined };
+      const n = d.planner.productionTotal;
+      if (n === null) return { status: 'not_available' };
+      return n > 0 ? { status: 'done', count: n, detail: plural(n, 'production session') } : { status: 'issue', count: 0, title: 'No production sessions yet' };
+    },
+  },
 ];
 
 // ─── Section content (today's Dashboard check map) ──────────────────────────
+
+/** Clearer nouns than the Dashboard's internal ones (review 034 #2); the Dashboard keeps its own. */
+const NOUN_OVERRIDE: Record<string, string> = { networking: 'networking questions' };
 
 /** Sections covered by a dedicated rule above, or not scored. */
 const DEDICATED = new Set(['agenda', 'emergency', 'members']);
@@ -329,7 +377,8 @@ const SECTION_RULES: ReadinessRule[] = EVENT_SECTIONS.filter((s) => {
     if (c.kind !== 'count') return { status: 'not_applicable' as const };
     const n = d.counts[c.table];
     if (n === null || n === undefined) return { status: 'not_available' as const };
-    return n > 0 ? { status: 'done' as const, count: n, detail: `${n} ${c.noun}` } : { status: 'issue' as const, count: 0, detail: `No ${c.noun} yet` };
+    const noun = NOUN_OVERRIDE[s.key] ?? c.noun;
+    return n > 0 ? { status: 'done' as const, count: n, detail: `${n} ${noun}` } : { status: 'issue' as const, count: 0, detail: `No ${noun} yet` };
   },
 }));
 

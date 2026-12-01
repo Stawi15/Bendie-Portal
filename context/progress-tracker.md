@@ -6,11 +6,11 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ---
 
-## Feature 034 — Event Readiness Engine 🔶 Built (2026-12-01) — verified; /review and converge pending
+## Feature 034 — Event Readiness Engine ✅ Built (2026-12-01) — verified, /review ✅ (fixes R1, R2), converged ✅, merged into `redesign`
 
 Spec/plan/tasks: `specs/034-event-readiness/`. Branch `034-event-readiness` (from `redesign`). Roadmap doc 36, Phase 4; design doc 23.
 
-- **One rule registry** (`src/lib/readiness/`): batch 1 (event basics, app users, members without email, sessions, agenda clashes via the Agenda conflict rules, sessions without a speaker, speaker profiles, emergency contacts, module content, choice questions without options, Planner setup and coverage, app time zone, visibility). Deterministic; computed on the server as the signed-in person; "Not available" instead of "missing" when data isn't readable; a failing rule shows "Couldn't check".
+- **One rule registry** (`src/lib/readiness/`): batch 1 (event basics, app users, members without email, sessions, agenda clashes via the Agenda conflict rules, sessions without a speaker, speaker profiles, emergency contacts, module content, choice questions without options, Planner setup and coverage, app time zone, visibility; Planner tasks, checklist, vendors and production reminders). Deterministic; computed on the server as the signed-in person; "Not available" instead of "missing" when data isn't readable; a failing rule shows "Couldn't check".
 - **Routes:** `GET /api/events/[eventId]/readiness` (full report) and `POST /api/readiness/summary` (headlines for up to 200 events in one request).
 - **Studio 2.0 layout only:** the event Overview shows the headline (Not ready / Ready with warnings / Ready), per-area counts, What's next, issues with why and Fix links; the organisation Home/Events lists and the Next milestone card show the headline instead of "N of 8". The current layout keeps today's Dashboard and lists.
 - **Shared:** the Dashboard's section checks moved to `readiness/sections.ts`; the Planner readiness counts moved to `src/lib/plannerReadinessCounts.ts` (route output unchanged).

@@ -156,6 +156,24 @@ describe('rules', () => {
   });
 });
 
+describe('review fixes', () => {
+  const ok = event({ planner_provisioning_status: 'succeeded' });
+  const base = { peopleTotal: 2, flightsCovered: 2, hotelsCovered: 2, groundTransportAssigned: 2, tasksTotal: 5, tasksOutstanding: 2, checklistTotal: 0, checklistUnsourced: 0, vendorsTotal: 3, vendorsNotOnSite: 0, productionTotal: 0 };
+  it('Planner reminders from today’s Dashboard: tasks, checklist, vendors, production', () => {
+    const rep = evaluateReadiness(data({ event: ok, planner: base }));
+    const by = (id: string) => rep.results.find((r) => r.id === id);
+    expect(by('planner.tasks')).toMatchObject({ status: 'issue', count: 2, total: 5, title: '2 tasks not yet completed' });
+    expect(by('planner.checklist')?.status).toBe('not_applicable');
+    expect(by('planner.vendors')).toMatchObject({ status: 'done', detail: 'Every vendor item on site' });
+    expect(by('planner.production')).toMatchObject({ status: 'issue', title: 'No production sessions yet', area: 'programme' });
+    expect(by('planner.tasks')?.fix).toEqual({ section: 'planner-tasks' });
+  });
+  it('networking content says networking questions', () => {
+    const d = data({ event: event({ portal_setup_modules: ['networking'] }), counts: { ...data().counts, event_interest_options: 0 } });
+    expect(result(d, 'content.networking')?.detail).toBe('No networking questions yet');
+  });
+});
+
 describe('isolation', () => {
   it('a rule that throws shows Couldn’t check and the rest still runs', () => {
     const boom: ReadinessRule = { id: 'x.boom', area: 'setup', product: 'both', title: 'Boom', why: 'w', fix: null, severity: 'blocking', check: () => { throw new Error('x'); } };
