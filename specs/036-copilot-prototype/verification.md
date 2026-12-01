@@ -41,3 +41,18 @@ The first run scored 87.5%. The prompt was then tightened: change requests alway
 ## Not covered
 - Phone width and keyboard-only use of the drawer weren't scripted separately (it is full-width below 640 px).
 - Kill switch off and an organisation not on the list: covered by code (`isCopilotEnabledFor`; the route returns 403 and the button is hidden), but not run in the browser, because all test events are in the allowed organisation.
+
+## T009 Review and converge (2026-12-01)
+
+| # | Finding | Severity | Outcome |
+|---|---|---|---|
+| R1 | "Switched off" wasn't tested in the browser | Important | Checked on a build started with `AI_ENABLED=false`: no Copilot button (K1); `GET` reports disabled and `POST` returns 403 (K2) |
+| R2 | Phone width and keyboard use weren't tested | Minor | At 390 px the button is visible, and Enter opens a full-width drawer with focus in the input, no sideways scrolling (P1–P3). Escape closes it and returns focus to the button (P5). **P4** (a keyboard question answered with a link) hit the provider's daily cap and showed the new "busy" message; it is to be rerun |
+| R3 | The drawer covered a docked inspector | Minor | Fixed: the drawer sits beside it at ≥1280 px (D1, `evidence/copilot-beside-inspector.png`) |
+| R4 | Drafts could invent facts about a named person or session | Important | Fixed: `draftNeedsData` (a name, quotes or event nouns), and such drafts go through the grounding rule. Unit tested; two evaluation cases added ("Draft a bio for Leila Test", "Draft a reminder for the opening keynote"). Their live run is pending (see below) |
+
+Also: focus returns to the Copilot button when the drawer closes. The evaluation now paces on the provider's counters, with a 60 s limit per request.
+
+**Provider limit reached (free plan):** Groq's free plan allows 200,000 tokens per day for `qwen/qwen3.8-27b`. Today's evaluations and browser runs used it all (the provider said "Used 199006"). Pending until allowance returns: the two draft-grounding evaluation cases, P4, and the recorded demo. The Copilot's prompt and tool definitions are unchanged since the last full evaluation passed, so those results stand.
+
+Unit tests 201; tsc clean; lint 0 errors. Converge: FR-001–FR-013 map to code; FR-013's evaluation is repeatable with `npm run eval:copilot` (about 100k tokens per full run).

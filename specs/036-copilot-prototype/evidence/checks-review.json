@@ -1,0 +1,42 @@
+[
+  {
+    "check": "K1 switched off: no Copilot button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "K2 switched off: the server refuses (403) and reports disabled",
+    "ok": true,
+    "detail": "(403, {'enabled': False})"
+  },
+  {
+    "check": "P1 390 px: Copilot button visible",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "P2 keyboard opens the drawer, full width, focus in the input",
+    "ok": true,
+    "detail": "{'x': 0, 'y': 0, 'width': 390, 'height': 844}"
+  },
+  {
+    "check": "P3 no sideways scrolling",
+    "ok": true,
+    "detail": "390"
+  },
+  {
+    "check": "P4 answered by keyboard with a link",
+    "ok": false,
+    "detail": "ot\nscience\nPreview\nNew chat\nclose\nevent\nStudio Test Summit 2027\ndescription\nAgenda\n\nWhere do I add emergency contacts?\n\nCopilot is busy (the free plan\u2019s per-minute limit). Try again in a few seconds.Try again\nAsk Copilot\n\nPreview on test data. Answers can be wrong; check before relying on them.\n\nAsk"
+  },
+  {
+    "check": "P5 Escape closes; focus back on the Copilot button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "D1 drawer sits beside the docked inspector, not over it",
+    "ok": true,
+    "detail": "({'x': 1040, 'y': 64, 'width': 400, 'height': 836}, {'x': 620, 'y': 0, 'width': 420, 'height': 900})"
+  }
+]
