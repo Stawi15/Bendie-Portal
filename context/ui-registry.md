@@ -406,6 +406,26 @@ Last updated: 2026-12-01
 - Fix links come from the rule's `fix.section` (an `EVENT_SECTIONS` key), never invented routes.
 - Status is always icon + text; a rule the person can't read says "Not available", never "missing".
 
+### Studio 2.0 content lists: reorder, All events, inspector footer (Feature 035)
+
+File: `src/components/data/{ReorderButtons,AllEventsBadge}.tsx`, `src/components/form/{Field,InspectorFooter,InspectorAssetPicker}.tsx`; pages `src/components/content/*PageV2.tsx`; inspectors `src/components/entities/{Faq,News,Expo,EmergencyContact,SupportContact}Inspector.tsx`
+Last updated: 2026-12-01
+
+| Property | Class |
+| --- | --- |
+| Reorder | `h-8 w-8 rounded-ui-sm text-on-surface-variant hover:text-primary hover:bg-primary/5`, `arrow_upward`/`arrow_downward` 18px, `aria-label="Move <name> up/down"`, disabled `opacity-30`; an "Order" column only while unsearched/unfiltered, plus "Position in …" above the inspector form |
+| All events | `StatusBadge.Info` icon `public` "All events"; inspector note `rounded-ui-md border-status-info-border bg-status-info-bg text-status-info-fg text-xs p-3` |
+| Type/role badges | `StatusBadge.Neutral` with an icon (Exhibitor `storefront`, Sponsor `workspace_premium`, emergency types), `StatusBadge.Info` (Featured `star`, On access screen `contact_phone`) |
+| Inspector form | single column `grid grid-cols-1 gap-4`, `Field` (label, hint, error id), checkboxes `w-4 h-4 accent-primary` in a `fieldset` with an sr-only legend |
+| Footer | `InspectorFooter`: primary ("Add …" / "Save changes"), "Save and add another" (new only, where today's page had it), Cancel, right text Delete |
+| Thumbnails | `rounded-ui-md object-cover bg-surface-container-low` 40px (36px in list mode); icon placeholder when no image |
+| Image grid (Emergency) | `grid sm:grid-cols-2 lg:grid-cols-3 gap-4`; card `rounded-ui-lg border border-outline-variant`; caption input with "Save caption" when changed |
+
+**Pattern notes:**
+- Ordered lists have no sortable columns: their order is what the app shows.
+- Modals opened from an inspector are portalled to `<body>` and marked `aria-modal` (`InspectorAssetPicker`, `RoomsDialog`).
+- Moving an "All events" row asks first: its order is shared by every event.
+
 ---
 
 ## Not Yet Captured

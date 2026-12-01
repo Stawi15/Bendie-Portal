@@ -1,0 +1,37 @@
+[
+  {
+    "check": "N1 Save and add another keeps themes, clears title",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "N2 saved; newest first ordering",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "N3 published time unchanged after re-save (no time-zone shift)",
+    "ok": true,
+    "detail": "2027-03-01T10:30"
+  },
+  {
+    "check": "N4 feature from the row",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "N5 featured filter",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "N6 cleaned up",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]"
+  }
+]

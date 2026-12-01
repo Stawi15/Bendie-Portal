@@ -1,0 +1,27 @@
+[
+  {
+    "check": "W1 welcome card and contacts heading",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "W2 shows the shared default when the event has none",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "W3 saving creates the event\u2019s own version",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "W4 revert removes it",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]"
+  }
+]

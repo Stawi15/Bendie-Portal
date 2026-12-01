@@ -1,0 +1,32 @@
+[
+  {
+    "check": "P faqs: 390px, no sideways scroll",
+    "ok": true,
+    "detail": "390"
+  },
+  {
+    "check": "P news: 390px, no sideways scroll",
+    "ok": true,
+    "detail": "390"
+  },
+  {
+    "check": "P expo: 390px, no sideways scroll",
+    "ok": true,
+    "detail": "390"
+  },
+  {
+    "check": "P info-center: 390px, no sideways scroll",
+    "ok": true,
+    "detail": "390"
+  },
+  {
+    "check": "P emergency: 390px, no sideways scroll",
+    "ok": true,
+    "detail": "390"
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]"
+  }
+]

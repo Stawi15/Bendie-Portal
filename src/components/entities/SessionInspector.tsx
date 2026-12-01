@@ -10,6 +10,7 @@ import { moveItem } from '@/lib/reorder';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import { useDirtyGuard } from '@/components/form/DirtyGuard';
 import { resolverFrom } from '@/components/form/resolverFrom';
+import { Field } from '@/components/form/Field';
 import { SpeakersPanel } from '@/components/agenda/SessionSpeakersPanel';
 import { RoomsDialog } from '@/components/entities/RoomsDialog';
 import {
@@ -64,36 +65,6 @@ const speakersKey = (list: SessionSpeakerLink[]) =>
 const roomsKey = (rooms: BreakoutRoomForm[], mode: BreakoutMode, isBreakout: boolean) =>
   JSON.stringify([isBreakout, rooms.length > 0 ? mode : null, rooms]);
 
-function Field({
-  id,
-  label,
-  error,
-  hint,
-  children,
-  wide,
-}: {
-  id: string;
-  label: string;
-  error?: string;
-  hint?: string;
-  children: React.ReactNode;
-  wide?: boolean;
-}) {
-  return (
-    <div className={wide ? 'sm:col-span-2' : undefined}>
-      <label htmlFor={id} className="label">
-        {label}
-      </label>
-      {children}
-      {hint && <p className="hint">{hint}</p>}
-      {error && (
-        <p id={`${id}-error`} className="text-xs text-error mt-1">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function SessionInspector({
   eventId,

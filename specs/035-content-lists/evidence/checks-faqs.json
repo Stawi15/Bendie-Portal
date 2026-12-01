@@ -1,0 +1,57 @@
+[
+  {
+    "check": "F1 table with search, section filter, order column",
+    "ok": true,
+    "detail": "3"
+  },
+  {
+    "check": "F2 filtered by section; Add uses the section",
+    "ok": true,
+    "detail": "General"
+  },
+  {
+    "check": "F3 new FAQ starts in that section",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F4 required messages",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F5 added at the end of its section",
+    "ok": true,
+    "detail": "['Is there Wi-Fi? Yes, details at registration. General arrow_upward arrow_downward', 'ZZ035 question one Answer one General arrow_upward arrow_downward']"
+  },
+  {
+    "check": "F6 move up within the section",
+    "ok": true,
+    "detail": "['ZZ035 question one Answer one General arrow_upward arrow_downward', 'Is there Wi-Fi? Yes, details at registration. General arrow_upward arrow_downward']"
+  },
+  {
+    "check": "F7 unsaved-changes guard",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F8 saved; order kept",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F9 order controls hidden while searching",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F10 deleted and closed",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]"
+  }
+]

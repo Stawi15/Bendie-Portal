@@ -1,0 +1,47 @@
+[
+  {
+    "check": "I1 welcome card and contacts table",
+    "ok": false,
+    "detail": "None"
+  },
+  {
+    "check": "I2 two contacts in a group, in order",
+    "ok": true,
+    "detail": "['Z ZZ035 Desk A 0700 ZZ Group No arrow_upward arrow_downward', 'Z ZZ035 Desk B 0700 ZZ Group No arrow_upward arrow_downward']"
+  },
+  {
+    "check": "I3 move up within the group",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "I4 access screen needs phone or email",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "I5 public-visibility warning",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "I7 exactly one access-screen contact",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "I9 cleaned up",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "info",
+    "ok": false,
+    "detail": "exception: Locator.input_value: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_placeholder(\"Bullet text\").first\n"
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]"
+  }
+]
