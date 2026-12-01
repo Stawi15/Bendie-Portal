@@ -6,6 +6,9 @@ import type { EventRow } from '@/lib/eventColumns';
 import { SETUP_BASICS_DESCRIPTION, type EventStats } from '@/lib/eventStats';
 import { deriveEventLifecycle, EVENT_LIFECYCLE_LABELS, EVENT_LIFECYCLE_PILL_CLASSES } from '@/lib/eventLifecycle';
 import type { ProductKey } from '@/lib/productNavigation';
+import { useShell } from '@/components/shell/ShellContext';
+import { useReadinessSummary } from '@/lib/useReadinessSummary';
+import { ReadinessBadge } from '@/components/readiness/ReadinessBadge';
 
 type Event = EventRow;
 
@@ -68,6 +71,11 @@ export function EventsOverviewPanel({
   showFooterLink = true,
   product,
 }: EventsOverviewPanelProps) {
+  // Feature 034 — the Studio 2.0 layout shows readiness (one request for the list);
+  // the current layout keeps "Setup basics N of 8".
+  const { shell } = useShell();
+  const v2 = shell === 'v2';
+  const readiness = useReadinessSummary(v2 ? events.map((e) => e.id) : []);
   const [tab, setTab] = useState<Tab>('all');
   const tabFiltered = events.filter((e) => matchesTab(e, tab));
   const filtered = limit ? tabFiltered.slice(0, limit) : tabFiltered;
@@ -122,7 +130,11 @@ export function EventsOverviewPanel({
                 <th className="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant hidden md:table-cell">
                   People
                 </th>
-                <th className="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant" title={SETUP_BASICS_DESCRIPTION}>Setup basics</th>
+                {v2 ? (
+                  <th className="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant">Readiness</th>
+                ) : (
+                  <th className="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant" title={SETUP_BASICS_DESCRIPTION}>Setup basics</th>
+                )}
                 <th className="px-4 sm:px-lg py-2.5 font-label-md text-label-md text-on-surface-variant text-right">
                   Status
                 </th>
@@ -172,6 +184,25 @@ export function EventsOverviewPanel({
                         {stats?.peopleCount ?? 0}
                       </span>
                     </td>
+                    {v2 ? (
+                      <td className="px-4 py-3">
+                        {(() => {
+                          const r = readiness?.[event.id];
+                          if (!readiness) return <span className="block h-5 w-24 rounded-full bg-surface-container-low animate-pulse" aria-label="Checking readiness" />;
+                          if (!r) return <span className="text-xs text-on-surface-variant">—</span>;
+                          return (
+                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                              <ReadinessBadge headline={r.headline} />
+                              {(r.blocking > 0 || r.warnings > 0) && (
+                                <span className="text-xs text-on-surface-variant whitespace-nowrap">
+                                  {[r.blocking > 0 && `${r.blocking} blocking`, r.warnings > 0 && `${r.warnings} warning${r.warnings === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}
+                                </span>
+                              )}
+                            </span>
+                          );
+                        })()}
+                      </td>
+                    ) : (
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3 min-w-[100px]" title={SETUP_BASICS_DESCRIPTION}>
                         <div className="flex-1 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
@@ -180,6 +211,7 @@ export function EventsOverviewPanel({
                         <span className="text-xs font-semibold text-on-surface whitespace-nowrap">{stats ? `${stats.checksPassed} of ${stats.checksTotal}` : '—'}</span>
                       </div>
                     </td>
+                    )}
                     <td className="px-4 sm:px-lg py-3 text-right">
                       {(() => {
                         const lifecycle = deriveEventLifecycle(event);

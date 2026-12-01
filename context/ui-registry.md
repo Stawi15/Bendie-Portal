@@ -385,6 +385,27 @@ Last updated: 2026-12-01
 - A list inside the inspector that loads after opening shows a skeleton until loaded, so user edits can't be overwritten by the load.
 - `useRecordParam(param)` (`components/data`) is the address/history logic for every list page with an inspector.
 
+### Studio 2.0 readiness: Overview report and list badge (Feature 034)
+
+File: `src/components/readiness/{ReadinessPanel,ReadinessBadge}.tsx`, `src/components/overview/OverviewV2.tsx`; v2 list cells in `EventsOverviewPanel.tsx` and `NextMilestoneCard.tsx`; rules in `src/lib/readiness/*`
+Last updated: 2026-12-01
+
+| Property | Class |
+| --- | --- |
+| Headline | `ReadinessBadge`: `StatusBadge.Blocking` "Not ready" · `.Warning` "Ready with warnings" · `.Done` "Ready" (never a percentage); on the Overview `text-sm px-3 py-1` |
+| Summary card | `bg-surface-container-lowest border border-outline-variant rounded-ui-lg p-4`; counts line `text-sm text-on-surface-variant` "Blocking n · Warnings n · Recommended x of y" (`aria-live="polite"`) |
+| What's next | `rounded-ui-md border border-primary/30 bg-primary/5 p-3`, `flag` icon, label `text-xs font-semibold uppercase tracking-wide text-primary`, `btn-primary` "Fix this" |
+| Area cards | `grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2`; card `rounded-ui-md border border-outline-variant px-3 py-2`; blocking `text-status-blocking-fg`, warnings `text-status-warning-fg`; "All clear" when nothing to do |
+| Issue group | `section` `rounded-ui-lg border overflow-hidden`; header `px-4 py-2.5 text-sm font-semibold bg-surface-container-low border-b`; rows `px-4 py-3 divide-y`, severity badge column `w-28`, title `text-sm font-medium`, detail `text-sm text-on-surface-variant`, why `text-xs`; Fix link `h-control px-3 rounded-ui-md text-primary hover:bg-primary/5` with `arrow_forward` |
+| Collapsed groups | Done, Optional, Notes, Not available: `<details>` with `chevron_right` rotating summary |
+| Severity badges | Blocking / Warning / To do (Neutral) / Optional / Note (Info) / Done; "Not available" (`visibility_off`) and "Couldn’t check" (`error`) are Neutral |
+| List cell (v2) | `ReadinessBadge` + `text-xs text-on-surface-variant` "n blocking · n warnings"; loading `h-5 w-24 rounded-full bg-surface-container-low animate-pulse` |
+
+**Pattern notes:**
+- Readiness is never computed in a component: the Overview calls `GET /api/events/[id]/readiness`, lists call `useReadinessSummary` (one POST per 200 events).
+- Fix links come from the rule's `fix.section` (an `EVENT_SECTIONS` key), never invented routes.
+- Status is always icon + text; a rule the person can't read says "Not available", never "missing".
+
 ---
 
 ## Not Yet Captured

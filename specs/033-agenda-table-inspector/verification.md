@@ -56,3 +56,6 @@ open, switch, guarded Back restores the address, discard, deep link + Back, unkn
 Browser re-check of the fixes (5/5): the Actions header is hidden; after a save the room shows as saved; a second save leaves no changes outstanding; a speaker added after a save survives the refresh; no page errors. Database check after three saves: 1 room, 2 speaker links, no duplicates. The test session was deleted in the UI.
 
 Converge: every FR-001–FR-024 maps to code; no gaps, so no tasks appended. Re-run: tsc clean; 147 tests; lint 0 errors / 28 warnings.
+
+## Correction (2026-12-01)
+The 033 walk-through compare script looked for `.png` screenshots, but the walk-through saves `.jpg` files in role folders, so "0 screenshots differ" compared none. Re-run with the fixed script: v1 against the reference gives 94 same and 2 differing. Both differences are activity-feed timestamps ("Just now" against "18m ago"), which is data. The conclusion stands: v1 was unchanged.

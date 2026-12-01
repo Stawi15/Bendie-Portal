@@ -1,0 +1,92 @@
+[
+  {
+    "check": "O1 Summit headline: Ready with warnings, counts",
+    "ok": true,
+    "detail": "warning\nReady with warnings\n\nBlocking 0 \u00b7 Warnings 1 \u00b7 Recommended 2 of 5\n\nCheck again\nflag\nWHAT\u2019S NEXT\n2 sessions with a clash\n2 sessions overlap in the same place or share a speaker \u00b7 Two sessions i"
+  },
+  {
+    "check": "O2 What's next = the agenda clash",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "O3 area counts shown, People all clear",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "O4 warnings group lists the clash with why",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "O5 recommended: session without speaker, speaker profiles, hero",
+    "ok": true,
+    "detail": "Recommended (3)\nradio_button_unchecked\nTo do\n1 session without a speaker\nAttendees see \u201cNo speaker\u201d on talks that usually have one.\nFix\n: 1 session without a speaker\narrow_forward\nradio_button_unchecked\nTo do\n8 speakers with an incomplete profile\n3 without a bio, 8 without a photo\nAttendees read spe"
+  },
+  {
+    "check": "O6 done, optional and notes are collapsed groups",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "O7 Fix this opens the Agenda",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "O8 a row's Fix link opens its page (Speakers)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "T1 Tester: Not ready, nobody can use the app",
+    "ok": true,
+    "detail": "error\nNot ready\n\nBlocking 1 \u00b7 Warnings 0 \u00b7 Recommended 0 of 9\n\nCheck again\nflag\nWHAT\u2019S NEXT\nNobody can use the app yet\nNobody can open the event in the attendee app until they\u2019re added to it.\nFix this"
+  },
+  {
+    "check": "T2 blocking group shown first",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "T3 Planner participants item present",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "L1 v2 list: Readiness column with headlines",
+    "ok": true,
+    "detail": "Event\tLocation\tPeople\tReadiness\tStatus\n\nbusiness_center\n\nStudio Test Summit 2027\n\n10 Mar 2027\n\n\t\nlocation_on\nTest Convention Centre, Nairobi\n\t\ngroup\n32\n\t\nwarning\nReady with warnings\n1 warning\n\tDRAFT\n\nbusiness_center\n\ntester\n\n26 Nov 2026\n\n\t\nlocation_on\nNairobi\n\t\ngroup\n2\n\t\nerror\nNot ready\n1 blocking\n\t"
+  },
+  {
+    "check": "L2 Summit row matches its Overview (1 warning)",
+    "ok": true,
+    "detail": "business_center\n\nStudio Test Summit 2027\n\n10 Mar 2027\n\n\t\nlocation_on\nTest Convention Centre, Nairobi\n\t\ngroup\n32\n\t\nwarning\nReady with warnings\n1 warning\n\tDRAFT"
+  },
+  {
+    "check": "no page errors (Stawi admin v2)",
+    "ok": true,
+    "detail": "[]"
+  },
+  {
+    "check": "V1 current layout list still shows Setup basics N of 8",
+    "ok": true,
+    "detail": "Event\tLocation\tPeople\tSetup basics\tStatus\n\nbusiness_center\n\nStudio Test Summit 2027\n\n10 Mar 2027\n\n\t\nlocation_on\nTest Convention Centre, Nairobi\n\t\ngroup\n32\n\t\n6 of 8\n\tDRAFT\n\nbusiness_center\n\ntester\n\n26 "
+  },
+  {
+    "check": "V2 current layout Dashboard unchanged (no readiness report)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "P1 390px Overview: no sideways scroll",
+    "ok": true,
+    "detail": "390"
+  },
+  {
+    "check": "S1 event staff: same Summit headline",
+    "ok": true,
+    "detail": ""
+  }
+]
