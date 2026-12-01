@@ -217,6 +217,9 @@ function Portal({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (document.querySelector('[role="alertdialog"], [data-confirm-dialog]')) return;
+      // Feature 033 — a modal opened from the panel (e.g. Edit rooms) handles its own Escape.
+      const modals = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if ([...modals].some((m) => m !== ref.current)) return;
       onCloseRef.current();
     };
     document.addEventListener('keydown', onKey);

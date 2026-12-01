@@ -6,6 +6,17 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ---
 
+## Feature 033 — Agenda Table and Session Inspector 🔶 Built (2026-12-01) — verified; /review and converge pending
+
+Spec/plan/tasks: `specs/033-agenda-table-inspector/`. Branch `033-agenda-table-inspector` (from `redesign`). Roadmap doc 36, Phase 3 (second half).
+
+- **Studio 2.0 layout only:** Agenda is a table with day chips (plus All days), search, type / format / has-a-conflict filters and sort, and a session inspector (fields, speakers with roles and order, format with a rooms summary; "Edit rooms" opens today's room editor; Save and add another; read-only for people who can't edit). The open session is in the address (`?session=<id>|new`) and unsaved changes (fields, speakers or rooms) are guarded. The current layout keeps today's page.
+- **New:** conflict warnings (same location, same speaker, outside the event's dates), on rows and live in the inspector; never blocking.
+- **Domain module:** `src/lib/agenda.ts` (+18 tests): reads, the save sequence (session → speaker links → `save_breakout_rooms`), import, permission check, search/filter/day rules and `findConflicts`. Both layouts use it. No database change.
+- **Shared:** `useRecordParam` (from Speakers), `SessionSpeakersPanel`, `focusLatestModal`; `RightPanel.Portal` leaves Escape to a modal opened from it. `vitest.config.ts` resolves the `@/` alias.
+- **Fixed along the way:** a race where adding a speaker before the session's speakers loaded could be overwritten.
+- **Out of scope (next):** Timeline view with drag, Planner sync status, readiness, AI drafting, event time zone.
+
 ## Feature 031 — Speakers Table and Inspector Pilot 🔶 Built (2026-11-25) — verified; build, /review and converge pending
 
 Spec/plan/tasks: `specs/031-speakers-table-inspector/`. Branch `031-speakers-table-inspector` (from `redesign`). Roadmap doc 36, Phase 3 (first half).

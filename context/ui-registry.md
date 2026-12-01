@@ -363,6 +363,28 @@ Last updated: 2026-11-24
 - Status is always a `StatusBadge` variant (icon + text). Product chips stay `product-*` tags (030).
 - Known gap (not fixed here): the shared confirm dialog (`ConfirmContext`) has no focus management or Escape handling. 031 only added `role="alertdialog"` and a marker so Escape doesn't close an inspector underneath it.
 
+### Studio 2.0 Agenda: day chips, session inspector, conflict badge (Feature 033)
+
+File: `src/components/agenda/AgendaPageV2.tsx`, `src/components/entities/{SessionInspector,RoomsDialog}.tsx`, `src/components/agenda/SessionSpeakersPanel.tsx`; rules in `src/lib/agenda.ts`
+Last updated: 2026-12-01
+
+| Property | Class |
+| --- | --- |
+| Day chips | `role="tablist"`; chip `h-control px-3 rounded-full border text-sm font-medium`; active `bg-primary/10 text-primary border-primary/30`, count pill `bg-primary text-on-primary`; inactive `bg-surface-container-lowest border-outline-variant text-on-surface-variant hover:border-primary/30`, count `bg-surface-container-low`. First chip is "All days" |
+| Session accent | 3px bar `w-[3px] rounded-full` coloured by the session's own `accent_color` or the type fallback (`sessionAccent`) — session data, the only raw colour allowed |
+| Type / breakout badges | unchanged from the v1 Agenda (`BLOCK_COLOR`, `bg-tertiary-fixed` breakout pill), uppercase 10px |
+| Conflict | `StatusBadge.Warning` "N conflict(s)" with the reasons in `title` and `sr-only` text; inspector box `rounded-ui-md border border-status-warning-border bg-status-warning-bg p-3`, list `text-sm text-status-warning-fg`, note "You can still save" |
+| Inspector form | single column in the 400px panel (time fields full width); format choice `rounded-ui-md border p-3`, selected `border-primary/40 bg-primary/5`; room summary `divide-y rounded-ui-md border border-outline-variant`, rows `px-3 py-2 text-sm` with headcount and seats; read-only = `<fieldset disabled>` + "(view only)" title, no footer |
+| Footer | as Speakers: primary (Add session / Save changes), "Save and add another" (new only), Cancel, right-aligned text Delete |
+| Modals from the inspector | `RoomsDialog` = `FormModal` portalled to `<body>`; focus moves in with `focusLatestModal()`; `RightPanel.Portal` ignores Escape while another `aria-modal` dialog is open |
+
+**Pattern notes:**
+- Default order = start time (data is passed pre-sorted, so "no sort" equals time order).
+- Conflicts come only from `findConflicts` in `agenda.ts`; never compute them in a component. They warn, never block.
+- Lists edited by existing controlled components (speakers, rooms) count for the unsaved-changes guard through snapshots, alongside react-hook-form's `isDirty`.
+- A list inside the inspector that loads after opening shows a skeleton until loaded, so user edits can't be overwritten by the load.
+- `useRecordParam(param)` (`components/data`) is the address/history logic for every list page with an inspector.
+
 ---
 
 ## Not Yet Captured

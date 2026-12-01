@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { supabase } from '@/lib/supabaseClient';
 import { useLatestRequest } from '@/lib/useLatestRequest';
@@ -10,7 +10,7 @@ import { Avatar } from '@/components/portal/Avatar';
 import { CsvImportModal } from '@/components/portal/CsvImportModal';
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
 import { RightPanel } from '@/components/shell/RightPanel';
-import { useNavigationGuard } from '@/components/form/DirtyGuard';
+import { useRecordParam } from '@/components/data/useRecordParam';
 import { SpeakerClaimBadge, SpeakerInspector } from '@/components/entities/SpeakerInspector';
 import {
   NO_SPEAKER_FILTERS,
@@ -98,10 +98,6 @@ const COLUMNS: DataTableColumn<Speaker>[] = [
 
 export function SpeakersPageV2() {
   const { eventId } = useParams<{ eventId: string }>();
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const { confirmLeave, isDirty } = useNavigationGuard();
   const startRequest = useLatestRequest();
 
   const [speakers, setSpeakers] = useState<Speaker[]>([]);
@@ -110,87 +106,12 @@ export function SpeakersPageV2() {
   const [filters, setFilters] = useState<SpeakerFilters>(NO_SPEAKER_FILTERS);
   const [csvOpen, setCsvOpen] = useState(false);
 
-  // ── The open speaker, kept in step with the address ──────────────────────
-  const urlSpeaker = searchParams.get(PARAM);
-  const [openId, setOpenId] = useState<string | null>(urlSpeaker);
-  const openedFromList = useRef(false);
-  // True while the deep-link history swap below runs, so its intermediate address is ignored.
-  const swappingHistory = useRef(false);
-
-  const hrefFor = useCallback(
-    (id: string | null) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (id) params.set(PARAM, id);
-      else params.delete(PARAM);
-      const qs = params.toString();
-      return qs ? `${pathname}?${qs}` : pathname;
-    },
-    [pathname, searchParams]
-  );
-
-  // A deep link (page opened with ?speaker=): put the list underneath it, so Back
-  // stays on this page (and is guarded) instead of leaving.
-  useEffect(() => {
-    if (!urlSpeaker) return;
-    const current = window.location.pathname + window.location.search + window.location.hash;
-    swappingHistory.current = true;
-    window.history.replaceState(window.history.state, '', hrefFor(null));
-    window.history.pushState(window.history.state, '', current);
-    openedFromList.current = true;
-    const t = window.setTimeout(() => (swappingHistory.current = false), 300);
-    return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
-  }, []);
-
-  // The address changed (Back/Forward, or our own push): move the open speaker,
-  // but ask first if there are unsaved changes; "Keep editing" restores the address.
-  useEffect(() => {
-    if (urlSpeaker === openId || swappingHistory.current) return;
-    let cancelled = false;
-    (async () => {
-      if (isDirty()) {
-        const ok = await confirmLeave();
-        if (cancelled) return;
-        if (!ok) {
-          router.push(hrefFor(openId), { scroll: false });
-          return;
-        }
-      }
-      setOpenId(urlSpeaker);
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- react to the address only
-  }, [urlSpeaker]);
-
-  const openSpeaker = async (id: string) => {
-    if (id === openId) return;
-    if (!(await confirmLeave())) return;
-    if (openId) {
-      // Switching records: replace the entry, so close/Back return to the list, not the previous record.
-      router.replace(hrefFor(id), { scroll: false });
-    } else {
-      openedFromList.current = true;
-      router.push(hrefFor(id), { scroll: false });
-    }
-  };
-
-  /** Closes the inspector and returns the address to the list (no prompt: callers ask first). */
-  const leaveInspector = () => {
-    setOpenId(null);
-    if (openedFromList.current) {
-      openedFromList.current = false;
-      router.back();
-    } else {
-      router.replace(hrefFor(null), { scroll: false });
-    }
-  };
-
-  const closeInspector = async () => {
-    if (!(await confirmLeave())) return;
-    leaveInspector();
-  };
+  // ── The open speaker, kept in step with the address (shared with Agenda) ──
+  const record = useRecordParam(PARAM);
+  const openId = record.openId;
+  const openSpeaker = (id: string) => void record.open(id);
+  const leaveInspector = record.leave;
+  const closeInspector = record.close;
 
   // ── Data ─────────────────────────────────────────────────────────────────
   const load = useCallback(async () => {
@@ -214,9 +135,7 @@ export function SpeakersPageV2() {
     if (status !== 'ready' || !openId || openId === 'new') return;
     if (!speakers.some((s) => s.id === openId)) {
       toast.error('That speaker couldn’t be found.');
-      openedFromList.current = false;
-      setOpenId(null);
-      router.replace(hrefFor(null), { scroll: false });
+      record.clearUnknown();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, openId, speakers]);
@@ -377,8 +296,7 @@ export function SpeakersPageV2() {
               if (wasNew && saved) {
                 // Show the new speaker (now saved) in place of "new".
                 setSpeakers((prev) => [...prev, saved]);
-                setOpenId(saved.id);
-                router.replace(hrefFor(saved.id), { scroll: false });
+                record.replaceWith(saved.id);
               }
             }}
             onDeleted={() => {
