@@ -13,6 +13,11 @@ import { findPages } from './format';
  */
 const MAX_ROUNDS = 4;
 /** Requests to change something (the Copilot is read-only and points to the page instead). */
+/** Greetings and thanks need no data. */
+export const SMALL_TALK = /^\s*(hi|hello|hey|thanks|thank you|thx|ok|okay|great|cool|bye)[\s!.]*$/i;
+/** Asking for a draft: the one kind of answer allowed without looking anything up. */
+export const DRAFT_REQUEST = /\b(draft|write|compose|reword|rephrase)\b/i;
+
 export const CHANGE_REQUEST = /\b(add|create|delete|remove|change|edit|update|rename|send|publish|cancel|move|upload|import|invite)\b/i;
 
 export async function answer(
@@ -34,7 +39,20 @@ export async function answer(
   try {
     for (let round = 0; round <= MAX_ROUNDS; round++) {
       // On the last round, no tools: the model must answer with what it has.
-      const res = await chat(messages, round < MAX_ROUNDS ? TOOL_DEFS : []);
+      let res = await chat(messages, round < MAX_ROUNDS ? TOOL_DEFS : []);
+      // Grounding (review of the first browser run): an answer about the event must come
+      // from a tool in this turn, never from memory of earlier answers. If the model
+      // answers without looking anything up, ask again with a tool required. Drafts and
+      // small talk are the exceptions.
+      if (round === 0 && !res.message.tool_calls?.length) {
+        const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+        const isDraft = (res.message.content ?? '').includes('DRAFT:') || DRAFT_REQUEST.test(lastUser);
+        if (!isDraft && !SMALL_TALK.test(lastUser)) {
+          usage.prompt += res.usage.prompt;
+          usage.completion += res.usage.completion;
+          res = await chat(messages, TOOL_DEFS, { requireTool: true });
+        }
+      }
       usage.prompt += res.usage.prompt;
       usage.completion += res.usage.completion;
       const calls = res.message.tool_calls ?? [];

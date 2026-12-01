@@ -33,14 +33,18 @@ async function once(body: unknown, signal: AbortSignal): Promise<Response> {
   });
 }
 
-export async function chat(messages: ChatMessage[], tools: ToolDef[], opts: { model?: 'standard' | 'fast' } = {}): Promise<ChatResult> {
+export async function chat(
+  messages: ChatMessage[],
+  tools: ToolDef[],
+  opts: { model?: 'standard' | 'fast'; requireTool?: boolean } = {}
+): Promise<ChatResult> {
   const c = aiConfig();
   if (!c.apiKey) throw new ProviderError('config', 'No model key configured');
   const body = {
     model: opts.model === 'fast' ? c.modelFast : c.modelStandard,
     messages,
     tools: tools.length ? tools : undefined,
-    tool_choice: tools.length ? 'auto' : undefined,
+    tool_choice: tools.length ? (opts.requireTool ? 'required' : 'auto') : undefined,
     temperature: 0.2,
     max_tokens: 900,
   };
