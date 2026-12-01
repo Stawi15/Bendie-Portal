@@ -1,0 +1,236 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import Link from 'next/link';
+import toast from 'react-hot-toast';
+import { EVENT_SECTIONS } from '@/lib/eventSectionMeta';
+import { StatusBadge } from '@/components/data/StatusBadge';
+import { useCopilot } from '@/components/copilot/CopilotProvider';
+
+/*
+ * Feature 036 — the Copilot drawer (doc 31, prototype). A non-modal side drawer:
+ * the page stays usable, links in answers navigate within the event, Escape closes.
+ * Replies are plain text (never HTML); drafts are labelled and copyable; links come
+ * from the server's tool results only.
+ */
+
+const SUGGESTIONS = ['Is this event ready?', 'Which sessions clash?', 'Which speakers have no bio?', 'Where do I add emergency contacts?'];
+const TOOL_LABELS: Record<string, string> = {
+  get_event_summary: 'event details',
+  get_event_readiness: 'readiness',
+  list_speakers: 'speakers',
+  get_agenda: 'agenda',
+  check_schedule_conflicts: 'agenda clashes',
+  find_page: 'pages',
+};
+
+export function CopilotLauncher() {
+  const c = useCopilot();
+  if (!c?.enabled) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => c.setOpen(!c.open)}
+      aria-expanded={c.open}
+      aria-controls="copilot-drawer"
+      className="h-control inline-flex items-center gap-1.5 px-3 rounded-ui-md border border-outline-variant text-sm font-medium text-primary hover:bg-primary/5 flex-shrink-0"
+    >
+      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+        auto_awesome
+      </span>
+      Copilot
+    </button>
+  );
+}
+
+export function CopilotDrawer({ eventName }: { eventName: string | null }) {
+  const c = useCopilot();
+  const [text, setText] = useState('');
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const open = !!c?.enabled && !!c?.open;
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+  }, [c?.messages.length, c?.pending]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (!drawerRef.current?.contains(document.activeElement)) return;
+      if (document.querySelector('[data-confirm-dialog]')) return;
+      c?.setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, c]);
+
+  if (!open || !c || typeof document === 'undefined') return null;
+  const pageLabel = EVENT_SECTIONS.find((s) => s.key === c.page)?.label ?? null;
+
+  const submit = async () => {
+    const t = text;
+    setText('');
+    await c.send(t);
+  };
+
+  return createPortal(
+    <aside
+      id="copilot-drawer"
+      ref={drawerRef}
+      role="dialog"
+      aria-modal="false"
+      aria-label="Copilot"
+      className="fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] flex flex-col bg-surface-container-lowest border-l border-outline-variant shadow-elev-3"
+    >
+      <header className="flex items-center gap-2 px-4 h-row border-b border-outline-variant">
+        <span className="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">
+          auto_awesome
+        </span>
+        <h2 className="text-sm font-semibold text-on-surface">Copilot</h2>
+        <StatusBadge.Info icon="science">Preview</StatusBadge.Info>
+        <span className="ml-auto flex items-center gap-1">
+          {c.messages.length > 0 && (
+            <button type="button" onClick={c.clear} className="h-control px-2 rounded-ui-sm text-xs text-on-surface-variant hover:bg-surface-container-low">
+              New chat
+            </button>
+          )}
+          <button type="button" onClick={() => c.setOpen(false)} aria-label="Close Copilot" className="h-control aspect-square inline-flex items-center justify-center rounded-ui-sm text-on-surface-variant hover:bg-surface-container-low">
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              close
+            </span>
+          </button>
+        </span>
+      </header>
+
+      <div className="px-4 py-2 border-b border-outline-variant flex flex-wrap gap-1.5 text-xs" aria-label="What Copilot can see">
+        <span className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2 py-0.5 text-on-surface-variant">
+          <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+            event
+          </span>
+          {eventName ?? 'This event'}
+        </span>
+        {pageLabel && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2 py-0.5 text-on-surface-variant">
+            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+              description
+            </span>
+            {pageLabel}
+          </span>
+        )}
+      </div>
+
+      <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-4 py-3 space-y-3" aria-live="polite" aria-busy={c.pending}>
+        {c.messages.length === 0 && (
+          <div className="text-sm text-on-surface-variant space-y-3">
+            <p>Ask about this event, or ask for a draft. Copilot reads the event as you and never changes anything.</p>
+            <div className="flex flex-wrap gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button key={s} type="button" onClick={() => void c.send(s)} className="rounded-full border border-outline-variant px-3 py-1 text-xs text-on-surface hover:border-primary/40 hover:bg-primary/5">
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {c.messages.map((m, i) =>
+          m.role === 'user' ? (
+            <p key={i} className="ml-8 rounded-ui-md bg-primary/10 text-on-surface text-sm px-3 py-2 whitespace-pre-wrap break-words">
+              {m.content}
+            </p>
+          ) : (
+            <div key={i} className="mr-4 space-y-2">
+              {m.isDraft ? (
+                <div className="rounded-ui-md border border-outline-variant">
+                  <div className="flex items-center justify-between px-3 py-1.5 border-b border-outline-variant">
+                    <StatusBadge.Neutral icon="edit_note">Draft, not saved</StatusBadge.Neutral>
+                    <button
+                      type="button"
+                      className="h-8 px-2 rounded-ui-sm text-xs font-medium text-primary hover:bg-primary/5"
+                      onClick={() => navigator.clipboard.writeText(m.content).then(() => toast.success('Copied'), () => toast.error('Couldn’t copy'))}
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <p className="px-3 py-2 text-sm text-on-surface whitespace-pre-wrap break-words">{m.content}</p>
+                </div>
+              ) : (
+                <p className="text-sm text-on-surface whitespace-pre-wrap break-words">{m.content}</p>
+              )}
+              {!!m.links?.length && (
+                <div className="flex flex-wrap gap-1.5">
+                  {m.links.map((l) => (
+                    <Link key={l.href} href={l.href} className="inline-flex items-center gap-1 h-8 px-2.5 rounded-ui-md border border-outline-variant text-xs font-medium text-primary hover:bg-primary/5">
+                      {l.label}
+                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                        arrow_forward
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+              {!!m.tools?.length && (
+                <p className="text-[11px] text-on-surface-variant">Checked: {[...new Set(m.tools.map((t) => TOOL_LABELS[t] ?? t))].join(', ')}</p>
+              )}
+            </div>
+          )
+        )}
+        {c.pending && (
+          <p className="text-sm text-on-surface-variant inline-flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-primary motion-safe:animate-pulse" aria-hidden="true" />
+            Checking the event…
+          </p>
+        )}
+        {c.failed && (
+          <div role="alert" className="rounded-ui-md border border-status-warning-border bg-status-warning-bg text-status-warning-fg text-sm p-3">
+            Copilot is unavailable right now; everything else works.
+            <button type="button" onClick={() => void c.retry()} className="ml-2 font-medium underline">
+              Try again
+            </button>
+          </div>
+        )}
+      </div>
+
+      <form
+        className="border-t border-outline-variant p-3 space-y-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <label htmlFor="copilot-input" className="sr-only">
+          Ask Copilot
+        </label>
+        <textarea
+          id="copilot-input"
+          ref={inputRef}
+          rows={2}
+          value={text}
+          maxLength={2000}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              void submit();
+            }
+          }}
+          placeholder="Ask about this event…"
+          className="input resize-none text-sm"
+          data-ignore-dirty
+        />
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] text-on-surface-variant">Preview on test data. Answers can be wrong; check before relying on them.</p>
+          <button type="submit" className="btn-primary" disabled={c.pending || !text.trim()}>
+            Ask
+          </button>
+        </div>
+      </form>
+    </aside>,
+    document.body
+  );
+}

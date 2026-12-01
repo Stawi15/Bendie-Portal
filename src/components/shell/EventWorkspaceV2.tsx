@@ -11,6 +11,8 @@ import {
   EventWorkspaceLoading,
 } from '@/components/shell/EventWorkspaceParts';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
+import { CopilotProvider } from '@/components/copilot/CopilotProvider';
+import { CopilotDrawer, CopilotLauncher } from '@/components/copilot/CopilotDrawer';
 
 /**
  * Feature 030 — the event workspace in the Studio 2.0 shell ("v2"). Renders
@@ -67,10 +69,22 @@ export function EventWorkspaceV2({
       <ShellSidebar label="Event">
         <EventSidebar ws={ws} />
       </ShellSidebar>
-      <ShellCanvas breadcrumbs={<EventBreadcrumbs ws={ws} />} footer={<EventStepNav ws={ws} />}>
-        <h1 className="sr-only">{event?.name ?? 'Event'}</h1>
-        <EventContentGate ws={ws}>{children}</EventContentGate>
-      </ShellCanvas>
+      {/* Feature 036 — the Copilot prototype (shown only when switched on for this organisation). */}
+      <CopilotProvider eventId={eventId}>
+        <ShellCanvas
+          breadcrumbs={
+            <div className="flex items-start justify-between gap-3">
+              <EventBreadcrumbs ws={ws} />
+              <CopilotLauncher />
+            </div>
+          }
+          footer={<EventStepNav ws={ws} />}
+        >
+          <h1 className="sr-only">{event?.name ?? 'Event'}</h1>
+          <EventContentGate ws={ws}>{children}</EventContentGate>
+        </ShellCanvas>
+        <CopilotDrawer eventName={event?.name ?? null} />
+      </CopilotProvider>
     </>
   );
 }
