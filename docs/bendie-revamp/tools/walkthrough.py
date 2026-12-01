@@ -20,6 +20,9 @@ SHELL = os.environ.get("STUDIO_SHELL", "v1")
 if SHELL not in ("v1", "v2"):
     sys.exit("STUDIO_SHELL must be v1 or v2")
 BASE = os.environ.get("STUDIO_BASE_URL", "http://localhost:3000")
+# Optional: only these parts (role names and/or "responsive"), so parts can run in parallel
+# processes (see walkthrough_fast.py). Default: everything, in one process.
+ONLY = {x.strip() for x in os.environ.get("WALKTHROUGH_ROLES", "").split(",") if x.strip()}
 TEST_REFS = {"baqivpboykobrqlxxoph"}
 
 env = {}
@@ -101,6 +104,8 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for role, (ek, pk) in ROLES.items():
+            if ONLY and role not in ONLY:
+                continue
             if not env.get(pk):
                 print(f"skip {role}: {pk} empty in .env.test.local")
                 continue
@@ -120,7 +125,7 @@ def main():
                           screenshots=full or key == "dashboard")
             ctx.close()
         # Responsive pass (Stawi admin): key screens at tablet and phone width
-        if env.get("STUDIO_TEST_STAWI_PASSWORD"):
+        if env.get("STUDIO_TEST_STAWI_PASSWORD") and (not ONLY or "responsive" in ONLY):
             for w, h, tag in [(1024, 768, "w1024"), (768, 1024, "w768"), (390, 844, "w390")]:
                 ctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=w < 1024)
                 page = new_page(ctx)

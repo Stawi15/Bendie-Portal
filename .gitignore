@@ -47,3 +47,5 @@ Thumbs.db
 # Everything in docs/ stays local except the Portal 2.0 revamp docs.
 docs/*
 !docs/bendie-revamp/
+# Walk-through results (screenshots) stay local; they are the reference for the next run.
+docs/bendie-revamp/walkthroughs/
