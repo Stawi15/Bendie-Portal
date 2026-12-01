@@ -57,6 +57,7 @@ export async function chat(
         // Free-tier limits are per minute: wait as long as the provider asks (max 10 s), once.
         if (attempt === 0) {
           const wait = Math.min(10, Number(res.headers.get('retry-after')) || 3);
+          console.info(JSON.stringify({ copilotProvider: { rateLimited: true, waitSeconds: wait } }));
           await new Promise((r) => setTimeout(r, wait * 1000));
           continue;
         }
