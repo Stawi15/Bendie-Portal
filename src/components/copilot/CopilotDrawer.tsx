@@ -30,6 +30,7 @@ export function CopilotLauncher() {
   if (!c?.enabled) return null;
   return (
     <button
+      id="copilot-launcher"
       type="button"
       onClick={() => c.setOpen(!c.open)}
       aria-expanded={c.open}
@@ -52,8 +53,28 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
   const drawerRef = useRef<HTMLElement>(null);
   const open = !!c?.enabled && !!c?.open;
 
+  const [offset, setOffset] = useState(0);
+  const wasOpen = useRef(false);
   useEffect(() => {
     if (open) inputRef.current?.focus();
+    // Closing returns focus to the Copilot button (keyboard users stay where they were).
+    else if (wasOpen.current) document.getElementById('copilot-launcher')?.focus();
+    wasOpen.current = open;
+  }, [open]);
+  // Sit beside a docked inspector (≥1280 px) instead of covering it (review 036 #3).
+  useEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const docked = document.querySelector<HTMLElement>('aside[data-shell-chrome][role="complementary"]');
+      setOffset(docked && window.innerWidth >= 1280 ? Math.round(docked.getBoundingClientRect().width) : 0);
+    };
+    measure();
+    const t = window.setInterval(measure, 500);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener('resize', measure);
+    };
   }, [open]);
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
@@ -86,6 +107,7 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
       role="dialog"
       aria-modal="false"
       aria-label="Copilot"
+      style={offset ? { right: offset } : undefined}
       className="fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] flex flex-col bg-surface-container-lowest border-l border-outline-variant shadow-elev-3"
     >
       <header className="flex items-center gap-2 px-4 h-row border-b border-outline-variant">

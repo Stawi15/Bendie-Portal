@@ -68,3 +68,14 @@ describe('change requests get a page link', () => {
     expect(findPages('Add a new FAQ about parking.', 'ev1')[0]?.href).toBe('/portal/events/ev1/faqs');
   });
 });
+
+describe('drafts that refer to the event must use data', () => {
+  it('detects names, quotes and event nouns; plain drafts are free', async () => {
+    const { draftNeedsData } = await import('./shared');
+    expect(draftNeedsData('Draft a bio for Leila Test')).toBe(true);
+    expect(draftNeedsData('Draft a reminder for the keynote')).toBe(true);
+    expect(draftNeedsData('Write an announcement about "Opening keynote"')).toBe(true);
+    expect(draftNeedsData('Draft a two-sentence welcome announcement for attendees.')).toBe(false);
+    expect(draftNeedsData('Write a friendly reminder to bring ID to registration.')).toBe(false);
+  });
+});

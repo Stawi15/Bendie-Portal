@@ -5,6 +5,7 @@ import { SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
 import { createToolRunner } from './tools';
 import { splitDraft, trimHistory, type CopilotLink, type CopilotMessage, type CopilotReply } from './shared';
 import { findPages } from './format';
+import { CHANGE_REQUEST, DRAFT_REQUEST, SMALL_TALK, draftNeedsData } from './shared';
 
 /**
  * Feature 036 — one Copilot turn: system prompt + recent history → the model, which may
@@ -13,12 +14,6 @@ import { findPages } from './format';
  */
 const MAX_ROUNDS = 4;
 /** Requests to change something (the Copilot is read-only and points to the page instead). */
-/** Greetings and thanks need no data. */
-export const SMALL_TALK = /^\s*(hi|hello|hey|thanks|thank you|thx|ok|okay|great|cool|bye)[\s!.]*$/i;
-/** Asking for a draft: the one kind of answer allowed without looking anything up. */
-export const DRAFT_REQUEST = /\b(draft|write|compose|reword|rephrase)\b/i;
-
-export const CHANGE_REQUEST = /\b(add|create|delete|remove|change|edit|update|rename|send|publish|cancel|move|upload|import|invite)\b/i;
 
 export async function answer(
   client: SupabaseClient,
@@ -42,12 +37,13 @@ export async function answer(
       let res = await chat(messages, round < MAX_ROUNDS ? TOOL_DEFS : []);
       // Grounding (review of the first browser run): an answer about the event must come
       // from a tool in this turn, never from memory of earlier answers. If the model
-      // answers without looking anything up, ask again with a tool required. Drafts and
-      // small talk are the exceptions.
+      // answers without looking anything up, ask again with a tool required. Small talk and
+      // drafts that don't refer to anything in the event are the exceptions.
       if (round === 0 && !res.message.tool_calls?.length) {
         const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
         const isDraft = (res.message.content ?? '').includes('DRAFT:') || DRAFT_REQUEST.test(lastUser);
-        if (!isDraft && !SMALL_TALK.test(lastUser)) {
+        const freeDraft = isDraft && !draftNeedsData(lastUser);
+        if (!freeDraft && !SMALL_TALK.test(lastUser)) {
           usage.prompt += res.usage.prompt;
           usage.completion += res.usage.completion;
           res = await chat(messages, TOOL_DEFS, { requireTool: true });

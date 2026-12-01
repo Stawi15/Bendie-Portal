@@ -33,3 +33,25 @@ export function splitDraft(reply: string): { isDraft: boolean; text: string } {
   if (i === -1) return { isDraft: false, text: reply.trim() };
   return { isDraft: true, text: reply.slice(i + DRAFT_MARKER.length).trim() };
 }
+
+// ─── Request kinds (used by the orchestrator's grounding rules) ────────────
+
+/** Greetings and thanks need no data. */
+export const SMALL_TALK = /^\s*(hi|hello|hey|thanks|thank you|thx|ok|okay|great|cool|bye)[\s!.]*$/i;
+/** Asking for a draft: the one kind of answer allowed without looking anything up. */
+export const DRAFT_REQUEST = /\b(draft|write|compose|reword|rephrase)\b/i;
+
+/**
+ * A draft that refers to something in the event (a person's name, a session, the agenda…)
+ * must be based on looked-up data, not invented (review 036 #4). Two capitalised words in
+ * a row (a name), quotes, or an event noun count as a reference.
+ */
+export function draftNeedsData(text: string): boolean {
+  return (
+    /\b[A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+/.test(text.replace(/^\s*\S+/, '')) ||
+    /["“”']/.test(text) ||
+    /\b(speaker|speakers|session|sessions|keynote|panel|agenda|programme|schedule|venue|event'?s? (name|date|dates|location))\b/i.test(text)
+  );
+}
+
+export const CHANGE_REQUEST = /\b(add|create|delete|remove|change|edit|update|rename|send|publish|cancel|move|upload|import|invite)\b/i;
