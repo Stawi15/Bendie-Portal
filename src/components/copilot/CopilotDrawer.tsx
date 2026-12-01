@@ -188,7 +188,9 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
         )}
         {c.failed && (
           <div role="alert" className="rounded-ui-md border border-status-warning-border bg-status-warning-bg text-status-warning-fg text-sm p-3">
-            Copilot is unavailable right now; everything else works.
+            {c.failed === 'busy'
+              ? 'Copilot is busy (the free plan’s per-minute limit). Try again in a few seconds.'
+              : 'Copilot is unavailable right now; everything else works.'}
             <button type="button" onClick={() => void c.retry()} className="ml-2 font-medium underline">
               Try again
             </button>

@@ -18,7 +18,7 @@ type Ctx = {
   setOpen: (open: boolean) => void;
   messages: ShownMessage[];
   pending: boolean;
-  failed: boolean;
+  failed: false | 'busy' | 'unavailable';
   send: (text: string) => Promise<void>;
   retry: () => Promise<void>;
   clear: () => void;
@@ -35,7 +35,7 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ShownMessage[]>([]);
   const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<false | 'busy' | 'unavailable'>(false);
   const inflight = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -66,11 +66,15 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
           body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })), page }),
           signal: controller.signal,
         });
+        if (res.status === 429) {
+          setFailed('busy');
+          return;
+        }
         if (!res.ok) throw new Error(String(res.status));
         const r = (await res.json()) as CopilotReply;
         setMessages((m) => [...m, { role: 'assistant', content: r.reply, links: r.links, isDraft: r.isDraft, tools: r.tools.map((t) => t.name) }]);
       } catch (err) {
-        if ((err as Error).name !== 'AbortError') setFailed(true);
+        if ((err as Error).name !== 'AbortError') setFailed('unavailable');
       } finally {
         if (inflight.current === controller) setPending(false);
       }

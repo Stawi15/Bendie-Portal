@@ -56,6 +56,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   } catch (err) {
     const kind = err instanceof ProviderError ? err.kind : 'unavailable';
     console.error('copilot: failed', kind, err instanceof Error ? err.message : '');
-    return NextResponse.json({ error: 'copilot_unavailable' }, { status: 503 });
+    return NextResponse.json({ error: kind === 'rate_limited' ? 'copilot_busy' : 'copilot_unavailable' }, { status: kind === 'rate_limited' ? 429 : 503 });
   }
 }

@@ -3,8 +3,8 @@ import { aiConfig } from './config';
 
 /**
  * Feature 036 — the provider adapter: the only code that knows how to call the model.
- * OpenAI-compatible chat completions with tools; 20 s timeout; one retry on a timeout,
- * 429 or 5xx. Returns the assistant message and token usage. Never logs content.
+ * OpenAI-compatible chat completions with tools; 20 s timeout; one retry on a timeout or
+ * 5xx, and on a 429 after the provider's retry-after (max 10 s). Returns the assistant message and token usage. Never logs content.
  */
 
 import type { ToolDef } from './prompt';
@@ -17,7 +17,7 @@ export type ChatMessage =
 export type ChatResult = { message: { content: string | null; tool_calls?: ToolCall[] }; usage: { prompt: number; completion: number } };
 
 export class ProviderError extends Error {
-  constructor(public kind: 'unavailable' | 'config' | 'bad_response', message: string) {
+  constructor(public kind: 'unavailable' | 'rate_limited' | 'config' | 'bad_response', message: string) {
     super(message);
   }
 }
@@ -49,7 +49,16 @@ export async function chat(messages: ChatMessage[], tools: ToolDef[], opts: { mo
     const timer = setTimeout(() => controller.abort(), 20_000);
     try {
       const res = await once(body, controller.signal);
-      if (res.status === 429 || res.status >= 500) {
+      if (res.status === 429) {
+        // Free-tier limits are per minute: wait as long as the provider asks (max 10 s), once.
+        if (attempt === 0) {
+          const wait = Math.min(10, Number(res.headers.get('retry-after')) || 3);
+          await new Promise((r) => setTimeout(r, wait * 1000));
+          continue;
+        }
+        throw new ProviderError('rate_limited', 'Provider status 429');
+      }
+      if (res.status >= 500) {
         if (attempt === 0) continue;
         throw new ProviderError('unavailable', `Provider status ${res.status}`);
       }
