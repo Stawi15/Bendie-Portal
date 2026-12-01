@@ -43,3 +43,16 @@ open, switch, guarded Back restores the address, discard, deep link + Back, unkn
 ## Not covered by the scripts (honest gaps)
 - 1024 px (sheet below 1280) and keyboard-only passes weren't scripted separately. The sheet and focus behaviour come from the 031 `RightPanel.Portal`, `DataTable` and `DirtyGuard` that were verified in 031; the 390 px run exercises the sheet.
 - Spreadsheet import in v2 wasn't run in the browser. The import code moved unchanged, is unit tested (parse/refine), and the v2 page uses the same dialog and functions as v1.
+
+## T017 Review and converge (2026-12-01)
+
+| # | Finding | Severity | Outcome |
+|---|---|---|---|
+| R1 | The inspector reloaded the session's speakers on every agenda refresh, which could wipe speakers added after a save | Important | Fixed: speakers load once per session opened, and the saved speakers (with their new ids) are reloaded right after each save |
+| R1b | Found while fixing R1: after a save, new rooms kept their "new" marker, so a second save without reopening would send them as new rooms (recreating them and dropping their people) | Important | Fixed: the session's saved rooms are reloaded after each save (`listSessionRooms`) |
+| R2 | Visible "Actions" header over a mostly empty column | Minor | Fixed: `DataTable` column `hideHeader` (screen-reader-only header) |
+| R3 | Day chips use tab roles without arrow-key movement (as on today's page) | Minor | Deferred to the Timeline feature, which redesigns day navigation |
+
+Browser re-check of the fixes (5/5): the Actions header is hidden; after a save the room shows as saved; a second save leaves no changes outstanding; a speaker added after a save survives the refresh; no page errors. Database check after three saves: 1 room, 2 speaker links, no duplicates. The test session was deleted in the UI.
+
+Converge: every FR-001–FR-024 maps to code; no gaps, so no tasks appended. Re-run: tsc clean; 147 tests; lint 0 errors / 28 warnings.

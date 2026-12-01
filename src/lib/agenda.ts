@@ -1058,3 +1058,25 @@ export async function loadAgendaRights(
   const canEditSessions = orgAdmin.data === true;
   return { canEditSessions, canManageBreakouts: canEditSessions || organizer.data === true };
 }
+
+/** One session's saved rooms and room items (after a save, so new rooms get their ids). */
+export async function listSessionRooms(
+  client: SupabaseClient,
+  sessionId: string
+): Promise<{ roomRows: BreakoutRoomRow[]; itemRows: BreakoutRoomItemRow[] } | null> {
+  const rooms = await client
+    .from('agenda_breakout_rooms')
+    .select('id,session_id,name,description,location,facilitator_id,facilitator_name,capacity,display_order')
+    .eq('session_id', sessionId)
+    .order('display_order');
+  if (rooms.error) return null;
+  const roomRows = (rooms.data ?? []) as BreakoutRoomRow[];
+  if (roomRows.length === 0) return { roomRows, itemRows: [] };
+  const items = await client
+    .from('agenda_breakout_room_items')
+    .select('id,room_id,title,description,starts_at,ends_at,location,display_order')
+    .in('room_id', roomRows.map((r) => r.id))
+    .order('display_order');
+  if (items.error) return null;
+  return { roomRows, itemRows: (items.data ?? []) as BreakoutRoomItemRow[] };
+}

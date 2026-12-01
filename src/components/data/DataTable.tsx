@@ -47,6 +47,8 @@ export type DataTableColumn<T> = {
   priority?: 'primary' | 'secondary';
   /** Extra classes for the cells of this column. */
   className?: string;
+  /** The header is read by screen readers but not shown (e.g. a row-actions column). */
+  hideHeader?: boolean;
 };
 
 type Ctx<T> = {
@@ -321,6 +323,8 @@ function Body<T>() {
                           {s ? (s.desc ? 'arrow_downward' : 'arrow_upward') : 'unfold_more'}
                         </span>
                       </button>
+                    ) : c.hideHeader ? (
+                      <span className="sr-only">{c.header}</span>
                     ) : (
                       c.header
                     )}

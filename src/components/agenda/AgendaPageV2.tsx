@@ -318,6 +318,7 @@ export function AgendaPageV2() {
     {
       id: 'actions',
       header: 'Actions',
+      hideHeader: true,
       className: 'w-[48px]',
       cell: (s) =>
         canManageBreakouts && isBreakout(s) ? (

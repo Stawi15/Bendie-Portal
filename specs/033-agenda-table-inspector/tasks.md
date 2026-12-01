@@ -32,4 +32,4 @@
 - [X] T014 Walk-through v1 (no change) and v2 (same access); Speakers v2 re-smoke
 - [X] T015 v2 browser checks (quickstart 1–12) at 1440/1024/390 and keyboard; restore test data — SC-001, SC-003–SC-008
 - [X] T016 Docs: `context/ui-registry.md` (/imprint), `context/progress-tracker.md`, 031 contract addendum for `useRecordParam`; `verification.md`
-- [ ] T017 `/review`, `/speckit-converge`, merge to `redesign`
+- [X] T017 `/review`, `/speckit-converge`, merge to `redesign`

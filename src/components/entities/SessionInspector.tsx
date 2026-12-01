@@ -28,6 +28,7 @@ import {
   conflictText,
   deleteSession,
   findConflicts,
+  listSessionRooms,
   listSessionSpeakerLinks,
   nextSessionForm,
   reloadSessionForRetry,
@@ -164,22 +165,28 @@ export function SessionInspector({
   const [originalLinkIds, setOriginalLinkIds] = useState<Set<string>>(new Set());
   const [linksLoaded, setLinksLoaded] = useState(isNew);
   const savedLinksKey = useRef(speakersKey([]));
+  const applyLoadedLinks = (loaded: SessionSpeakerLink[]) => {
+    setLinks(loaded);
+    setOriginalLinkIds(new Set(loaded.map((l) => l.dbId as string)));
+    savedLinksKey.current = speakersKey(loaded);
+    setLinksLoaded(true);
+  };
+  // Load once per session opened — not on every agenda refresh, which would
+  // overwrite speakers added since (the page passes a new object after each load).
+  const sessionId = session?.id ?? null;
   useEffect(() => {
-    if (!session) return;
+    if (!sessionId) return;
     let cancelled = false;
-    listSessionSpeakerLinks(supabase, session.id).then((r) => {
+    listSessionSpeakerLinks(supabase, sessionId).then((r) => {
       if (cancelled) return;
       if (r.error) return void toast.error('Failed to load speakers');
-      const loaded = r.data ?? [];
-      setLinks(loaded);
-      setOriginalLinkIds(new Set(loaded.map((l) => l.dbId as string)));
-      savedLinksKey.current = speakersKey(loaded);
-      setLinksLoaded(true);
+      applyLoadedLinks(r.data ?? []);
     });
     return () => {
       cancelled = true;
     };
-  }, [session]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per session opened
+  }, [sessionId]);
 
   // ── Format and rooms ─────────────────────────────────────────────────────
   const [rooms, setRooms] = useState<BreakoutRoomForm[]>(initialRooms);
@@ -284,8 +291,24 @@ export function SessionInspector({
       savedRoomsKey.current = roomsKey([], 'attendee_choice', false);
     } else {
       reset(values);
-      savedLinksKey.current = speakersKey(links);
-      savedRoomsKey.current = roomsKey(rooms, mode, isBreakout);
+      // Pick up the ids of speakers and rooms just added, so a second save updates
+      // them instead of adding them again (a re-added room would lose its people).
+      const [savedLinks, savedRooms] = await Promise.all([
+        listSessionSpeakerLinks(supabase, result.sessionId),
+        listSessionRooms(supabase, result.sessionId),
+      ]);
+      if (savedLinks.data) applyLoadedLinks(savedLinks.data);
+      else savedLinksKey.current = speakersKey(links);
+      if (savedRooms) {
+        const fresh = roomsFromRows(savedRooms.roomRows, savedRooms.itemRows);
+        setRooms(fresh);
+        setIsBreakout(fresh.length > 0);
+        const freshMode = fresh.length > 0 ? mode : 'attendee_choice';
+        setMode(freshMode);
+        savedRoomsKey.current = roomsKey(fresh, freshMode, fresh.length > 0);
+      } else {
+        savedRoomsKey.current = roomsKey(rooms, mode, isBreakout);
+      }
     }
     setSaving(false);
     await onSaved(result.sessionId, wasNew, stayNew && wasNew);
