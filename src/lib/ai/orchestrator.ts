@@ -4,6 +4,7 @@ import { chat, ProviderError, type ChatMessage } from './provider';
 import { SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
 import { createToolRunner } from './tools';
 import { splitDraft, trimHistory, type CopilotLink, type CopilotMessage, type CopilotReply } from './shared';
+import { findPages } from './format';
 
 /**
  * Feature 036 — one Copilot turn: system prompt + recent history → the model, which may
@@ -11,6 +12,8 @@ import { splitDraft, trimHistory, type CopilotLink, type CopilotMessage, type Co
  * only from tool results. Logs tools, latency and tokens — never message text or data.
  */
 const MAX_ROUNDS = 4;
+/** Requests to change something (the Copilot is read-only and points to the page instead). */
+export const CHANGE_REQUEST = /\b(add|create|delete|remove|change|edit|update|rename|send|publish|cancel|move|upload|import|invite)\b/i;
 
 export async function answer(
   client: SupabaseClient,
@@ -38,6 +41,10 @@ export async function answer(
       if (!calls.length) {
         const text = (res.message.content ?? '').trim() || 'I couldn’t find an answer to that.';
         const { isDraft, text: shown } = splitDraft(text);
+        // A change request must always come with the page where the organiser can make it,
+        // whether or not the model called find_page (it doesn't every time).
+        const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+        if (!links.length && CHANGE_REQUEST.test(lastUser)) links.push(...findPages(lastUser, eventId, 2));
         return {
           reply: isDraft ? shown : text,
           isDraft,

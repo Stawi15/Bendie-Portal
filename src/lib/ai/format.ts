@@ -95,14 +95,21 @@ export function formatReadiness(report: ReadinessReport, eventId: string) {
   };
 }
 
-/** Matches pages by label, key and description words. */
+const STOP = new Set(['the', 'and', 'for', 'with', 'about', 'where', 'what', 'how', 'can', 'do', 'does', 'new', 'all', 'everyone', 'this', 'that', 'add', 'delete', 'remove', 'change', 'edit', 'update', 'send', 'create', 'set', 'page', 'manage', 'which', 'our', 'into', 'from']);
+const tokens = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+/** A query word matches a page word exactly, as its start (faq ~ faqs), or the page word starts it (sessions ~ session). */
+const wordMatch = (q: string, w: string) => q === w || (q.length >= 3 && w.startsWith(q)) || (w.length >= 4 && q.startsWith(w));
+
+/** Matches pages by whole words in their label (strong), key and description. */
 export function findPages(query: string, eventId: string, limit = 3): CopilotLink[] {
-  const words = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+  const words = tokens(query).filter((w) => w.length > 2 && !STOP.has(w));
   if (!words.length) return [];
   return EVENT_SECTIONS.filter((s) => s.key !== 'dashboard')
     .map((s) => {
-      const hay = `${s.label} ${s.key} ${s.desc}`.toLowerCase();
-      return { s, score: words.reduce((n, w) => n + (s.label.toLowerCase().includes(w) ? 3 : hay.includes(w) ? 1 : 0), 0) };
+      const label = tokens(s.label);
+      const rest = tokens(`${s.key} ${s.desc}`);
+      const score = words.reduce((n, q) => n + (label.some((w) => wordMatch(q, w)) ? 3 : rest.some((w) => wordMatch(q, w)) ? 1 : 0), 0);
+      return { s, score };
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
