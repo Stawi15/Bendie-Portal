@@ -80,6 +80,11 @@
   "detail": "[]"
  },
  {
+  "check": "F2 org admin (an admin by org role) still gets the Planner access column on Everyone",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "check": "R2 org admin: allowed (same rule as today's editor)",
   "ok": true,
   "detail": "[200, \"{'ok': True, 'members': [{'userId': '97c1b4cf-9248-4110-bb1f-2d6647028478', 'role': 'admin', 'fullName': 'Test Stawi Adm\"]"
@@ -88,6 +93,11 @@
   "check": "R ORGADMIN: no page errors",
   "ok": true,
   "detail": "[]"
+ },
+ {
+  "check": "F3 Studio 2.0 Planner Overview points to Team & access (no duplicate list)",
+  "ok": true,
+  "detail": ""
  },
  {
   "check": "V1 current layout: Planner Overview keeps its team panel",

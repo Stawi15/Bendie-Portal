@@ -20,3 +20,13 @@ Test environment only; no data was changed. The editor and the invite dialog wer
 ## Walk-through (production build, parallel, ~5 min), against 041
 - **v1:** 252/252, 0 differences.
 - **v2:** 252/252, 1 difference (Summit › Agenda for org admin, captured mid-load in 041's run).
+
+## Review fixes (2026-12-02, approved "fix 1-3 then merge")
+| # | Finding | Fix |
+|---|---|---|
+| 1 | One `.in()` with every id could overflow the request URL on large events | `readPermissionStates` reads in batches of 100 ids |
+| 2 | Everyone asked for Planner access even for people who can't see it | A display gate with today's rule first (Stawi admin, or org owner/admin); the route still re-checks everything |
+| 3 | Planner Overview duplicated the team list in Studio 2.0 | In Studio 2.0 it shows "Open Team & access"; the current layout keeps the panel |
+| 4 | No "Show more" paging | Not changed (not asked) |
+
+Re-checked: tsc, lint, vitest 238, build in a worktree; browser and route **21/21** (new F2: the org admin still gets the column; F3: Studio 2.0 Planner Overview shows the link and no duplicate list). The batching path above 100 ids isn't exercised by the test data (2 people); it's the same query per batch.
