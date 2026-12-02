@@ -79,9 +79,34 @@ export function v2Section(section: EventSectionMeta): EventSectionMeta {
   const label = V2_SECTION_LABELS[section.key];
   return label ? { ...section, label } : section;
 }
+/**
+ * Feature 041 — Studio 2.0-only pages that are not event sections (no availability
+ * gating of their own; each reads through today's checks). Listed first in their area,
+ * and only when that area has at least one available section.
+ */
+export const V2_EXTRA_SECTIONS: EventSectionMeta[] = [
+  {
+    key: 'everyone',
+    label: 'Everyone',
+    desc: 'Everyone at this event, in the app and in Bendie Planner',
+    icon: 'diversity_3',
+    badgeBg: 'bg-sky-100',
+    badgeFg: 'text-sky-600',
+    product: 'shared',
+    group: 'People',
+    area: 'people',
+  },
+];
+export const v2ExtraSection = (key: string | null) => (key ? (V2_EXTRA_SECTIONS.find((s) => s.key === key) ?? null) : null);
+
 /** The sections the v2 navigation lists, with v2 names. */
 export function v2Sections(sections: EventSectionMeta[]): EventSectionMeta[] {
-  return sections.filter((s) => !V2_MERGED[s.key]).map(v2Section);
+  const out = sections.filter((s) => !V2_MERGED[s.key]).map(v2Section);
+  for (const extra of V2_EXTRA_SECTIONS) {
+    const at = out.findIndex((s) => s.area === extra.area);
+    if (at >= 0) out.splice(at, 0, extra);
+  }
+  return out;
 }
 /** The section v2 highlights for a route (a merged page highlights its host). */
 export function v2ActiveKey(key: string | null): string | null {

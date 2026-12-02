@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ContextStrip } from '@/components/shell/ContextStrip';
 import { SHELL_ITEM, SHELL_ITEM_ACTIVE, SHELL_ITEM_IDLE } from '@/components/shell/OrgSidebar';
-import { groupSectionsByArea, v2ActiveKey, v2Sections } from '@/lib/eventAreas';
+import { groupSectionsByArea, v2ActiveKey, v2ExtraSection, v2Sections } from '@/lib/eventAreas';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
 
 /*
@@ -56,7 +56,8 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
     () => groupSectionsByArea(v2Sections(visibleSections)),
     [visibleSections]
   );
-  const currentArea = activeSection?.area ?? null;
+  // Feature 041: a Studio 2.0-only page (Everyone) opens its own area too.
+  const currentArea = activeSection?.area ?? v2ExtraSection(activeSectionKey)?.area ?? null;
 
   // The current area starts open; others open on demand (and stay open while you move around).
   const [expanded, setExpanded] = useState<Set<string>>(

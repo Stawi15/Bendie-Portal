@@ -43,3 +43,13 @@ describe('v2 Setup journey (039)', () => {
     expect([key(onTheme.previous), key(onTheme.next)]).toEqual(['basics', 'terminology']);
   });
 });
+
+describe('v2 extra sections (041)', () => {
+  it('lists Everyone first in People, only when People has a section', () => {
+    const people = EVENT_SECTIONS.filter((s) => s.area === 'people');
+    const withPeople = v2Sections(EVENT_SECTIONS.filter((s) => s.key === 'basics' || s.area === 'people'));
+    expect(withPeople.find((s) => s.area === 'people')!.key).toBe('everyone');
+    expect(people.length).toBeGreaterThan(0);
+    expect(v2Sections(EVENT_SECTIONS.filter((s) => s.key === 'basics')).some((s) => s.key === 'everyone')).toBe(false);
+  });
+});
