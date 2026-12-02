@@ -12,6 +12,7 @@ import { TimeZoneField } from '@/components/portal/TimeZoneField';
 import { detectTimeZone, isListedTimeZone } from '@/lib/eventTimeZone';
 import type { ProductKey } from '@/lib/productNavigation';
 import toast from 'react-hot-toast';
+import { useShell } from '@/components/shell/ShellContext';
 
 type Event = EventRow;
 type ProductChoice = 'bendie' | 'planner' | 'both';
@@ -113,6 +114,10 @@ function writeDraft(organizationId: string, userId: string | null, draft: Draft 
 }
 
 export function CreateEventModal({ open, organizationId, onClose, onCreated, initialProduct }: CreateEventModalProps) {
+  // Feature 038: Studio 2.0 changes modules on the Modules & visibility page (sidebar); the current layout uses the Manage modules dialog.
+  const { shell } = useShell();
+  const modulesPlace = shell === 'v2' ? 'Modules & visibility in the event’s sidebar' : 'Manage modules at the top of the event';
+  const modulesName = shell === 'v2' ? 'Modules & visibility' : 'Manage modules';
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
@@ -333,7 +338,7 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
       toast.error('Event created, but its time zone wasn’t saved. Set it on the event’s Basics page to turn on attendee reminders.');
     }
     if (result.modulesSaved === false) {
-      toast.error('Your module choices couldn’t be saved — every module is shown for now. Use “Manage modules” at the top of the event.');
+      toast.error(shell === 'v2' ? 'Your module choices couldn’t be saved — every module is shown for now. Use Modules & visibility in the event’s sidebar.' : 'Your module choices couldn’t be saved — every module is shown for now. Use “Manage modules” at the top of the event.');
     }
 
     // Corrective fix (2026-09-23, live bug report): the event is already
@@ -544,7 +549,7 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
               {step === 'modules' && (
                 <div className="space-y-4">
                   <p className="text-sm text-on-surface-variant">
-                    Choose what your team will manage. Only these appear in your event&apos;s Portal navigation (attendees aren&apos;t affected) — change it anytime with Manage modules at the top of the event.
+                    Choose what your team will manage. Only these appear in your event&apos;s Portal navigation (attendees aren&apos;t affected) — change it anytime with {modulesPlace}.
                   </p>
                   {products.length === 0 ? (
                     <p className="hint">Checking which products your organisation can use…</p>
@@ -582,7 +587,7 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
                     <p className="text-on-surface-variant">
                       <span className="font-medium text-on-surface">Modules:</span>{' '}
                       {modulesSkipped
-                        ? 'All modules (you skipped choosing — change this anytime with Manage modules)'
+                        ? `All modules (you skipped choosing — change this anytime with ${modulesName})`
                         : submittedModules.length === 0
                           ? 'Only the essentials'
                           : submittedModules.map((k) => getModule(k)?.label ?? k).join(', ')}
@@ -608,7 +613,7 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
           )}
           <div className="ml-auto flex gap-3">
             {!noEntitlement && !pendingDraft && step === 'modules' && (
-              <button type="button" className="btn-secondary" onClick={handleSkipModules} title="Show every module for now — you can choose later with Manage modules">
+              <button type="button" className="btn-secondary" onClick={handleSkipModules} title={`Show every module for now — you can choose later with ${modulesName}`}>
                 Skip for now
               </button>
             )}

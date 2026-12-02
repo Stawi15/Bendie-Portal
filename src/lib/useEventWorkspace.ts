@@ -650,11 +650,15 @@ export function useEventWorkspace() {
   // investigation): single-product pages carry their own product, 'shared' ones
   // inherit the current context — so crossing Bendie → Planner via Next never
   // produces a self-contradictory `?product=`.
-  const sectionHref = (section: EventSectionMeta) => {
-    const product = section.product === 'shared' ? effectiveTabProduct : section.product;
-    const base = `/portal/events/${eventId}/${section.key}`;
-    return product ? `${base}?product=${product}` : base;
-  };
+  // Feature 038: stable between renders, so pages given it through context don't re-render needlessly.
+  const sectionHref = useCallback(
+    (section: EventSectionMeta) => {
+      const product = section.product === 'shared' ? effectiveTabProduct : section.product;
+      const base = `/portal/events/${eventId}/${section.key}`;
+      return product ? `${base}?product=${product}` : base;
+    },
+    [effectiveTabProduct, eventId]
+  );
   // Name the area only when crossing into a different one ("Content — News"),
   // and not when the area and page share a name ("Participants").
   const journeyLabel = (section: EventSectionMeta) =>
