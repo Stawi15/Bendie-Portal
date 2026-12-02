@@ -35,8 +35,8 @@
   "detail": ""
  },
  {
-  "check": "L3 wrong details: today's message, stays on sign in",
-  "ok": false,
+  "check": "L3 wrong details: the message now shows, stays on sign in",
+  "ok": true,
   "detail": ""
  },
  {
@@ -68,6 +68,11 @@
   "check": "S errors @390",
   "ok": true,
   "detail": "[]"
+ },
+ {
+  "check": "P2 phone: card at the top (heading within 200 px)",
+  "ok": true,
+  "detail": "149"
  },
  {
   "check": "H1 v2 header shows the 2026 mark",
