@@ -40,7 +40,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         </div>
         <p className="relative hidden lg:block text-xs text-white/60">© {new Date().getFullYear()} Bendie Studio</p>
       </aside>
-      <main className="flex-1 flex items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
+      <main className="flex-1 flex items-start lg:items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
         <div className="w-full max-w-md">
           <div className="bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-1 p-6 sm:p-8">{children}</div>
           <p className="lg:hidden text-center text-xs text-on-surface-variant mt-6">© {new Date().getFullYear()} Bendie Studio</p>
