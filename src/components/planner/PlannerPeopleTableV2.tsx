@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
@@ -87,7 +87,6 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
   // refresh or a shared link reopens it. Restore once the list has loaded, then keep in step.
   const router = useRouter();
   const pathname = usePathname();
-  const params = useSearchParams();
   const restored = useRef(false);
   // The id being restored: the sync below waits until the page has actually opened it
   // (opening is a state update, so in the same pass the open row still reads as none).
@@ -95,7 +94,7 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
   useEffect(() => {
     if (restored.current || participants.length === 0) return;
     restored.current = true;
-    const id = params.get('participant');
+    const id = new URLSearchParams(window.location.search).get('participant');
     if (!id || !canManage) return;
     const p = participants.find((x) => String(x.id) === id);
     if (p) {
@@ -103,7 +102,7 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
       return onEdit(p);
     }
     toast.error('That participant couldn’t be found.');
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     next.delete('participant');
     router.replace(next.toString() ? `${pathname}?${next}` : pathname, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once, on the first loaded list
@@ -115,9 +114,9 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
       if (want !== restoring.current) return;
       restoring.current = null;
     }
-    const current = params.get('participant');
+    const current = new URLSearchParams(window.location.search).get('participant');
     if (current === want) return;
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     if (want) next.set('participant', want);
     else next.delete('participant');
     const qs = next.toString();
