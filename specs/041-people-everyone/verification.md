@@ -25,3 +25,12 @@ Both were removed through the app afterwards (DELETE returned 200 and left 0 eve
 ## Walk-through (production build, parallel, ~5.5 min), against 040
 - **v1:** 252/252; 1 difference (a 390 px Planner logistics capture mid-load).
 - **v2:** 252/252; 2 pages captured mid-load (Summit Agenda / Event photos for org admin, heading "Event").
+
+## Review fixes (2026-12-02, approved "fix 1-3 then merge")
+| # | Finding | Fix |
+|---|---|---|
+| 1 | Copilot didn't know Everyone | Copilot's page search includes Studio 2.0-only pages; "everyone" is no longer an ignored word. Test: "show me everyone at the event" → "Open Everyone". |
+| 2 | A second person sharing an email showed no reason | The panel says "Not linked: <name> has the same email and is already linked to that participant…" (`sharesEmailWith`, unit-tested) |
+| 3 | Planner-only events showed attendee-app wording | Without Bendie, the App access column, the "In the app" filter and the App access panel section are hidden; non-team rows show "—"; the count reads "in the event team" |
+
+Re-checked: tsc, lint, vitest 234, build in a worktree; browser 8/8 (`evidence/checks-recheck.json`; no new Planner data was created). Fixes 2 and 3 are covered by unit tests and code review only: the browser can't show them without a shared-email pair or a Planner-only test event, and creating either would leave more unlinked passenger rows.
