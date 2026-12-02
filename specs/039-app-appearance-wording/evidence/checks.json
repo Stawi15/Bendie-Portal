@@ -80,6 +80,21 @@
   "detail": ""
  },
  {
+  "check": "F1 readiness uses Studio 2.0 names",
+  "ok": true,
+  "detail": "['Event name, dates and time zone', 'People who can use the app', 'Members without an email', 'Agenda sessions', '2 sessions with a clash', '1 session without a speaker', '8 speakers with an incomplete profile', 'Emergency contacts', 'Networking questions without options', 'Time zone the app can sho"
+ },
+ {
+  "check": "F2 app icon name drawn as its icon in the preview",
+  "ok": true,
+  "detail": "9:41\nmenu\n\nWelcome Back!\n\nAlex Morgan\n\nnotifications\n3\nsettings\nEvent\nbolt Energy\nWelcome to the Test Summit\n\nTwo days of sessions, workshops and networking.\n\nS"
+ },
+ {
+  "check": "F3 back to saved, nothing to save",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "check": "E0 no page errors (v2)",
   "ok": true,
   "detail": "[]"

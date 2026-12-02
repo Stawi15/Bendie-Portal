@@ -23,3 +23,15 @@ Three runs: the first and last were 23/23. The middle runs each had one slow-loa
 ## Walk-through (production build, parallel, ~6.5 min), against 038
 - **v1:** 252/252 visits, 0 differences.
 - **v2:** 252/252 visits. One difference: Tester › Activities, which the 038 run captured mid-load and which this run captured loaded.
+
+## Review fixes (2026-12-02, approved "fix 1 and 2 then merge")
+| # | Finding | Fix |
+|---|---|---|
+| 1 | Readiness and Copilot links used the old names | Readiness titles and Copilot links use the Studio 2.0 names (Event details, App appearance, App colours, Wording). Readiness is shown only in Studio 2.0. Copilot's page search matches both the new and the old names. |
+| 2 | The preview drew every app icon name as ⚡ | Common Ionicons names map to their closest icon (flash → bolt, rocket → rocket launch…); unknown names show a neutral icon; emoji are unchanged |
+| 3 | Feedback link must start with https:// | Kept (not asked to change) |
+| 4 | Colours save on Apply | No change (decision) |
+
+Re-checked: tsc, lint, vitest 227 (+1 `previewIcon`), build in a worktree, browser 26/26 (new F1 readiness names via the API, F2 icon drawn, F3 nothing left to save). Test data confirmed unchanged by SQL.
+
+**Not changed (shared with the current layout):** the organisation asset library's delete message still says "Hero & Branding fields".
