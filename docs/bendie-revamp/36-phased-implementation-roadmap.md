@@ -75,6 +75,25 @@ Proposal store, diff and approval UI, write and high-impact tools (doc 27), Undo
 
 Pilot organisation (Studio Test Org, then one friendly client), flags on per organisation; measure doc 38 metrics; retire old shell and pages once parity is signed off. **M.**
 
+## Developer considerations (2026-12-02)
+
+**One journey from start to finish.** While simplifying the UI, the whole Studio experience should feel like one guided journey: create the event, set it up, build the programme, add people and content, get it ready, then run it. Not a set of separate tools. It doesn't change the plan; it guides each feature:
+- every page answers "where am I, and what's next?" (readiness What's next, Previous/Next, next-step links after saving or on empty lists);
+- Phase 6's guided-build rail is the main piece.
+
+**Modules are unclear in the current app**, found by reading the code:
+1. **Two switches that look alike.** "Manage modules" (a button at the top of the event; the sidebar footer in v2) only changes what the *team* sees in the Portal. "Attendee app menu — hide items" (Event Setup › Basics) changes what *attendees* see. Organisers expect one to do the other, and each page has to explain that it isn't the other.
+2. **Effects are invisible.** Adding a module just makes a nav item appear somewhere, with no "added FAQs under Content". Removing one hides the nav item, and the reassurance that data is kept only appears in the dialog.
+3. **Hidden consequences.** Since 034, modules decide what readiness counts as recommended or optional, but the module dialog doesn't say so.
+4. **Easy to skip and forget.** Module choice happens once, in the create dialog (it can be skipped, and then everything shows), then lives behind a small button.
+
+**Recommendation:** fold this into 036 Setup ("Modules page + Visibility control"). One page, one row per module, with three things side by side:
+- *In Studio*: the team works on it;
+- *In the attendee app*: attendees see it;
+- its readiness.
+
+Each change previews its effect, for example "adds FAQs under Content; counts towards readiness". The page is also a step in the guided-build journey. Small wording fixes in the current app are possible meanwhile, if wanted.
+
 ## Sequence
 
 ```mermaid
