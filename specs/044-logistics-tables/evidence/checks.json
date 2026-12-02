@@ -1,0 +1,57 @@
+[
+ {
+  "check": "P1 Studio 2.0 table with Name, Contact, Travel, Passport, Dietary needs",
+  "ok": true,
+  "detail": "['Name\\nunfold_more', 'Contact\\nunfold_more', 'Travel', 'Passport\\nunfold_more', 'Dietary needs\\nunfold_more', 'Actions']"
+ },
+ {
+  "check": "P2 exact email \u2192 Bendie attendee badge; travel gaps shown",
+  "ok": true,
+  "detail": "ZZ041 Linked Admin\nsmartphone\nBendie attendee\n\t\nSTAWI.ADMIN@STUDIO-TEST.LOCAL\n\t\nflight\nNo flight\nhotel\nNo hotel\ndirections_bus\nUnassigned\nAdd flight\nfor ZZ041 Linked Admin\nAdd hotel\nfor ZZ041 Linked Admin\n\t\u2014\t\n\u2014\n\t\nRemove\nZZ041 Linked Admin"
+ },
+ {
+  "check": "P3 filter No flight",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P3b filter No transport",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P4 search",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P5 row opens today's editor in the side panel, row highlighted",
+  "ok": true,
+  "detail": "['Edit Participant\\nclose\\nFull Name\\nTitle\\nGender\\nEmail\\nPhone\\nPassport\\nDietary Requi', 1]"
+ },
+ {
+  "check": "P6 Cancel closes and clears the highlight",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P7 Remove available to managers",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "M1 phone: list items with travel summary, no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout: today's list (Dietary Requirements, Edit buttons)",
+  "ok": true,
+  "detail": ""
+ }
+]
