@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PlannerPermissionState } from '@/lib/plannerPermissions';
 
 /**
@@ -40,6 +41,20 @@ export async function loadTeamAccess(eventId: string, signal?: AbortSignal): Pro
 }
 
 export const PRESET_LABEL: Record<PlannerPermissionState['preset'], string> = { viewer: 'Viewer', manager: 'Manager', custom: 'Custom' };
+
+/**
+ * Display gate only (042 review #2): may this person see Planner access at all? Today's
+ * rule (`canAdministerPlannerPermissions`): a Stawi admin, or an owner/admin of the event's
+ * organisation. The list route re-checks everything; this just avoids asking it in vain.
+ */
+export async function mayAdministerPlanner(client: SupabaseClient, eventId: string, userId: string | null, isGlobalAdmin: boolean): Promise<boolean> {
+  if (isGlobalAdmin) return true;
+  if (!userId) return false;
+  const { data: event } = await client.from('events').select('organization_id').eq('id', eventId).maybeSingle();
+  if (!event) return false;
+  const { data: member } = await client.from('organization_members').select('role').eq('organization_id', event.organization_id).eq('user_id', userId).maybeSingle();
+  return member?.role === 'owner' || member?.role === 'admin';
+}
 
 export type AccessSummary = { tone: 'on' | 'off' | 'not_set'; label: string };
 

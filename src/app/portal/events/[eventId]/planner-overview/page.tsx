@@ -4,6 +4,8 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { SectionHeader } from '@/components/portal/SectionHeader';
 import { PlannerTeamAccessPanel } from '@/components/portal/PlannerTeamAccessPanel';
+import Link from 'next/link';
+import { useShell } from '@/components/shell/ShellContext';
 import { useLatestRequest, isAbortError } from '@/lib/useLatestRequest';
 
 /**
@@ -44,6 +46,8 @@ function formatDate(value?: string) {
 }
 
 export default function PlannerOverviewPage() {
+  // Feature 042 (review #3): Studio 2.0 has a Team & access page, so the panel becomes a pointer there.
+  const { shell } = useShell();
   const { eventId } = useParams<{ eventId: string }>();
   const [state, setState] = useState<OverviewState>({ kind: 'loading' });
   // Portal UX continuation (016) — Team & Access discoverability (section 11).
@@ -244,7 +248,14 @@ export default function PlannerOverviewPage() {
             The people who work inside Bendie Planner for this event, and which modules each of them can view or manage.
             This is separate from Participants (people whose travel you manage) and from Bendie attendees.
           </p>
-          {canAdminister ? (
+          {canAdminister && shell === 'v2' ? (
+            <Link href={`/portal/events/${eventId}/team-access?product=planner`} className="btn-secondary">
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                admin_panel_settings
+              </span>
+              Open Team & access
+            </Link>
+          ) : canAdminister ? (
             <PlannerTeamAccessPanel eventId={eventId} />
           ) : canAdminister === false ? (
             <p className="text-xs text-on-surface-variant/80">

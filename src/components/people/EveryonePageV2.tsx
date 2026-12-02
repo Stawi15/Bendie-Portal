@@ -26,7 +26,8 @@ import {
   type Person,
 } from '@/lib/people/everyone';
 import { loadMembers, loadPlanner, type PlannerState } from '@/lib/people/loadEveryone';
-import { loadTeamAccess, type TeamMember } from '@/lib/people/teamAccess';
+import { loadTeamAccess, mayAdministerPlanner, type TeamMember } from '@/lib/people/teamAccess';
+import { useAuth } from '@/contexts/AuthContext';
 import { AccessBadge } from '@/components/people/AccessBadge';
 import { v2ExtraSection } from '@/lib/eventAreas';
 
@@ -93,6 +94,8 @@ export function EveryonePageV2() {
   const [filter, setFilter] = useState<EveryoneFilter>('all');
   // Feature 042: Planner access per app person, only for people who can administer it (the route says 403 otherwise).
   const [access, setAccess] = useState<Map<string, TeamMember> | null>(null);
+  const { user, isGlobalAdmin } = useAuth();
+  const userId = user?.id ?? null;
   const hasPlanner = !!ws?.moduleProducts.includes('planner');
   // Fix (041 review #3): a Planner-only event has no attendee app, so app columns and wording don't apply.
   const appEvent = !ws?.checked || ws.moduleProducts.includes('bendie');
@@ -104,7 +107,9 @@ export function EveryonePageV2() {
       const [members, plannerState, team] = await Promise.all([
         loadMembers(supabase, eventId, signal),
         hasPlanner ? loadPlanner(eventId, signal) : Promise.resolve<PlannerState>({ state: 'off' }),
-        hasPlanner ? loadTeamAccess(eventId, signal) : Promise.resolve(null),
+        hasPlanner
+          ? mayAdministerPlanner(supabase, eventId, userId, isGlobalAdmin).then((may) => (may ? loadTeamAccess(eventId, signal) : null))
+          : Promise.resolve(null),
       ]);
       if (signal.aborted) return;
       setAccess(team?.kind === 'ok' ? new Map(team.members.map((m) => [m.userId, m])) : null);
@@ -121,7 +126,7 @@ export function EveryonePageV2() {
     } catch (err) {
       if ((err as Error).name !== 'AbortError') setStatus((s) => (s === 'ready' ? s : 'error'));
     }
-  }, [eventId, hasPlanner, ws?.checked, startRequest]);
+  }, [eventId, hasPlanner, ws?.checked, startRequest, userId, isGlobalAdmin]);
   useEffect(() => {
     if (eventId) void load();
   }, [eventId, load]);

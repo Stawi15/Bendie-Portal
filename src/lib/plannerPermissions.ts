@@ -112,6 +112,8 @@ export async function readPermissionState(
   return shapeState(assignment.is_active === true, hasBeenConfigured, stripIsActive(assignment));
 }
 
+const PROFILE_BATCH = 100;
+
 export type PermissionStateInput = { userId: string; plannerProfileId: string | null; role: string; hasBeenConfigured: boolean };
 
 /**
@@ -123,13 +125,14 @@ export type PermissionStateInput = { userId: string; plannerProfileId: string | 
 export async function readPermissionStates(plannerEventId: number, members: PermissionStateInput[]): Promise<Map<string, PlannerPermissionState>> {
   const ids = Array.from(new Set(members.map((m) => m.plannerProfileId).filter((x): x is string => !!x)));
   const byProfile = new Map<string, RawAssignment>();
-  if (ids.length) {
-    const planner = getPlannerAdminClient();
+  // Batches of 100 ids: `.in()` travels in the request URL, which large events would overflow (042 review #1).
+  const planner = ids.length ? getPlannerAdminClient() : null;
+  for (let i = 0; planner && i < ids.length; i += PROFILE_BATCH) {
     const { data, error } = await planner
       .from('event_user_assignments')
       .select(`profile_id, ${ASSIGNMENT_SELECT_COLUMNS}`)
       .eq('event_id', plannerEventId)
-      .in('profile_id', ids);
+      .in('profile_id', ids.slice(i, i + PROFILE_BATCH));
     if (error) throw error;
     for (const row of (data ?? []) as unknown as (Record<string, unknown> & { profile_id: string })[]) {
       const resolved = resolveRawAssignment(row);
