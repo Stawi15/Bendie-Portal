@@ -1,0 +1,97 @@
+[
+ {
+  "check": "F1 flight added through the panel; Arrival leg badge",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F2 the Confirmed tick saves",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F3 Not confirmed hides it; Arrivals shows it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F4 search by flight code",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F5 opens the editor, highlighted, ?flight= (view kept)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics?product=planner&view=flights&flight=2"
+ },
+ {
+  "check": "F6 a refresh reopens it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F7 closing clears the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics?product=planner&view=flights"
+ },
+ {
+  "check": "F8 deleted",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H1 booking added through the panel; shows Pending (needs a hotel)",
+  "ok": true,
+  "detail": "ZZ041 Linked Admin\n\t\nhotel\nPending\t\n\u2014\n\t\u2014\t\u2014\t\nDelete\nZZ041 Linked Admin"
+ },
+ {
+  "check": "H2 Not required hides it; Needs a hotel shows it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H3 opens the editor, highlighted, ?booking=",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics?product=planner&view=hotels&booking=4"
+ },
+ {
+  "check": "H4 a refresh reopens it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "hotels",
+  "ok": false,
+  "detail": "exception: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=re.compile(r\"^Delete ZZ041\")).first\n"
+ },
+ {
+  "check": "C flights: nothing left (API)",
+  "ok": true,
+  "detail": "[200, \"{'ok': True, 'capability': {'hasPlannerIdentity': True, 'canView': True, 'canManage': True}, 'flight\"]"
+ },
+ {
+  "check": "C hotels: nothing left (API)",
+  "ok": true,
+  "detail": "[200, \"{'ok': True, 'capability': {'hasPlannerIdentity': True, 'canView': True, 'canManage': True}, 'bookin\"]"
+ },
+ {
+  "check": "G1 Ground transport keeps today's view",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "M1 phone: no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout: today's flight list",
+  "ok": true,
+  "detail": ""
+ }
+]

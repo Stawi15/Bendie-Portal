@@ -1,0 +1,62 @@
+[
+ {
+  "check": "v2 T1 tab switch updates ?view= within 0.5 s",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics?product=planner&view=hotels after 0.04 s"
+ },
+ {
+  "check": "v2 T2 and again (Ground transport)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics?product=planner&view=ground-transport"
+ },
+ {
+  "check": "v2 T3 tab switches replace the entry (Back leaves the page as before)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/bendie/events"
+ },
+ {
+  "check": "v2 T4 the Participants deep link opens Add flight with the participant preselected",
+  "ok": true,
+  "detail": "[True, '2']"
+ },
+ {
+  "check": "v2 T5 and clears ?participant= from the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics?product=planner&view=flights"
+ },
+ {
+  "check": "v2 E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "v1 T1 tab switch updates ?view= within 0.5 s",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics?product=planner&view=hotels after 0.04 s"
+ },
+ {
+  "check": "v1 T2 and again (Ground transport)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics?product=planner&view=ground-transport"
+ },
+ {
+  "check": "v1 T3 tab switches replace the entry (Back leaves the page as before)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events"
+ },
+ {
+  "check": "v1 T4 the Participants deep link opens Add flight with the participant preselected",
+  "ok": true,
+  "detail": "[True, '2']"
+ },
+ {
+  "check": "v1 T5 and clears ?participant= from the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics?product=planner&view=flights"
+ },
+ {
+  "check": "v1 E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ }
+]

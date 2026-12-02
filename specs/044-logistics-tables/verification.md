@@ -99,3 +99,38 @@ Plus: no page errors; phone width with no sideways scrolling; the current layout
 
 ## Walk-through (~6.5 min), against 044b
 v1 252/252, 0 differences. v2 252/252, 1 difference: the previous run's mid-load capture, now loaded.
+
+# Verification: 044d Flights and Hotels tables
+
+Test environment only. The two existing "ZZ041" test passengers were linked for the run and unlinked afterwards. One flight and one hotel booking were added through the side-panel editors and deleted through the app.
+
+**Leftover test data, cleaned up:** an earlier failed run left test bookings behind, because its cleanup step never ran. They were deleted through the app, and the app's own data routes confirm **0 flights and 0 bookings** on the Tester event. The script now always cleans up, even after a failure.
+
+## Static (2026-12-02)
+- tsc clean; lint clean on the changed files; vitest 249 (+3 `logistics.test.ts`); `next build` passes (worktree).
+- The current layout's Flight and Hotel lists, the Ground transport view and the page's handlers are untouched.
+
+## Browser (`evidence/checks-044d.json`): 18/19
+| Area | Checks |
+|---|---|
+| Flights (8) | added through the panel (Arrival badge); the Confirmed tick saves; Not confirmed hides it and Arrivals shows it; search by code; it opens with `?flight=` (and `view=flights` kept); a refresh reopens it; closing clears the address; deleted |
+| Hotels (4 of 5) | added → "Pending" (needs a hotel); Not required hides it and Needs a hotel shows it; it opens with `?booking=`; a refresh reopens it |
+| Others | nothing left (checked through the API, both lists); Ground transport keeps today's view; no page errors; phone width with no sideways scrolling; the current layout keeps today's list |
+
+**The one failure** is the script's in-flow delete step for the hotel. Its Delete-button lookup raced a list reload. The booking was then deleted by the final cleanup, and "nothing left (API)" passed. The flight's delete step (F8) passed.
+
+The flight editor requires a date ("Flight date is required"); the first run didn't fill one.
+
+## Walk-through (~5.5 min), against 044c
+v1 and v2 252/252. One difference each, both mid-load captures on pages this change doesn't touch (News, Theme).
+
+## 044d review fix 1 (2026-12-02, approved "fix 1, merge 044d and continue")
+The Logistics page's tab switch and its `?participant=` clean-up now use the browser's history API, read from the live address, instead of Next's router. Next's router re-fetched the page and landed late, and could overwrite a record opened just after switching tabs. Same visible behaviour in both layouts.
+
+Checks (`evidence/checks-044d-fix.json`): **12/12**, 6 per layout:
+- a tab switch updates `?view=` within 0.5 s, and again for Ground transport;
+- tab switches still replace the entry (Back leaves the page, as before);
+- the Participants deep link (`?participant=`) opens Add flight with the person preselected (side panel in Studio 2.0, dialog in the current layout) and then clears the parameter;
+- no page errors.
+
+One test passenger was linked for the run and unlinked afterwards.

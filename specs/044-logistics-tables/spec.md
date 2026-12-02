@@ -40,6 +40,13 @@ In Studio 2.0, Tasks is a Studio 2.0 table:
 - unsaved status changes are also protected by the Studio 2.0 unsaved-changes guard (today: only on browser close);
 - a row opens today's editor in the side panel, highlighted and kept in the address (`?task=`); Delete as today; a list on phones.
 
+## 044d User story — Flights and Hotels on the Logistics page (P1)
+In Studio 2.0, the Flights and Hotels tabs are Studio 2.0 tables:
+- Flights: one row per participant leg (never merged), with participant, leg (Arrival/Departure badge), flight code · route, date, times, and the **Confirmed** tick inline as today. Filters: Arrivals, Departures, Not confirmed. Search by participant or flight.
+- Hotels: one row per booking, with participant, stay (Booked / **Pending** when a required stay has no hotel / Not required), hotel · room, dates, nights. Filters: Needs a hotel, Not required. Search.
+- A row opens today's editor in the side panel, highlighted and kept in the address (`?flight=` / `?booking=`; the page's own `?participant=` "add for this participant" link and `?view=` are unchanged). Delete as today. A list on phones.
+- Ground transport (movements → vehicles → passengers) keeps today's view; it becomes the planned board (roadmap) later.
+
 ## Requirements
 - **FR-001:** The page swaps its list component by layout; same props, plus the open row.
 - **FR-002:** Travel gaps read today's per-participant logistics summary; nothing is inferred.
