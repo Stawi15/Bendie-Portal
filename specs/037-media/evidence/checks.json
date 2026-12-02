@@ -1,0 +1,112 @@
+[
+  {
+    "check": "G1 grid shows the post (Visible)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G2 opens large in the panel with poster and actions",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G3 hide: gone from Visible, shown under Hidden with a badge",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G3b hidden view",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G4 unhide",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G5 search by caption",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "G6 delete (confirm) removes it",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "E1 image required",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "E2 two photos added at the end",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "E3 move up",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "E4 feature from the card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "E5 cleaned up",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F1 two files uploaded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F2 same name asks before replacing; cancel skips",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F3 replace uploads the new version",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F4 search",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F5 copy link (signed URL)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "F6 cleaned up",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "no page errors",
+    "ok": true,
+    "detail": "[]"
+  },
+  {
+    "check": "P gallery: 390 px no sideways scroll",
+    "ok": true,
+    "detail": "390"
+  },
+  {
+    "check": "P event-photos: 390 px no sideways scroll",
+    "ok": true,
+    "detail": "390"
+  },
+  {
+    "check": "P files: 390 px no sideways scroll",
+    "ok": true,
+    "detail": "390"
+  }
+]

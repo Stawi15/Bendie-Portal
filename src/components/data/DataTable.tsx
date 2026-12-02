@@ -56,7 +56,8 @@ type Ctx<T> = {
   columns: DataTableColumn<T>[];
   visibleColumns: DataTableColumn<T>[];
   getRowId: (row: T) => string;
-  onOpenRow: (row: T) => void;
+  /** Omit for rows that don't open anything (e.g. Files, whose actions are explicit buttons). */
+  onOpenRow?: (row: T) => void;
   selectedRowId: string | null;
   sorting: SortingState;
   toggleSort: (id: string) => void;
@@ -96,7 +97,8 @@ function Root<T extends RowData>({
   data: T[];
   columns: DataTableColumn<T>[];
   getRowId: (row: T) => string;
-  onOpenRow: (row: T) => void;
+  /** Omit for rows that don't open anything (e.g. Files, whose actions are explicit buttons). */
+  onOpenRow?: (row: T) => void;
   selectedRowId?: string | null;
   /** Accessible name of the table, e.g. "Speakers". */
   label: string;
@@ -341,17 +343,18 @@ function Body<T>() {
                 <tr
                   key={id}
                   onClick={(e) => {
+                    if (!onOpenRow) return;
                     // The open button handles its own click (and Enter/Space).
                     if ((e.target as HTMLElement).closest('button, a, input, select')) return;
                     onOpenRow(row);
                   }}
-                  className={`border-t border-outline-variant cursor-pointer transition-colors duration-motion-fast ${
+                  className={`border-t border-outline-variant transition-colors duration-motion-fast ${onOpenRow ? 'cursor-pointer' : ''} ${
                     selected ? 'bg-primary/5' : 'hover:bg-surface-container-low'
                   }`}
                 >
                   {visibleColumns.map((c, i) => (
                     <td key={c.id} className={`px-3 h-row align-middle ${c.className ?? ''}`}>
-                      {i === 0 ? (
+                      {i === 0 && onOpenRow ? (
                         <button
                           type="button"
                           onClick={() => onOpenRow(row)}
@@ -381,15 +384,19 @@ function Body<T>() {
           const id = getRowId(row);
           return (
             <li key={id}>
-              <button
-                type="button"
-                onClick={() => onOpenRow(row)}
-                aria-label={`Open ${rowLabel(row)}`}
-                aria-current={id === selectedRowId ? 'true' : undefined}
-                className={`w-full text-left px-3 py-2.5 min-h-row ${id === selectedRowId ? 'bg-primary/5' : 'hover:bg-surface-container-low'}`}
-              >
-                {renderListItem(row)}
-              </button>
+              {onOpenRow ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenRow(row)}
+                  aria-label={`Open ${rowLabel(row)}`}
+                  aria-current={id === selectedRowId ? 'true' : undefined}
+                  className={`w-full text-left px-3 py-2.5 min-h-row ${id === selectedRowId ? 'bg-primary/5' : 'hover:bg-surface-container-low'}`}
+                >
+                  {renderListItem(row)}
+                </button>
+              ) : (
+                <div className="px-3 py-2.5 min-h-row">{renderListItem(row)}</div>
+              )}
             </li>
           );
         })}
