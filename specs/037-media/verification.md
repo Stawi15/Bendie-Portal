@@ -25,3 +25,12 @@ Test environment only.
 ## Walk-through (production build, parallel), against the 036 reference
 - **v1:** 252/252 visits, 0 access differences. Screenshots: 88 same, 8 differ. Seven are organisation Home and the activity log (activity data and greeting). One is Tester › Planner logistics at 1024 px, captured while still loading because the server was busy with two parallel runs; its access result is identical.
 - **v2:** 252/252 visits, 0 access differences.
+
+## T008 Review and converge (2026-12-02)
+| # | Finding | Severity | Outcome |
+|---|---|---|---|
+| R1 | Clicking a Files row opened the file in a new tab | Minor | Fixed: `DataTable.onOpenRow` is optional. Files rows don't open; the explicit Open / Copy link / Delete buttons do, including on phone list items. Re-check 6/6: a 1440 px row click opens nothing; at 390 px the list item has the buttons and delete works; Speakers rows still open the inspector |
+| R2 | Gallery loads every post at once (as today) | Minor | Deferred: add "Load more" when an event has hundreds of posts |
+| R3 | No progress within a large upload | Minor | Deferred |
+
+Converge: FR-001–FR-006 map to code; no tasks appended. Tests 207; tsc clean; lint 0 errors.
