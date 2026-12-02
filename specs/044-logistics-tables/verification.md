@@ -123,3 +123,14 @@ The flight editor requires a date ("Flight date is required"); the first run did
 
 ## Walk-through (~5.5 min), against 044c
 v1 and v2 252/252. One difference each, both mid-load captures on pages this change doesn't touch (News, Theme).
+
+## 044d review fix 1 (2026-12-02, approved "fix 1, merge 044d and continue")
+The Logistics page's tab switch and its `?participant=` clean-up now use the browser's history API, read from the live address, instead of Next's router. Next's router re-fetched the page and landed late, and could overwrite a record opened just after switching tabs. Same visible behaviour in both layouts.
+
+Checks (`evidence/checks-044d-fix.json`): **12/12**, 6 per layout:
+- a tab switch updates `?view=` within 0.5 s, and again for Ground transport;
+- tab switches still replace the entry (Back leaves the page, as before);
+- the Participants deep link (`?participant=`) opens Add flight with the person preselected (side panel in Studio 2.0, dialog in the current layout) and then clears the parameter;
+- no page errors.
+
+One test passenger was linked for the run and unlinked afterwards.
