@@ -6,6 +6,7 @@ import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { supabase } from '@/lib/supabaseClient';
 import { authErrorMessage } from '@/lib/authMessages';
+import { AuthLayout } from '@/components/auth/AuthLayout';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function SignupPage() {
@@ -131,28 +132,27 @@ export default function SignupPage() {
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+          <p className="text-on-surface-variant">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md">
-        {/* Card */}
-        <div className="bg-white rounded-lg shadow-md p-8">
+    // Feature 040: the shared sign-in look.
+    <AuthLayout>
+        <div>
           {/* Header */}
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Create Account</h1>
-            <p className="text-gray-600">Start managing your events</p>
+            <h1 className="text-3xl font-bold text-on-surface mb-2">Create Account</h1>
+            <p className="text-on-surface-variant">Start managing your events</p>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSignUp} className="space-y-5">
             {/* Full Name Field */}
             <div>
-              <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="fullName" className="label">
                 Full Name
               </label>
               <input
@@ -161,14 +161,14 @@ export default function SignupPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 disabled={loading}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50"
+                className="input"
                 placeholder="John Doe"
               />
             </div>
 
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="email" className="label">
                 Email Address
               </label>
               <input
@@ -177,7 +177,7 @@ export default function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={loading}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50"
+                className="input"
                 placeholder="you@example.com"
               />
             </div>
@@ -186,7 +186,7 @@ export default function SignupPage() {
             <div>
               <label
                 htmlFor="organizationName"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="label"
               >
                 Organization Name
               </label>
@@ -196,14 +196,14 @@ export default function SignupPage() {
                 value={organizationName}
                 onChange={(e) => setOrganizationName(e.target.value)}
                 disabled={loading}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50"
+                className="input"
                 placeholder="My Company"
               />
             </div>
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="password" className="label">
                 Password
               </label>
               <div className="relative">
@@ -213,26 +213,26 @@ export default function SignupPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50"
+                  className="input"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-2.5 text-gray-500"
+                  className="absolute right-3 top-2.5 text-on-surface-variant"
                   disabled={loading}
                 >
                   <span className="material-symbols-outlined text-[20px]">{showPassword ? 'visibility_off' : 'visibility'}</span>
                 </button>
               </div>
-              <p className="text-xs text-gray-500 mt-1">At least 8 characters</p>
+              <p className="text-xs text-on-surface-variant mt-1">At least 8 characters</p>
             </div>
 
             {/* Confirm Password Field */}
             <div>
               <label
                 htmlFor="confirmPassword"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="label"
               >
                 Confirm Password
               </label>
@@ -242,7 +242,7 @@ export default function SignupPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 disabled={loading}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50"
+                className="input"
                 placeholder="••••••••"
               />
             </div>
@@ -251,7 +251,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 transition-colors"
+              className="btn-primary w-full justify-center"
             >
               {loading ? 'Creating account...' : 'Create Account'}
             </button>
@@ -259,22 +259,14 @@ export default function SignupPage() {
 
           {/* Sign In Link */}
           <div className="text-center mt-6">
-            <p className="text-gray-600 text-sm">
+            <p className="text-on-surface-variant text-sm">
               Already have an account?{' '}
-              <Link href="/auth/login" className="text-blue-600 hover:text-blue-700 font-medium">
+              <Link href="/auth/login" className="text-primary hover:underline font-medium">
                 Sign in
               </Link>
             </p>
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="text-center mt-8">
-          <p className="text-gray-600 text-sm">
-            © {new Date().getFullYear()} Event Content Portal. All rights reserved.
-          </p>
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabaseClient';
+import { AuthLayout } from '@/components/auth/AuthLayout';
 import { authErrorMessage } from '@/lib/authMessages';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -213,16 +214,15 @@ export default function ResetPasswordPage() {
   };
 
   const shell = (children: React.ReactNode) => (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center px-4">
-      <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md">{children}</div>
-    </div>
+    // Feature 040: the shared sign-in look.
+    <AuthLayout>{children}</AuthLayout>
   );
 
   if (mode === 'checking') {
     return shell(
       <div className="text-center py-6" role="status">
         <span className="material-symbols-outlined text-blue-600 text-[36px] animate-pulse" aria-hidden="true">lock_reset</span>
-        <p className="text-gray-700 mt-2">Checking your reset link…</p>
+        <p className="text-on-surface mt-2">Checking your reset link…</p>
       </div>
     );
   }
@@ -231,8 +231,8 @@ export default function ResetPasswordPage() {
     return shell(
       <div className="text-center">
         <span className="material-symbols-outlined text-amber-600 text-[40px]" aria-hidden="true">link_off</span>
-        <h1 className="text-2xl font-bold text-gray-900 mt-2">This reset link is no longer valid</h1>
-        <p className="text-gray-600 mt-2 text-sm">
+        <h1 className="text-2xl font-bold text-on-surface mt-2">This reset link is no longer valid</h1>
+        <p className="text-on-surface-variant mt-2 text-sm">
           {invalidReason === 'expired'
             ? 'Reset links expire after a while for your security.'
             : invalidReason === 'device'
@@ -242,10 +242,10 @@ export default function ResetPasswordPage() {
         <Link href="/auth/forgot-password" className="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition block">
           Request a new link
         </Link>
-        <button type="button" onClick={() => setMode('code')} className="mt-3 w-full text-blue-600 hover:text-blue-700 font-semibold py-2">
+        <button type="button" onClick={() => setMode('code')} className="mt-3 w-full text-primary hover:underline font-semibold py-2">
           I have a recovery code instead
         </button>
-        <Link href="/auth/login" className="block mt-2 text-sm text-gray-600 hover:text-gray-800">
+        <Link href="/auth/login" className="block mt-2 text-sm text-on-surface-variant hover:text-gray-800">
           Back to sign in
         </Link>
       </div>
@@ -256,9 +256,9 @@ export default function ResetPasswordPage() {
     return shell(
       <div className="text-center py-4" role="status">
         <span className="material-symbols-outlined text-green-600 text-[40px]" aria-hidden="true">check_circle</span>
-        <h1 className="text-2xl font-bold text-gray-900 mt-2">Password updated</h1>
-        <p className="text-gray-600 mt-2 text-sm">Taking you to sign in — use your new password.</p>
-        <Link href="/auth/login?reset=success" className="inline-block mt-4 text-blue-600 hover:text-blue-700 font-semibold">
+        <h1 className="text-2xl font-bold text-on-surface mt-2">Password updated</h1>
+        <p className="text-on-surface-variant mt-2 text-sm">Taking you to sign in — use your new password.</p>
+        <Link href="/auth/login?reset=success" className="inline-block mt-4 text-primary hover:underline font-semibold">
           Go to sign in now
         </Link>
       </div>
@@ -268,8 +268,8 @@ export default function ResetPasswordPage() {
   return shell(
     <>
       <div className="text-center mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Choose a new password</h1>
-        <p className="text-gray-600 mt-2">
+        <h1 className="text-3xl font-bold text-on-surface">Choose a new password</h1>
+        <p className="text-on-surface-variant mt-2">
           {mode === 'link' ? 'Your reset link is valid. Enter your new password below.' : 'Enter the recovery code from your email and your new password.'}
         </p>
       </div>
@@ -278,7 +278,7 @@ export default function ResetPasswordPage() {
         {mode === 'code' && (
           <>
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="email" className="label">
                 Email
               </label>
               <input
@@ -288,14 +288,14 @@ export default function ResetPasswordPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@company.com"
                 autoComplete="email"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                className="input"
                 disabled={loading}
               />
-              <p className="text-xs text-gray-500 mt-1">The email address the reset email was sent to</p>
+              <p className="text-xs text-on-surface-variant mt-1">The email address the reset email was sent to</p>
             </div>
 
             <div>
-              <label htmlFor="code" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="code" className="label">
                 Recovery code
               </label>
               <input
@@ -307,16 +307,16 @@ export default function ResetPasswordPage() {
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
                 placeholder="Code from your email"
                 maxLength={10}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition font-mono text-center text-lg tracking-widest"
+                className="input font-mono text-center text-lg tracking-widest"
                 disabled={loading}
               />
-              <p className="text-xs text-gray-500 mt-1">Your email has a link instead? Just open the link — no code needed.</p>
+              <p className="text-xs text-on-surface-variant mt-1">Your email has a link instead? Just open the link — no code needed.</p>
             </div>
           </>
         )}
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="password" className="label">
             New password
           </label>
           <div className="relative">
@@ -335,7 +335,7 @@ export default function ResetPasswordPage() {
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-2.5 text-gray-500 hover:text-gray-700"
+              className="absolute right-3 top-2.5 text-on-surface-variant hover:text-on-surface"
             >
               <span className="material-symbols-outlined text-[20px]">{showPassword ? 'visibility_off' : 'visibility'}</span>
             </button>
@@ -356,18 +356,18 @@ export default function ResetPasswordPage() {
             {ruleResults.map((rule) => (
               <li
                 key={rule.id}
-                className={`flex items-center gap-1.5 text-xs ${rule.passed ? 'text-green-700' : rule.required ? 'text-gray-600' : 'text-gray-400'}`}
+                className={`flex items-center gap-1.5 text-xs ${rule.passed ? 'text-green-700' : rule.required ? 'text-on-surface-variant' : 'text-gray-400'}`}
               >
                 <span className="material-symbols-outlined text-[16px]">{rule.passed ? 'check_circle' : 'radio_button_unchecked'}</span>
                 {rule.label}
               </li>
             ))}
           </ul>
-          <p className="text-xs text-gray-500 mt-1">Tip: 12+ characters makes your password much stronger.</p>
+          <p className="text-xs text-on-surface-variant mt-1">Tip: 12+ characters makes your password much stronger.</p>
         </div>
 
         <div>
-          <label htmlFor="confirm" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="confirm" className="label">
             Confirm new password
           </label>
           <input
@@ -377,8 +377,8 @@ export default function ResetPasswordPage() {
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Re-enter password"
             autoComplete="new-password"
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition ${
-              confirmPassword.length > 0 && !passwordsMatch ? 'border-red-400' : 'border-gray-300'
+            className={`input ${
+              confirmPassword.length > 0 && !passwordsMatch ? 'border-error' : 'border-outline'
             }`}
             disabled={loading}
           />
@@ -403,14 +403,14 @@ export default function ResetPasswordPage() {
         >
           {loading ? 'Resetting…' : 'Reset password'}
         </button>
-        {!canSubmit && !loading && <p className="text-xs text-gray-500 text-center">To continue, enter {missing.join(', ')}.</p>}
+        {!canSubmit && !loading && <p className="text-xs text-on-surface-variant text-center">To continue, enter {missing.join(', ')}.</p>}
       </form>
 
-      <div className="mt-6 pt-6 border-t border-gray-200 text-center space-y-2">
-        <Link href="/auth/forgot-password" className="block text-blue-600 hover:text-blue-700 font-semibold">
+      <div className="mt-6 pt-6 border-t border-outline-variant text-center space-y-2">
+        <Link href="/auth/forgot-password" className="block text-primary hover:underline font-semibold">
           Request a new link
         </Link>
-        <Link href="/auth/login" className="block text-sm text-gray-600 hover:text-gray-800">
+        <Link href="/auth/login" className="block text-sm text-on-surface-variant hover:text-gray-800">
           Back to sign in
         </Link>
       </div>

@@ -479,6 +479,22 @@ Last updated: 2026-12-02
 
 **Pattern notes:** a preview reflects unsaved values; saving is separate. Colours keep the designer's own Apply, stated on the page. Studio 2.0 names for Setup are in `eventAreas.ts` (`V2_SECTION_LABELS`, `V2_MERGED`) and apply only to the v2 sidebar, breadcrumbs and step buttons.
 
+### Sign-in pages and brand marks (Feature 040)
+
+File: `src/components/auth/AuthLayout.tsx`; header mark and product chip in `src/components/shell/AppShell.tsx`
+Last updated: 2026-12-02
+
+| Property | Class |
+| --- | --- |
+| Brand panel | `bg-brand-navy text-white lg:w-[44%]`; glows `bg-brand-orange/25` and `bg-primary/30` with `blur-3xl`; on phones a slim header |
+| Mark tile | `w-11 h-11 rounded-ui-md bg-white shadow-elev-1` holding `/brand/icon-192.png` |
+| Card | `bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-1 p-6 sm:p-8` |
+| Fields and buttons | `label`, `input`, `btn-primary w-full justify-center` |
+| Product chip (v2 header) | `rounded-full px-2.5 py-0.5 text-xs font-semibold`, `bg-product-{bendie,planner}-bg text-product-{…}-fg` + a dot; hidden on organisation pages |
+| Product bar (v2 header) | `absolute inset-x-0 -bottom-px h-0.5`, `bg-product-{…}-dot`, `transition-colors duration-motion-base ease-motion-standard` |
+
+**Pattern notes:** `brand-navy` / `brand-orange` are only for brand surfaces (sign-in panel, marks). Product colours stay markers, never actions.
+
 ---
 
 ## Not Yet Captured

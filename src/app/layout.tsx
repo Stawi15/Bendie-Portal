@@ -12,8 +12,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: 'Bendie Studio',
   description: 'Manage your organisation’s events, attendee app and event operations',
+  // Feature 040: the 2026 Bendie mark.
   icons: {
-    icon: '/bendie.png',
+    icon: [
+      { url: '/brand/icon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/brand/icon-192.png',
   },
 };
 
