@@ -1,0 +1,102 @@
+[
+ {
+  "check": "S login @1440: brand panel, card heading, no sideways scroll",
+  "ok": true,
+  "detail": "brand=True h=True noscroll=True"
+ },
+ {
+  "check": "S signup @1440: brand panel, card heading, no sideways scroll",
+  "ok": true,
+  "detail": "brand=True h=True noscroll=True"
+ },
+ {
+  "check": "S forgot-password @1440: brand panel, card heading, no sideways scroll",
+  "ok": true,
+  "detail": "brand=True h=True noscroll=True"
+ },
+ {
+  "check": "S reset-password @1440: brand panel, card heading, no sideways scroll",
+  "ok": true,
+  "detail": "brand=True h=True noscroll=True"
+ },
+ {
+  "check": "S errors @1440",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "L1 show/hide password is labelled and works",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "L2 forgot link next to password; autocomplete hints",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "L3 wrong details: today's message, stays on sign in",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "check": "T1 tab icon is the 2026 mark",
+  "ok": true,
+  "detail": "['/brand/icon-32.png', '/brand/icon-192.png']"
+ },
+ {
+  "check": "S login @390: brand panel, card heading, no sideways scroll",
+  "ok": true,
+  "detail": "brand=True h=True noscroll=True"
+ },
+ {
+  "check": "S signup @390: brand panel, card heading, no sideways scroll",
+  "ok": true,
+  "detail": "brand=True h=True noscroll=True"
+ },
+ {
+  "check": "S forgot-password @390: brand panel, card heading, no sideways scroll",
+  "ok": true,
+  "detail": "brand=True h=True noscroll=True"
+ },
+ {
+  "check": "S reset-password @390: brand panel, card heading, no sideways scroll",
+  "ok": true,
+  "detail": "brand=True h=True noscroll=True"
+ },
+ {
+  "check": "S errors @390",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "H1 v2 header shows the 2026 mark",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H2 organisation page: no product chip",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H3 Bendie page: blue chip 'Bendie' and blue bar",
+  "ok": true,
+  "detail": "menuBendie StudioWorking in BendiesearchsearchnotificationssettingsTexpand_moreaddNew Event"
+ },
+ {
+  "check": "H4 Planner page: orange chip 'Bendie Planner' and orange bar",
+  "ok": true,
+  "detail": "menuBendie StudioWorking in Bendie PlannersearchsearchnotificationssettingsTexpand_moreaddNew Event"
+ },
+ {
+  "check": "H5 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "V1 current layout keeps its logo and has no product bar",
+  "ok": true,
+  "detail": ""
+ }
+]
