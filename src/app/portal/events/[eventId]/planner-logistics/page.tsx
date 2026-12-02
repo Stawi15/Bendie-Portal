@@ -182,11 +182,14 @@ export default function PlannerLogisticsPage() {
   const setSubTab = useCallback(
     (next: SubTab) => {
       setSubTabState(next);
-      const params = new URLSearchParams(searchParams.toString());
+      // Feature 044d (review fix 1): the browser's history API (Next 15 keeps useSearchParams
+      // in step), read from the live address. router.replace re-fetched the page and landed
+      // late, which could overwrite a record opened right after switching tabs.
+      const params = new URLSearchParams(window.location.search);
       params.set('view', SUBTAB_TO_VIEW[next]);
-      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+      window.history.replaceState(null, '', `${pathname}?${params.toString()}`);
     },
-    [searchParams, pathname, router]
+    [pathname]
   );
 
   // Deep links (e.g. from People's contextual actions, or the Dashboard's
@@ -227,9 +230,9 @@ export default function PlannerLogisticsPage() {
         setFlightModalOpen(true);
       }
     }
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(window.location.search);
     params.delete('participant');
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    window.history.replaceState(null, '', `${pathname}?${params.toString()}`);
   }, [state, searchParams, pathname, router]);
 
   const [flightModalOpen, setFlightModalOpen] = useState(false);
