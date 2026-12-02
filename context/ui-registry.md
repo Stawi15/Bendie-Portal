@@ -513,6 +513,22 @@ Last updated: 2026-12-02
 
 ---
 
+### Form presentation: dialog or side panel (Feature 043)
+
+File: `src/components/portal/FormModal.tsx` (`FormPresentation`), set in `EventWorkspaceV2`
+Last updated: 2026-12-02
+
+| Property | Value |
+| --- | --- |
+| Dialog (default) | today's centred modal: `bg-white rounded-[20px] panel-shadow p-5`, backdrop `bg-black/40` |
+| Panel | the 031 `RightPanel.Portal` (400 px docked ≥1280 px, sheet below); same form children |
+| Discard | any typing marks the form changed; `data-ignore-dirty` boxes don't; ✕/Escape/backdrop ask "Discard your changes?" |
+| Guard | panel mode registers `useDirtyGuard` while open (the page behind stays usable) |
+
+**Pattern notes:** Studio 2.0 Planner pages (and Team & access) use panel mode, so Planner editors match Bendie's inspectors. New forms should still be written as inspectors; panel mode is the bridge for existing `FormModal` forms.
+
+---
+
 ## Not Yet Captured
 
 These exist and are in active use but haven't had their classes extracted into this registry yet — capture with `/imprint [filepath]` the next time each is touched:

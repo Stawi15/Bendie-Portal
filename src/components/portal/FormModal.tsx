@@ -1,7 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
 import { useConfirm } from '@/contexts/ConfirmContext';
+import { useDirtyGuard } from '@/components/form/DirtyGuard';
+import { RightPanel } from '@/components/shell/RightPanel';
+
+/**
+ * Feature 043 — where add/edit forms appear. `dialog` (default) is today's centred modal.
+ * `panel` renders the same form in the Studio 2.0 side panel (docked at ≥1280 px, a sheet
+ * below), set by the Studio 2.0 workspace on Bendie Planner pages. The forms themselves
+ * don't change.
+ */
+export type FormPresentationMode = 'dialog' | 'panel';
+const FormPresentationContext = createContext<FormPresentationMode>('dialog');
+export function FormPresentation({ mode, children }: { mode: FormPresentationMode; children: React.ReactNode }) {
+  return <FormPresentationContext.Provider value={mode}>{children}</FormPresentationContext.Provider>;
+}
 
 type FormModalProps = {
   open: boolean;
@@ -29,7 +43,54 @@ type FormModalProps = {
  * dialog since it opened), so every existing form gets protection without
  * per-page wiring and without any network work.
  */
-export function FormModal({ open, onClose, title, children, maxWidthClassName = 'max-w-3xl', confirmDiscard = true }: FormModalProps) {
+export function FormModal(props: FormModalProps) {
+  const mode = useContext(FormPresentationContext);
+  return mode === 'panel' ? <PanelFormModal {...props} /> : <DialogFormModal {...props} />;
+}
+
+const DISCARD_FORM_PROMPT = {
+  title: 'Discard your changes?',
+  message: 'You have entered information in this form that hasn’t been saved.',
+  confirmLabel: 'Discard',
+  cancelLabel: 'Keep editing',
+  destructive: true,
+} as const;
+
+/**
+ * Feature 043 — the same form in the side panel. Discard protection as the dialog has it
+ * (any typing marks it changed; `data-ignore-dirty` boxes don't), plus the Studio 2.0
+ * unsaved-changes guard while it's open, since a panel doesn't block the page behind it.
+ * The panel's own ✕, Escape and (sheet) backdrop all go through the discard check.
+ */
+function PanelFormModal({ open, onClose, title, children, confirmDiscard = true }: FormModalProps) {
+  const confirm = useConfirm();
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (open) setDirty(false); // a fresh open starts clean
+  }, [open]);
+  useDirtyGuard(open && confirmDiscard && dirty);
+
+  const requestClose = useCallback(async () => {
+    if (confirmDiscard && dirty && !(await confirm({ ...DISCARD_FORM_PROMPT }))) return;
+    onClose();
+  }, [confirmDiscard, dirty, confirm, onClose]);
+
+  const markDirty = (e: React.SyntheticEvent) => {
+    if ((e.target as HTMLElement).closest?.('[data-ignore-dirty]')) return;
+    if (!dirty) setDirty(true);
+  };
+
+  return (
+    <RightPanel.Portal open={open} title={title} onClose={() => void requestClose()}>
+      <div onInput={markDirty} onChange={markDirty}>
+        {children}
+      </div>
+    </RightPanel.Portal>
+  );
+}
+
+/** Today's centred dialog, unchanged. */
+function DialogFormModal({ open, onClose, title, children, maxWidthClassName = 'max-w-3xl', confirmDiscard = true }: FormModalProps) {
   const confirm = useConfirm();
   const titleId = useId();
   const dirtyRef = useRef(false);
@@ -42,13 +103,7 @@ export function FormModal({ open, onClose, title, children, maxWidthClassName = 
 
   const requestClose = useCallback(async () => {
     if (confirmDiscard && dirtyRef.current) {
-      const discard = await confirm({
-        title: 'Discard your changes?',
-        message: 'You have entered information in this form that hasn’t been saved.',
-        confirmLabel: 'Discard',
-        cancelLabel: 'Keep editing',
-        destructive: true,
-      });
+      const discard = await confirm({ ...DISCARD_FORM_PROMPT });
       if (!discard) return;
     }
     onClose();
