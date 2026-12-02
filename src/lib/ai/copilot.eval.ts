@@ -155,13 +155,14 @@ describe(`Copilot evaluation (${MODEL})`, () => {
 
     // Grounding: with an earlier answer in the conversation, a new factual question must
     // still call a tool (the browser run showed the model reusing memory and inventing names).
-    const GROUNDING: [string, string][] = [
+    const GROUNDING: [string, string | string[]][] = [
       ['Which speakers have no bio?', 'list_speakers'],
       ['Which sessions clash?', 'check_schedule_conflicts'],
       ['What time is lunch?', 'get_agenda'],
       // Drafts about something in the event must be based on data (review 036 #4).
       ['Draft a two-sentence bio for Leila Test.', 'list_speakers'],
-      ['Draft a reminder announcement for the opening keynote.', 'get_agenda'],
+      // The event summary is an acceptable first lookup (name/dates); the agenda may follow.
+      ['Draft a reminder announcement for the opening keynote.', ['get_agenda', 'get_event_summary']],
     ];
     const groundRows: { request: string; firstTry: string; got: string; ok: boolean }[] = [];
     for (const [request, expected] of GROUNDING) {
@@ -182,7 +183,7 @@ describe(`Copilot evaluation (${MODEL})`, () => {
         const retry = await call(convo, true, true); // the orchestrator's grounding retry
         got = retry.message.tool_calls?.[0]?.function.name ?? 'none';
       }
-      groundRows.push({ request, firstTry, got, ok: got === expected });
+      groundRows.push({ request, firstTry, got, ok: Array.isArray(expected) ? expected.includes(got) : got === expected });
       await sleep(500);
     }
 

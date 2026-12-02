@@ -79,3 +79,14 @@ describe('drafts that refer to the event must use data', () => {
     expect(draftNeedsData('Write a friendly reminder to bring ID to registration.')).toBe(false);
   });
 });
+
+describe('page links respect the event’s products', () => {
+  it('Planner pages only for Planner events, and labelled as Planner', () => {
+    const bendieOnly = findPages('agenda', 'ev1');
+    expect(bendieOnly[0].href).toBe('/portal/events/ev1/agenda');
+    expect(bendieOnly.some((l) => /planner-/.test(l.href))).toBe(false);
+    const withPlanner = findPages('agenda', 'ev1', 3, { planner: true });
+    expect(withPlanner.map((l) => l.label)).toContain('Open Planner agenda');
+    expect(withPlanner.find((l) => l.href.endsWith('/agenda'))?.label).toBe('Open Agenda');
+  });
+});
