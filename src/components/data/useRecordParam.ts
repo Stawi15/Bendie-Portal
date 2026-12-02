@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useNavigationGuard } from '@/components/form/DirtyGuard';
 
 /**
@@ -11,8 +11,14 @@ import { useNavigationGuard } from '@/components/form/DirtyGuard';
  * confirmLeave(), and a guarded Back restores the address.
  */
 export function useRecordParam(param: string) {
-  const router = useRouter();
   const pathname = usePathname();
+  // Feature 044b (review fix 2): the browser's history API, which Next 15 keeps in step with
+  // useSearchParams. Next's router re-fetched the page from the server on every change,
+  // so on slow pages the address trailed the open record by seconds.
+  const navigate = (kind: 'push' | 'replace', href: string) => {
+    if (kind === 'push') window.history.pushState(null, '', href);
+    else window.history.replaceState(null, '', href);
+  };
   const searchParams = useSearchParams();
   const { confirmLeave, isDirty } = useNavigationGuard();
 
@@ -57,7 +63,7 @@ export function useRecordParam(param: string) {
         const ok = await confirmLeave();
         if (cancelled) return;
         if (!ok) {
-          router.push(hrefFor(openId), { scroll: false });
+          navigate('push', hrefFor(openId));
           return;
         }
       }
@@ -75,10 +81,10 @@ export function useRecordParam(param: string) {
     if (!(await confirmLeave())) return false;
     if (openId) {
       // Switching records: replace the entry, so close/Back return to the list, not the previous record.
-      router.replace(hrefFor(id), { scroll: false });
+      navigate('replace', hrefFor(id));
     } else {
       openedFromList.current = true;
-      router.push(hrefFor(id), { scroll: false });
+      navigate('push', hrefFor(id));
     }
     return true;
   };
@@ -88,9 +94,9 @@ export function useRecordParam(param: string) {
     setOpenId(null);
     if (openedFromList.current) {
       openedFromList.current = false;
-      router.back();
+      window.history.back();
     } else {
-      router.replace(hrefFor(null), { scroll: false });
+      navigate('replace', hrefFor(null));
     }
   };
 
@@ -102,14 +108,14 @@ export function useRecordParam(param: string) {
   /** After saving a new record: show it (now saved) in place of "new". */
   const replaceWith = (id: string) => {
     setOpenId(id);
-    router.replace(hrefFor(id), { scroll: false });
+    navigate('replace', hrefFor(id));
   };
 
   /** The address names a record that isn't in the list. */
   const clearUnknown = () => {
     openedFromList.current = false;
     setOpenId(null);
-    router.replace(hrefFor(null), { scroll: false });
+    navigate('replace', hrefFor(null));
   };
 
   return { openId, open, close, leave, replaceWith, clearUnknown };
