@@ -6,6 +6,8 @@ import toast from 'react-hot-toast';
 import { SectionHeader } from '@/components/portal/SectionHeader';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { PlannerTaskList } from '@/components/portal/PlannerTaskList';
+import { PlannerTaskTableV2 } from '@/components/planner/PlannerTaskTableV2';
+import { useShell } from '@/components/shell/ShellContext';
 import {
   PlannerTaskModal,
   type PlannerTaskClient,
@@ -82,6 +84,8 @@ type PageState =
     };
 
 export default function PlannerTasksPage() {
+  // Feature 044c: Studio 2.0 shows the list as a Studio 2.0 table (same data and actions).
+  const { shell } = useShell();
   const { eventId } = useParams<{ eventId: string }>();
   const confirm = useConfirm();
   const [state, setState] = useState<PageState>({ kind: 'loading' });
@@ -453,18 +457,34 @@ export default function PlannerTasksPage() {
       </div>
 
       <div className="mt-6">
-        <PlannerTaskList
-          tasks={tasks}
-          canManage={capability.canManage}
-          callerPlannerProfileId={callerProfileId}
-          busyTaskId={busyTaskId}
-          onEdit={openEdit}
-          onDelete={handleDelete}
-          onSelfAssigneeUpdate={handleSelfAssigneeUpdate}
-          onSaveStatuses={handleSaveStatuses}
-          onAdd={openCreate}
-          onImport={() => setCsvOpen(true)}
-        />
+        {shell === 'v2' ? (
+          <PlannerTaskTableV2
+            tasks={tasks}
+            canManage={capability.canManage}
+            callerPlannerProfileId={callerProfileId}
+            busyTaskId={busyTaskId}
+            onEdit={openEdit}
+            onDelete={handleDelete}
+            onSelfAssigneeUpdate={handleSelfAssigneeUpdate}
+            onSaveStatuses={handleSaveStatuses}
+            onAdd={openCreate}
+            onImport={() => setCsvOpen(true)}
+            selectedId={modalOpen ? (editingTask?.taskId ?? null) : null}
+          />
+        ) : (
+          <PlannerTaskList
+            tasks={tasks}
+            canManage={capability.canManage}
+            callerPlannerProfileId={callerProfileId}
+            busyTaskId={busyTaskId}
+            onEdit={openEdit}
+            onDelete={handleDelete}
+            onSelfAssigneeUpdate={handleSelfAssigneeUpdate}
+            onSaveStatuses={handleSaveStatuses}
+            onAdd={openCreate}
+            onImport={() => setCsvOpen(true)}
+          />
+        )}
       </div>
 
       <PlannerTaskModal

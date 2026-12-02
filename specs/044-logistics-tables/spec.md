@@ -32,6 +32,14 @@ In Studio 2.0, Vendors and Checklist are Studio 2.0 tables:
 
 **Acceptance:** ticking Packed saves and shows who and when; "Not packed" then hides the item; notes save inline; a refresh reopens the open item.
 
+## 044c User story — Tasks (P1)
+In Studio 2.0, Tasks is a Studio 2.0 table:
+- columns: task (category · code), status, priority, due, assignee;
+- today's filters (status, priority, assignee), plus search;
+- **today's inline behaviour**: managers change statuses in the row and they are held as "Unsaved" until "Save N changes" sends them together, with failed rows marked; a self-assignee updates their own status and remarks in the row;
+- unsaved status changes are also protected by the Studio 2.0 unsaved-changes guard (today: only on browser close);
+- a row opens today's editor in the side panel, highlighted and kept in the address (`?task=`); Delete as today; a list on phones.
+
 ## Requirements
 - **FR-001:** The page swaps its list component by layout; same props, plus the open row.
 - **FR-002:** Travel gaps read today's per-participant logistics summary; nothing is inferred.
