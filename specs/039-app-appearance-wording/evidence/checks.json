@@ -1,0 +1,132 @@
+[
+ {
+  "check": "A1 heading App appearance",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A2 sidebar: Event details, App appearance (current), Wording; no Theme Colours",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A3 previous/next: Event details \u2190 \u2192 Wording",
+  "ok": true,
+  "detail": "arrow_back\nPrevious: Event details\nNext: Wording\narrow_forward"
+ },
+ {
+  "check": "A4 preview shows the saved headline",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A5 empty headline \u2192 event name in the preview",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A6 category and theme pills in the preview",
+  "ok": true,
+  "detail": "9:41\nmenu\n\nWelcome Back!\n\nAlex Morgan\n\nnotifications\n3\nsettings\nSummit\n\ud83d\ude80 Energy\nStudio Test Summit 2027\n\nTwo days of sessions, workshops and networking.\n\nSpeakers (2)\nPresenters (1)\nperson\nJordan Lee\n"
+ },
+ {
+  "check": "A7 preview Agenda screen",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A8 leaving asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A9 saved \u2192 next: Wording",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A10 colours open today's designer",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A11 /theme shows App appearance; breadcrumb and sidebar say App appearance",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "W1 heading Wording",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "W2 sample follows",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "W3 link must be full",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "W4 saved \u2192 next: Speakers",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "W5 Event details heading",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "F1 readiness uses Studio 2.0 names",
+  "ok": true,
+  "detail": "['Event name, dates and time zone', 'People who can use the app', 'Members without an email', 'Agenda sessions', '2 sessions with a clash', '1 session without a speaker', '8 speakers with an incomplete profile', 'Emergency contacts', 'Networking questions without options', 'Time zone the app can sho"
+ },
+ {
+  "check": "F2 app icon name drawn as its icon in the preview",
+  "ok": true,
+  "detail": "9:41\nmenu\n\nWelcome Back!\n\nAlex Morgan\n\nnotifications\n3\nsettings\nEvent\nbolt Energy\nWelcome to the Test Summit\n\nTwo days of sessions, workshops and networking.\n\nS"
+ },
+ {
+  "check": "F3 back to saved, nothing to save",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors (v2)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "P1 phone 390px: no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R hero: staff read-only",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R terminology: staff read-only",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V hero: current layout unchanged",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V theme: current layout unchanged",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V terminology: current layout unchanged",
+  "ok": true,
+  "detail": ""
+ }
+]

@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { orgBreadcrumbTrail } from '@/lib/orgNav';
-import { EVENT_AREA_LABELS } from '@/lib/eventAreas';
+import { EVENT_AREA_LABELS, V2_MERGED, v2Section } from '@/lib/eventAreas';
+import { getSectionMeta } from '@/lib/eventSectionMeta';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
 
 /** Feature 030 — org › event › area › page (event routes) or org › page (organisation routes). */
@@ -65,7 +66,10 @@ export function EventBreadcrumbs({
   >;
 }) {
   const { organization } = useOrganization();
-  const { activeSection, currentEvent, eventId, sectionHref } = ws;
+  const { currentEvent, eventId, sectionHref } = ws;
+  // Feature 039 (v2 only): Studio 2.0 names; a merged page (Theme Colours) shows as its host.
+  const raw = ws.activeSection;
+  const activeSection = raw ? v2Section((V2_MERGED[raw.key] && getSectionMeta(V2_MERGED[raw.key])) || raw) : raw;
   const event = currentEvent?.id === eventId ? currentEvent : null;
   const crumbs: Crumb[] = [
     { label: organization?.name ?? 'Organisation', href: '/portal/events' },

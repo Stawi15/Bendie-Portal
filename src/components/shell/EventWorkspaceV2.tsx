@@ -10,6 +10,8 @@ import {
   EventWorkspaceLoading,
 } from '@/components/shell/EventWorkspaceParts';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
+import { OVERVIEW_GROUP } from '@/lib/eventSectionMeta';
+import { v2Section, v2Steps } from '@/lib/eventAreas';
 import { CopilotProvider } from '@/components/copilot/CopilotProvider';
 import { CopilotDrawer, CopilotLauncher } from '@/components/copilot/CopilotDrawer';
 
@@ -46,6 +48,10 @@ export function EventWorkspaceV2({
   }
 
   const event = currentEvent?.id === eventId ? currentEvent : null;
+  // Feature 039: Previous/Next in Studio 2.0 names, never landing on Theme Colours (part of App appearance).
+  const journey = ws.groupedVisibleSections.filter((g) => g.group !== OVERVIEW_GROUP).flatMap((g) => g.sections);
+  const steps = v2Steps(journey, ws.activeSectionKey, ws.previousStep, ws.nextStep);
+  const stepWs = { ...ws, previousStep: steps.previous, nextStep: steps.next, journeyLabel: (s: Parameters<EventWorkspace['journeyLabel']>[0]) => ws.journeyLabel(v2Section(s)) };
   return (
     <>
       <ShellSidebar label="Event">
@@ -60,7 +66,7 @@ export function EventWorkspaceV2({
               <CopilotLauncher />
             </div>
           }
-          footer={<EventStepNav ws={ws} />}
+          footer={<EventStepNav ws={stepWs} />}
         >
           <h1 className="sr-only">{event?.name ?? 'Event'}</h1>
           <EventContentGate ws={ws}>{children}</EventContentGate>

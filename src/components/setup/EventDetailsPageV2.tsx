@@ -259,7 +259,7 @@ export function EventDetailsPageV2() {
   };
   const header = (
     <div className="mb-4">
-      <SectionHeader sectionKey="basics" desc="Name, dates and place, and who’s coming." />
+      <SectionHeader sectionKey="basics" title="Event details" desc="Name, dates and place, and who’s coming." />
     </div>
   );
 

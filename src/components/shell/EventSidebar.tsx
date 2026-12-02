@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ContextStrip } from '@/components/shell/ContextStrip';
 import { SHELL_ITEM, SHELL_ITEM_ACTIVE, SHELL_ITEM_IDLE } from '@/components/shell/OrgSidebar';
-import { groupSectionsByArea } from '@/lib/eventAreas';
+import { groupSectionsByArea, v2ActiveKey, v2Sections } from '@/lib/eventAreas';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
 
 /*
@@ -52,7 +52,8 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
     eventId,
   } = ws;
   const { areas, utilities } = useMemo(
-    () => groupSectionsByArea(visibleSections),
+    // Feature 039: Studio 2.0 names, with Theme Colours shown as part of App appearance.
+    () => groupSectionsByArea(v2Sections(visibleSections)),
     [visibleSections]
   );
   const currentArea = activeSection?.area ?? null;
@@ -127,7 +128,7 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
                   {open && (
                     <ul id={listId} className="shell-expanded-only mt-0.5 mb-1 space-y-0.5">
                       {group.sections.map((section) => {
-                        const active = section.key === activeSectionKey;
+                        const active = section.key === v2ActiveKey(activeSectionKey);
                         return (
                           <li key={section.key}>
                             <Link
@@ -153,7 +154,7 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
       {navSettled && (utilities.length > 0 || moduleProducts.length > 0) && (
         <div className="flex-shrink-0 p-3 space-y-0.5 border-t border-outline-variant">
           {utilities.map((section) => {
-            const active = section.key === activeSectionKey;
+            const active = section.key === v2ActiveKey(activeSectionKey);
             return (
               <Link
                 key={section.key}

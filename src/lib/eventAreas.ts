@@ -58,3 +58,56 @@ export function groupSectionsByArea(sections: EventSectionMeta[]): {
   })).filter((g) => g.sections.length > 0);
   return { areas, utilities: sections.filter((s) => s.area === 'utility') };
 }
+
+/*
+ * Feature 039 — Studio 2.0 names for the Setup journey (doc 17): Event details → App
+ * appearance → Wording. Theme Colours is part of App appearance, so it isn't its own
+ * step; its address still works and shows App appearance. Display only, v2 only: the
+ * section keys, routes and the current layout are unchanged.
+ */
+export const V2_SECTION_LABELS: Record<string, string> = {
+  basics: 'Event details',
+  hero: 'App appearance',
+  terminology: 'Wording',
+  // Not listed in the v2 navigation (part of App appearance); used where a check or link names it.
+  theme: 'App colours',
+};
+/** Section → the v2 page it is part of. */
+export const V2_MERGED: Record<string, string> = { theme: 'hero' };
+
+export function v2Section(section: EventSectionMeta): EventSectionMeta {
+  const label = V2_SECTION_LABELS[section.key];
+  return label ? { ...section, label } : section;
+}
+/** The sections the v2 navigation lists, with v2 names. */
+export function v2Sections(sections: EventSectionMeta[]): EventSectionMeta[] {
+  return sections.filter((s) => !V2_MERGED[s.key]).map(v2Section);
+}
+/** The section v2 highlights for a route (a merged page highlights its host). */
+export function v2ActiveKey(key: string | null): string | null {
+  return key ? (V2_MERGED[key] ?? key) : key;
+}
+/**
+ * Previous/next for v2: never land on a merged step, and on a merged page use the
+ * host's neighbours. `journey` is the workspace's step order.
+ */
+export function v2Steps(
+  journey: EventSectionMeta[],
+  activeKey: string | null,
+  previous: EventSectionMeta | null,
+  next: EventSectionMeta | null
+): { previous: EventSectionMeta | null; next: EventSectionMeta | null } {
+  const walk = (from: number, dir: 1 | -1) => {
+    for (let i = from + dir; i >= 0 && i < journey.length; i += dir) if (!V2_MERGED[journey[i].key]) return journey[i];
+    return null;
+  };
+  const at = (key: string) => journey.findIndex((s) => s.key === key);
+  if (activeKey && V2_MERGED[activeKey]) {
+    const host = at(V2_MERGED[activeKey]);
+    if (host >= 0) return { previous: walk(host, -1), next: walk(host, 1) };
+  }
+  return {
+    previous: previous && V2_MERGED[previous.key] ? walk(at(previous.key), -1) : previous,
+    next: next && V2_MERGED[next.key] ? walk(at(next.key), 1) : next,
+  };
+}

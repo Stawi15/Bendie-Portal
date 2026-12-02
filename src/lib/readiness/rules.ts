@@ -7,6 +7,7 @@
  * attendees.access_codes (the access-code table isn't readable in the portal).
  */
 import { EVENT_SECTIONS } from '../eventSectionMeta';
+import { v2Section } from '../eventAreas';
 import { isSectionShownByModules } from '../eventModules';
 import { findConflicts, sessionSpeakerIds, toConflictInput } from '../agenda';
 import { isPlannerProvisioningStale } from '../plannerProvisioningStaleness';
@@ -365,7 +366,8 @@ const SECTION_RULES: ReadinessRule[] = EVENT_SECTIONS.filter((s) => {
   id: `content.${s.key}`,
   area: AREA_OF[s.area] ?? 'content',
   product: 'bendie' as const,
-  title: s.label,
+  // Feature 039: readiness is shown only in Studio 2.0, so it uses the Studio 2.0 names.
+  title: v2Section(s).label,
   why: s.desc,
   fix: { section: s.key },
   severity: (d: ReadinessData) =>

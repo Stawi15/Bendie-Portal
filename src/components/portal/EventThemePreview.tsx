@@ -9,8 +9,20 @@ import {
   type EventTheme,
   type ThemeFieldKey,
 } from '@/lib/eventTheme';
+import { previewIcon } from '@/lib/setup/appearance';
 
 export type PreviewScreen = 'home' | 'agenda';
+
+/** Feature 039: the theme pill's icon (emoji, or an app icon name drawn as its closest match). */
+function HeroIcon({ value }: { value: string }) {
+  const icon = previewIcon(value);
+  if (icon.kind === 'emoji') return <>{icon.text}</>;
+  return (
+    <span className="material-symbols-outlined align-[-2px] text-[10px] leading-none" aria-hidden="true">
+      {icon.name}
+    </span>
+  );
+}
 
 type EventThemePreviewProps = {
   theme: EventTheme;
@@ -20,6 +32,18 @@ type EventThemePreviewProps = {
   activeField?: ThemeFieldKey | null;
   /** When provided, themed elements become buttons that select their field. */
   onSelectField?: (field: ThemeFieldKey) => void;
+  /**
+   * Feature 039 — the home-screen hero as the app would show it (title, subtitle, image,
+   * category and theme pills). Omitted → today's generic hero, unchanged.
+   */
+  hero?: {
+    title: string;
+    subtitle: string;
+    imageUrl: string | null;
+    categoryLabel: string;
+    themeLabel: string | null;
+    themeIcon: string;
+  };
 };
 
 type TargetProps = {
@@ -181,6 +205,7 @@ export function EventThemePreview({
   screen = 'home',
   activeField = null,
   onSelectField,
+  hero,
 }: EventThemePreviewProps) {
   const [hovered, setHovered] = useState<ThemeFieldKey | null>(null);
   const primary = theme.theme_primary;
@@ -290,22 +315,45 @@ export function EventThemePreview({
 
                 {/* Hero card: event title in Secondary over the hero photo */}
                 <div className="relative h-[118px] rounded-xl overflow-hidden mb-3 bg-gradient-to-br from-tertiary to-inverse-surface">
+                  {hero?.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={hero.imageUrl}
+                      alt=""
+                      className="absolute inset-0 w-full h-full object-cover"
+                      onError={(e) => ((e.target as HTMLImageElement).style.visibility = 'hidden')}
+                    />
+                  )}
+                  {hero && (
+                    <div className="absolute top-2 inset-x-2 flex items-start justify-between gap-1">
+                      <span className="max-w-[55%] truncate rounded-full bg-black/40 px-2 py-0.5 text-[8px] font-semibold text-white">
+                        {hero.categoryLabel}
+                      </span>
+                      {hero.themeLabel && (
+                        <span className="max-w-[45%] truncate rounded-full bg-black/40 px-2 py-0.5 text-[8px] font-semibold text-white">
+                          <HeroIcon value={hero.themeIcon} /> {hero.themeLabel}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {!hero && (
                   <span
                     className="material-symbols-outlined absolute top-2 right-2 text-[40px] text-white/15"
                     aria-hidden="true"
                   >
                     landscape
                   </span>
+                  )}
                   <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/50 to-transparent">
                     <Target {...t} field="theme_secondary" className="block text-left rounded-sm">
                       <span
                         className="block text-[12px] font-bold leading-snug line-clamp-2"
                         style={{ color: secondary }}
                       >
-                        {eventName}
+                        {hero ? hero.title : eventName}
                       </span>
                     </Target>
-                    <p className="text-[9px] leading-snug text-white/90">Welcome to your event</p>
+                    <p className="text-[9px] leading-snug text-white/90 line-clamp-2">{hero ? hero.subtitle : 'Welcome to your event'}</p>
                   </div>
                 </div>
 

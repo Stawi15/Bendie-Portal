@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EVENT_SECTIONS } from './eventSectionMeta';
-import { EVENT_AREA_LABELS, EVENT_AREA_ORDER, groupSectionsByArea } from './eventAreas';
+import { EVENT_AREA_LABELS, EVENT_AREA_ORDER, groupSectionsByArea, v2ActiveKey, v2Sections, v2Steps } from './eventAreas';
 
 describe('event areas', () => {
   it('gives every one of the 32 sections exactly one known area', () => {
@@ -21,5 +21,25 @@ describe('event areas', () => {
     );
     expect(areas.map((a) => a.area)).toEqual(['overview', 'setup', 'content']);
     expect(utilities.map((s) => s.key)).toEqual(['activity-log']);
+  });
+});
+
+
+describe('v2 Setup journey (039)', () => {
+  const setup = EVENT_SECTIONS.filter((s) => ['basics', 'hero', 'theme', 'terminology', 'facilitators'].includes(s.key));
+  const key = (s: { key: string } | null) => s?.key ?? null;
+  it('renames and merges', () => {
+    const shown = v2Sections(setup);
+    expect(shown.map((s) => s.label)).toEqual(expect.arrayContaining(['Event details', 'App appearance', 'Wording']));
+    expect(shown.some((s) => s.key === 'theme')).toBe(false);
+    expect(v2ActiveKey('theme')).toBe('hero');
+  });
+  it('skips the merged step in previous/next', () => {
+    const byKey = (k: string) => setup.find((s) => s.key === k)!;
+    const j = ['basics', 'hero', 'theme', 'terminology', 'facilitators'].map(byKey);
+    expect(key(v2Steps(j, 'hero', byKey('basics'), byKey('theme')).next)).toBe('terminology');
+    expect(key(v2Steps(j, 'terminology', byKey('theme'), byKey('facilitators')).previous)).toBe('hero');
+    const onTheme = v2Steps(j, 'theme', byKey('hero'), byKey('terminology'));
+    expect([key(onTheme.previous), key(onTheme.next)]).toEqual(['basics', 'terminology']);
   });
 });
