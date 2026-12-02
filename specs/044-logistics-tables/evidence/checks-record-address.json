@@ -1,0 +1,177 @@
+[
+ {
+  "check": "facilitators: open \u2192 address updated within 2 s (0.0 s)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators?product=bendie&speaker=8bf1bbca-a7f8-43d4-9c73-9eb40d2b36f5"
+ },
+ {
+  "check": "facilitators: Back closes it and clears the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators?product=bendie"
+ },
+ {
+  "check": "facilitators: Forward reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators?product=bendie&speaker=8bf1bbca-a7f8-43d4-9c73-9eb40d2b36f5"
+ },
+ {
+  "check": "facilitators: a refresh reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators?product=bendie&speaker=8bf1bbca-a7f8-43d4-9c73-9eb40d2b36f5"
+ },
+ {
+  "check": "facilitators: Back with unsaved typing asks; Keep editing keeps the record and address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators?product=bendie&speaker=8bf1bbca-a7f8-43d4-9c73-9eb40d2b36f5"
+ },
+ {
+  "check": "facilitators: Discard then closes (nothing saved)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators?product=bendie"
+ },
+ {
+  "check": "agenda: open \u2192 address updated within 2 s (0.1 s)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda?product=bendie&session=94d94eaf-deb2-40c4-9c8c-ad0680d1ee19"
+ },
+ {
+  "check": "agenda: Back closes it and clears the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda?product=bendie"
+ },
+ {
+  "check": "agenda: Forward reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda?product=bendie&session=94d94eaf-deb2-40c4-9c8c-ad0680d1ee19"
+ },
+ {
+  "check": "agenda: a refresh reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda?product=bendie&session=94d94eaf-deb2-40c4-9c8c-ad0680d1ee19"
+ },
+ {
+  "check": "agenda: Back with unsaved typing asks; Keep editing keeps the record and address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda?product=bendie&session=94d94eaf-deb2-40c4-9c8c-ad0680d1ee19"
+ },
+ {
+  "check": "agenda: Discard then closes (nothing saved)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda?product=bendie"
+ },
+ {
+  "check": "faqs: open \u2192 address updated within 2 s (0.0 s)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs?product=bendie&faq=f4c84e1f-ce29-4ee6-adb8-e0b1cd1eaa43"
+ },
+ {
+  "check": "faqs: Back closes it and clears the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs?product=bendie"
+ },
+ {
+  "check": "faqs: Forward reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs?product=bendie&faq=f4c84e1f-ce29-4ee6-adb8-e0b1cd1eaa43"
+ },
+ {
+  "check": "faqs: a refresh reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs?product=bendie&faq=f4c84e1f-ce29-4ee6-adb8-e0b1cd1eaa43"
+ },
+ {
+  "check": "faqs: Back with unsaved typing asks; Keep editing keeps the record and address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs?product=bendie&faq=f4c84e1f-ce29-4ee6-adb8-e0b1cd1eaa43"
+ },
+ {
+  "check": "faqs: Discard then closes (nothing saved)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs?product=bendie"
+ },
+ {
+  "check": "info-center: open \u2192 address updated within 2 s (0.2 s)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center?product=bendie&contact=d54303f9-3b61-464c-ad2c-d1247a527162"
+ },
+ {
+  "check": "info-center: Back closes it and clears the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center?product=bendie"
+ },
+ {
+  "check": "info-center: Forward reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center?product=bendie&contact=d54303f9-3b61-464c-ad2c-d1247a527162"
+ },
+ {
+  "check": "info-center: a refresh reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center?product=bendie&contact=d54303f9-3b61-464c-ad2c-d1247a527162"
+ },
+ {
+  "check": "info-center: Back with unsaved typing asks; Keep editing keeps the record and address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center?product=bendie&contact=d54303f9-3b61-464c-ad2c-d1247a527162"
+ },
+ {
+  "check": "info-center: Discard then closes (nothing saved)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center?product=bendie"
+ },
+ {
+  "check": "emergency: open \u2192 address updated within 2 s (0.2 s)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency?product=bendie&contact=27da9922-b3ac-4b9a-bbaf-4f86d30df67c"
+ },
+ {
+  "check": "emergency: Back closes it and clears the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency?product=bendie"
+ },
+ {
+  "check": "emergency: Forward reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency?product=bendie&contact=27da9922-b3ac-4b9a-bbaf-4f86d30df67c"
+ },
+ {
+  "check": "emergency: a refresh reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency?product=bendie&contact=27da9922-b3ac-4b9a-bbaf-4f86d30df67c"
+ },
+ {
+  "check": "emergency: Back with unsaved typing asks; Keep editing keeps the record and address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency?product=bendie&contact=27da9922-b3ac-4b9a-bbaf-4f86d30df67c"
+ },
+ {
+  "check": "emergency: Discard then closes (nothing saved)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency?product=bendie"
+ },
+ {
+  "check": "everyone: open \u2192 address updated within 2 s (0.0 s)",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/everyone?product=bendie&person=m%3A037c5831-730d-45e0-8378-bfe303add4d0"
+ },
+ {
+  "check": "everyone: Back closes it and clears the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/everyone?product=bendie"
+ },
+ {
+  "check": "everyone: Forward reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/everyone?product=bendie&person=m%3A037c5831-730d-45e0-8378-bfe303add4d0"
+ },
+ {
+  "check": "everyone: a refresh reopens it",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/5e5e0000-0000-4000-8000-0000000000e1/everyone?product=bendie&person=m%3A037c5831-730d-45e0-8378-bfe303add4d0"
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ }
+]

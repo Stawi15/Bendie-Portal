@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import toast from 'react-hot-toast';
+import { CellControls, FilterTabs, useRecordAddress } from '@/components/planner/plannerTableParts';
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import type { PlannerParticipantClient } from '@/components/portal/PlannerPeopleModal';
@@ -57,7 +56,7 @@ function Travel({ eventId, p, info }: { eventId: string; p: PlannerParticipantCl
       </span>
       {/* Today's quick links to add the missing pieces on Logistics. */}
       {(gaps.flight || gaps.hotel) && (
-        <span className="flex gap-3 text-xs" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        <CellControls className="flex gap-3 text-xs">
           {gaps.flight && (
             <Link href={`/portal/events/${eventId}/planner-logistics?product=planner&view=flights&participant=${p.id}`} className="font-medium text-primary hover:underline">
               Add flight<span className="sr-only"> for {p.fullName}</span>
@@ -68,7 +67,7 @@ function Travel({ eventId, p, info }: { eventId: string; p: PlannerParticipantCl
               Add hotel<span className="sr-only"> for {p.fullName}</span>
             </Link>
           )}
-        </span>
+        </CellControls>
       )}
     </span>
   );
@@ -83,49 +82,16 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
     () => participants.filter((p) => matchesParticipant(p, search, travelLoaded ? filter : 'all', logisticsById?.get(p.id))),
     [participants, search, filter, travelLoaded, logisticsById]
   );
-  // Review fix 1: the open participant lives in the address (?participant=<id>), so a
-  // refresh or a shared link reopens it. Restore once the list has loaded, then keep in step.
-  const pathname = usePathname();
-  // The browser's own history API (Next 15 keeps the router in step): instant, no server round trip.
-  const setAddress = (next: URLSearchParams) => {
-    const qs = next.toString();
-    window.history.replaceState(window.history.state, '', qs ? `${pathname}?${qs}` : pathname);
-  };
-  const restored = useRef(false);
-  // The id being restored: the sync below waits until the page has actually opened it
-  // (opening is a state update, so in the same pass the open row still reads as none).
-  const restoring = useRef<string | null>(null);
-  useEffect(() => {
-    if (restored.current || participants.length === 0) return;
-    restored.current = true;
-    const id = new URLSearchParams(window.location.search).get('participant');
-    if (!id || !canManage) return;
-    const p = participants.find((x) => String(x.id) === id);
-    if (p) {
-      restoring.current = id;
-      return onEdit(p);
-    }
-    toast.error('That participant couldn’t be found.');
-    const next = new URLSearchParams(window.location.search);
-    next.delete('participant');
-    setAddress(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once, on the first loaded list
-  }, [participants]);
-  useEffect(() => {
-    if (!restored.current) return;
-    const want = selectedId != null ? String(selectedId) : null;
-    if (restoring.current) {
-      if (want !== restoring.current) return;
-      restoring.current = null;
-    }
-    const current = new URLSearchParams(window.location.search).get('participant');
-    if (current === want) return;
-    const next = new URLSearchParams(window.location.search);
-    if (want) next.set('participant', want);
-    else next.delete('participant');
-    setAddress(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- follow the open participant only
-  }, [selectedId]);
+  // Review fix 1 (044a): the open participant lives in the address (?participant=<id>).
+  useRecordAddress({
+    param: 'participant',
+    items: participants,
+    getId: (p) => String(p.id),
+    selectedId: selectedId != null ? String(selectedId) : null,
+    canOpen: canManage,
+    onOpen: onEdit,
+    notFoundMessage: 'That participant couldn’t be found.',
+  });
 
   const isBendie = (p: PlannerParticipantClient) => !!bendieAttendeeEmails && !!p.email && bendieAttendeeEmails.has(p.email.trim().toLowerCase());
 
@@ -178,11 +144,11 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
             hideHeader: true,
             className: 'w-[96px]',
             cell: (p: PlannerParticipantClient) => (
-              <span className="inline-flex" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+              <CellControls className="inline-flex">
                 <button type="button" onClick={() => onRemove(p)} disabled={busyId === p.id} className="h-8 px-2 rounded-ui-sm text-xs font-medium text-error hover:bg-error/5">
                   Remove<span className="sr-only"> {p.fullName}</span>
                 </button>
-              </span>
+              </CellControls>
             ),
           },
         ] as DataTableColumn<PlannerParticipantClient>[])
@@ -193,20 +159,7 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
     <>
       <div className="flex flex-wrap items-end gap-2 mb-3">
         {travelLoaded && (
-          <div role="tablist" aria-label="Travel gaps" className="inline-flex flex-wrap gap-1 p-1 rounded-ui-lg bg-surface-container-low">
-            {FILTERS.map((f) => (
-              <button
-                key={f.value}
-                type="button"
-                role="tab"
-                aria-selected={filter === f.value}
-                onClick={() => setFilter(f.value)}
-                className={`h-control px-3 rounded-ui-md text-sm font-medium ${filter === f.value ? 'bg-surface-container-lowest text-primary shadow-elev-1' : 'text-on-surface-variant hover:text-on-surface'}`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+          <FilterTabs label="Travel gaps" options={FILTERS} value={filter} onChange={setFilter} />
         )}
         <div className="w-full sm:w-72">
           <label htmlFor="participants-search" className="sr-only">

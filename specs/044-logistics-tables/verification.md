@@ -35,3 +35,41 @@ v1 and v2 252/252. All four differences are pages captured mid-load (Activities,
 Re-checked (`evidence/checks-fixes.json`): **17/17**. That covers the 11 table checks plus: Cancel clears the address; the open participant is in the address; a refresh reopens it; closing clears it; an unknown id is reported and cleared; the link goes to Team & access in Studio 2.0 and to Planner Overview in the current layout. Test passengers were linked and unlinked again (201/200).
 
 **Note for other Studio 2.0 pages:** `useRecordParam` (Speakers, Content, Media, Agenda) also uses `router.replace`, so on slow pages its address update can lag by a few seconds. Logged for review; not changed here.
+
+# Verification: 044b Vendors and Checklist tables
+
+Test environment only. One vendor item ("ZZ044 projector") and one checklist item ("ZZ044 banner") were added through the side-panel editors, ticked, filtered, given a note, then deleted through the app. 0 ZZ044 rows remain on either page.
+
+## Static (2026-12-02)
+- tsc clean; lint clean on the changed files; vitest 243 (+3 `stages.test.ts`); `next build` passes (worktree).
+- The current layout's lists and the pages' loading and saving are untouched; each page only chooses which list to render.
+- Participants now uses the shared `useRecordAddress` hook. Its 17 checks were re-run: 17/17.
+
+## Browser (`evidence/checks-044b.json`): 21/21
+Each page (Vendors, then Checklist):
+1. added through the panel and shown in the table;
+2. ticking Packed / Sourced saves and shows "when · who";
+3. the still-to-do filter hides the item, and the other filter shows it;
+4. notes save inline and survive a reload;
+5. clicking the item name opens the editor, highlighted, with `?item=` in the address;
+6. a refresh reopens it;
+7. closing clears the address;
+8. delete with confirmation removes it.
+
+Plus: no page errors; phone width with no sideways scrolling; the current layout keeps today's list.
+
+Clicks on a tick, the notes box or Delete deliberately don't open the row, so working inside a row never pops the editor; the item opens from its name.
+
+## Walk-through (~6.5 min), against 044a
+v1 and v2 252/252. All five differences are mid-load captures (Planner logistics at 390/768 px, Expo).
+
+## 044b review fix 2 (2026-12-02, approved "fix 2, merge 044b and continue")
+`useRecordParam`, which keeps the open record in the address on every Studio 2.0 list page, now uses the browser's history API (`pushState` / `replaceState` / `back`) instead of Next's router, which re-fetched the page from the server on each change. Next 15 keeps `useSearchParams` in step. Behaviour is otherwise the same: Back closes, deep links put the list underneath, and the unsaved-changes guard applies.
+
+Checks (`evidence/checks-record-address.json`): **35/35** on the Summit event's pages that have records: Speakers, Agenda, FAQs, Info center, Emergency and Everyone. Each page:
+- opening updates the address in **0.0–0.2 s** (it used to take seconds on slow pages);
+- Back closes it and clears the address; Forward reopens it; a refresh reopens it;
+- Back with unsaved typing asks, and Keep editing keeps the record and address;
+- Discard then closes (nothing saved).
+
+The test event has no News, Expo, Event photos or Gallery records, so those pages weren't exercised; they use the same hook.
