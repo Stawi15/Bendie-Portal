@@ -9,4 +9,4 @@
 - [X] T005b Browser checks (create, tick, filter, notes, address, delete), walk-through
 ## 044c Tasks
 - [X] T006 Table with batched status and self-assignee controls as cells (`PlannerTaskTableV2`, `src/lib/planner/tasks.ts` + tests)
-- [ ] T006b Browser checks (manager flow), walk-through
+- [X] T006b Browser checks (manager flow), walk-through

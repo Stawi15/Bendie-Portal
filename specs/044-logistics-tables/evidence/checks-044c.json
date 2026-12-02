@@ -1,0 +1,77 @@
+[
+ {
+  "check": "K1 two tasks added through the panel, in the table",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K2 status changes are held: '2 unsaved status changes', rows marked Unsaved",
+  "ok": true,
+  "detail": "2 unsaved status changes\n\nDiscard\nSave 2 changes"
+ },
+ {
+  "check": "K3 leaving with unsaved status changes asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K4 Save 2 changes sends them together; the bar goes",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K5 the statuses survived a reload",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K6 choosing the saved status again clears the pending change",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K7 status filter",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K8 search",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K9 the task name opens the editor, highlighted, in the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-tasks?product=planner&task=7"
+ },
+ {
+  "check": "K10 a refresh reopens it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K11 closing clears the address",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K12 both deleted (with confirmation)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "M1 phone: no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout: today's list",
+  "ok": true,
+  "detail": ""
+ }
+]
