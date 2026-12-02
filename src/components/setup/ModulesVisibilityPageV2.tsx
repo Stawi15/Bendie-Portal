@@ -106,7 +106,14 @@ export function ModulesVisibilityPageV2() {
 
   const resultFor = useMemo(() => {
     const map = new Map<string, RuleResult>();
-    for (const r of report?.results ?? []) if (r.fix?.section && !map.has(r.fix.section)) map.set(r.fix.section, r);
+    // First applicable result per module (registry order: specific checks, then the content count).
+    const applies = (r: RuleResult) => r.status === 'done' || r.status === 'issue';
+    for (const r of report?.results ?? []) {
+      const key = r.fix?.section;
+      if (!key) continue;
+      const had = map.get(key);
+      if (!had || (!applies(had) && applies(r))) map.set(key, r);
+    }
     return map;
   }, [report]);
 
@@ -165,8 +172,12 @@ export function ModulesVisibilityPageV2() {
     if (reportState === 'loading') return <span className="block h-5 w-20 rounded-full bg-surface-container-low animate-pulse" aria-label="Checking" />;
     const r = resultFor.get(m.key);
     if (!r || r.status === 'not_applicable' || r.status === 'not_available' || r.status === 'error') return <span className="text-xs text-on-surface-variant">—</span>;
-    if (r.status === 'done') return <StatusBadge.Done>{r.detail ?? 'Done'}</StatusBadge.Done>;
-    return r.severity === 'blocking' ? <StatusBadge.Blocking>{r.detail ?? r.title}</StatusBadge.Blocking> : <StatusBadge.Neutral>{r.detail ?? 'Not started'}</StatusBadge.Neutral>;
+    // Long details ("3 without a bio, 8 without a photo") are cut to the column, full text on hover.
+    const text = r.status === 'done' ? (r.detail ?? 'Done') : (r.detail ?? (r.severity === 'blocking' ? r.title : 'Not started'));
+    const body = <span className="truncate">{text}</span>;
+    const props = { title: text, className: 'max-w-full' };
+    if (r.status === 'done') return <StatusBadge.Done {...props}>{body}</StatusBadge.Done>;
+    return r.severity === 'blocking' ? <StatusBadge.Blocking {...props}>{body}</StatusBadge.Blocking> : <StatusBadge.Neutral {...props}>{body}</StatusBadge.Neutral>;
   };
   const openHref = (key: string) => {
     const meta = getSectionMeta(key);
