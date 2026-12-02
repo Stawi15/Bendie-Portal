@@ -1,0 +1,77 @@
+[
+ {
+  "check": "E1 sidebar: Everyone under People, current; breadcrumb People \u203a Everyone",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E2 counts: 3 people \u00b7 2 in the app \u00b7 2 participants \u00b7 1 linked",
+  "ok": true,
+  "detail": "3 people \u00b7 2 in the app \u00b7 2 participants \u00b7 1 linked by email"
+ },
+ {
+  "check": "E3 exact email (case ignored) links; no email \u2192 Not linked, not in the app",
+  "ok": true,
+  "detail": "['T\\nTest Stawi Admin\\nstawi.admin@studio-test.local\\n\\tAdmin\\t\\nsmartphone\\nIn the app \u00b7 Not started\\t\\nlink\\nLinked\\t\\nflight\\nNo flight\\nhotel\\nNo hotel', 'Z\\nZZ041 VIP Guest\\nNo email\\n\\tNot in the app\\t\u2014\\t\\nlink_off\\nNot linked\\t\\nflight\\nNo flight\\nhotel\\nNo hotel']"
+ },
+ {
+  "check": "E3b travel shows No flight / No hotel for participants, \u2014 for app-only",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E4 filter Not linked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E4b filter Both",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E4c filter No flight",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E5 search by email",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E6 panel: profile, app access, participant and travel, links to owning pages, ?person=",
+  "ok": true,
+  "detail": "['http://localhost:3442/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/everyone?product=bendie&person=m%3A97c1b4cf-9248-4110-bb1f-2d6647028478', 'Person\\nclose\\nT\\n\\nTest Stawi Admin\\n\\nAdmin\\n\\nProfile\\nEmail\\nstawi.admin@studio-test.local\\nPhone\\n\u2014\\nApp access\\nOpen in Attendees & access\\nRole"
+ },
+ {
+  "check": "E6b panel links",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E7 Bendie-only event: app columns only, no filters",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "P1 phone 390: list, no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R1 event staff: page loads (same reads, same rules)",
+  "ok": true,
+  "detail": "Studio Test Org\nchevron_right\nStudio Test Summit 2027\nchevron_right\nPeople\nchevron_right\nEveryone\nauto_awesome\nCopilot\nStudio Test Summit 2027\ndiversity_3\nEveryone\n\n32 people in the app\n\nSearch people"
+ },
+ {
+  "check": "V1 current layout: no Everyone entry",
+  "ok": true,
+  "detail": ""
+ }
+]
