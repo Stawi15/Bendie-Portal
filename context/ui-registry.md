@@ -509,6 +509,8 @@ Last updated: 2026-12-02
 
 **Pattern notes:** read across products, write on the owning page. Unknown data shows "Unknown", never a guessed value.
 
+**Feature 042 addition:** Team & access uses the same table; `AccessBadge` (`src/components/people/AccessBadge.tsx`) shows Planner access as Done `key` "On · Viewer/Manager/Custom", Neutral `block` "Off" or Neutral `hourglass_empty` "Not set up yet". The page header tile uses `bg-product-planner-bg text-product-planner-fg` (a Planner page marker).
+
 ---
 
 ## Not Yet Captured

@@ -1,0 +1,97 @@
+[
+ {
+  "check": "A1 list route: 200 with every team member and a state",
+  "ok": true,
+  "detail": "[200, \"{'ok': True, 'members': [{'userId': '97c1b4cf-9248-4110-bb1f-2d6647028478', 'role': 'admin', 'fullName': 'Test Stawi Admin', 'email': 'stawi.admin@studio-test.local', 'avatarUrl': None, 'state': {'isE\"]"
+ },
+ {
+  "check": "A2 each state equals the per-person editor's read (SC-002)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A3 Bendie-only event: 403 product_unavailable",
+  "ok": true,
+  "detail": "[403, {'error': 'product_unavailable'}]"
+ },
+ {
+  "check": "T1 sidebar: Team & access in People, current",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "T2 Planner page: header shows Bendie Planner",
+  "ok": true,
+  "detail": "menuBendie StudioWorking in Bendie PlannersearchsearchnotificationssettingsTexpand_moreaddNew Event"
+ },
+ {
+  "check": "T3 table: team with Planner access badges",
+  "ok": true,
+  "detail": "['T\\nTest Stawi Admin\\nstawi.admin@studio-test.local\\n\\tAdmin\\t\\nkey\\nOn \u00b7 Manager\\t7 view \u00b7 5 manage', 'T\\nTest Org Admin\\norg.admin@studio-test.local\\n\\tAdmin\\t\\nkey\\nOn \u00b7 Manager\\t7 view \u00b7 5 manage']"
+ },
+ {
+  "check": "T4 row opens today's Planner access editor",
+  "ok": true,
+  "detail": "Bendie Planner Access \u2014 Test Stawi Admin\nclose\n\nLoading\u2026"
+ },
+ {
+  "check": "T5 closing reloads the list",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "T6 Add team member opens today's invite flow",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E1 Everyone shows the Planner access column for admins",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E2 Everyone panel: Planner access section with a Team & access link",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E3 Bendie-only event: no Team & access entry, no Planner access column",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors (admin)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "P1 phone 390: no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R1 event staff: route refuses (403/404), page shows no team list",
+  "ok": true,
+  "detail": "[404, {'error': 'event_not_found'}]"
+ },
+ {
+  "check": "R STAFF: no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "R2 org admin: allowed (same rule as today's editor)",
+  "ok": true,
+  "detail": "[200, \"{'ok': True, 'members': [{'userId': '97c1b4cf-9248-4110-bb1f-2d6647028478', 'role': 'admin', 'fullName': 'Test Stawi Adm\"]"
+ },
+ {
+  "check": "R ORGADMIN: no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "V1 current layout: Planner Overview keeps its team panel",
+  "ok": true,
+  "detail": ""
+ }
+]
