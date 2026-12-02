@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
@@ -85,8 +85,12 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
   );
   // Review fix 1: the open participant lives in the address (?participant=<id>), so a
   // refresh or a shared link reopens it. Restore once the list has loaded, then keep in step.
-  const router = useRouter();
   const pathname = usePathname();
+  // The browser's own history API (Next 15 keeps the router in step): instant, no server round trip.
+  const setAddress = (next: URLSearchParams) => {
+    const qs = next.toString();
+    window.history.replaceState(window.history.state, '', qs ? `${pathname}?${qs}` : pathname);
+  };
   const restored = useRef(false);
   // The id being restored: the sync below waits until the page has actually opened it
   // (opening is a state update, so in the same pass the open row still reads as none).
@@ -104,7 +108,7 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
     toast.error('That participant couldn’t be found.');
     const next = new URLSearchParams(window.location.search);
     next.delete('participant');
-    router.replace(next.toString() ? `${pathname}?${next}` : pathname, { scroll: false });
+    setAddress(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once, on the first loaded list
   }, [participants]);
   useEffect(() => {
@@ -119,8 +123,7 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
     const next = new URLSearchParams(window.location.search);
     if (want) next.set('participant', want);
     else next.delete('participant');
-    const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    setAddress(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follow the open participant only
   }, [selectedId]);
 
