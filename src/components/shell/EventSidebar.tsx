@@ -49,7 +49,7 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
     visibleSections,
     sectionHref,
     moduleProducts,
-    setManageModulesOpen,
+    eventId,
   } = ws;
   const { areas, utilities } = useMemo(
     () => groupSectionsByArea(visibleSections),
@@ -173,11 +173,12 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
             );
           })}
           {moduleProducts.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setManageModulesOpen(true)}
-              title="Manage modules"
-              className={`${SHELL_ITEM} w-full text-left ${SHELL_ITEM_IDLE}`}
+            // Feature 038: Studio 2.0 opens the Modules & visibility page (the current layout keeps the dialog).
+            <Link
+              href={`/portal/events/${eventId}/modules`}
+              aria-current={activeSectionKey === 'modules' ? 'page' : undefined}
+              title="Modules & visibility"
+              className={`${SHELL_ITEM} ${activeSectionKey === 'modules' ? SHELL_ITEM_ACTIVE : SHELL_ITEM_IDLE}`}
             >
               <span
                 className="material-symbols-outlined text-[20px] flex-shrink-0"
@@ -185,8 +186,8 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
               >
                 tune
               </span>
-              <span className="shell-label truncate">Manage modules</span>
-            </button>
+              <span className="shell-label truncate">Modules & visibility</span>
+            </Link>
           )}
         </div>
       )}
