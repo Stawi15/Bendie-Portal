@@ -443,6 +443,25 @@ Last updated: 2026-12-02
 
 **Pattern notes:** use a grid where the content is the picture (moderation, curation) and a table for documents. Large previews go in the side panel.
 
+### Studio 2.0 setup pages (Feature 038)
+
+File: `src/components/setup/{ModulesVisibilityPageV2,EventDetailsPageV2}.tsx`
+Last updated: 2026-12-02
+
+| Property | Class |
+| --- | --- |
+| Section card | `bg-surface-container-lowest border border-outline-variant rounded-ui-lg p-4 sm:p-5`; heading `text-sm font-semibold text-on-surface` with `aria-labelledby` |
+| Module row | `md:grid` five columns (module · In Studio · In the app · Progress · Open), stacked on phones; `px-4 py-3 border-b border-outline-variant`; column headings `hidden md:grid text-xs font-medium text-on-surface-variant` |
+| Toggle | labelled checkbox `h-4 w-4 accent-primary` with the state as text ("In Studio" / "Off", "In the app menu" / "Hidden") and an `sr-only` name |
+| Locked | `lock` icon + "Always included", `text-xs text-on-surface-variant` |
+| Rule in words | `text-xs text-on-surface-variant` |
+| Progress | StatusBadge (Done / Neutral / Blocking) from the readiness report; `max-w-full`, text `truncate`, full text in `title` |
+| Preset cards | `role="radiogroup"`; each a `label` with a radio, `p-3 rounded-ui-md border`; selected `border-primary bg-primary/5 ring-1 ring-primary/30` |
+| Effect line | `hint` under each control, changing with the value |
+| Save bar | `sticky bottom-0 mt-6 px-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-1/2`; Modules lists "What will change" before Save |
+
+**Pattern notes:** setup pages save once from a sticky bar, guard unsaved changes with `useDirtyGuard`, and show the next step after saving ("Saved — next: App appearance"). Each page writes only its own columns, so two setup pages never overwrite each other.
+
 ---
 
 ## Not Yet Captured

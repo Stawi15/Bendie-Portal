@@ -1,6 +1,5 @@
 'use client';
 
-import { ManageModulesModal } from '@/components/portal/ManageModulesModal';
 import { ShellCanvas, ShellSidebar } from '@/components/shell/AppShell';
 import { EventBreadcrumbs } from '@/components/shell/Breadcrumbs';
 import { EventSidebar, EventSidebarMinimal } from '@/components/shell/EventSidebar';
@@ -29,10 +28,6 @@ export function EventWorkspaceV2({
   const {
     currentEvent,
     eventId,
-    manageModulesOpen,
-    moduleProducts,
-    patchCurrentEvent,
-    setManageModulesOpen,
     workspaceAuthDenied,
     workspaceAuthPending,
   } = ws;
@@ -53,19 +48,6 @@ export function EventWorkspaceV2({
   const event = currentEvent?.id === eventId ? currentEvent : null;
   return (
     <>
-      {manageModulesOpen && currentEvent && (
-        <ManageModulesModal
-          eventId={currentEvent.id}
-          products={moduleProducts}
-          current={currentEvent.portal_setup_modules ?? null}
-          onClose={() => setManageModulesOpen(false)}
-          onSaved={(modules) => {
-            // Same in-memory patch as v1: the sidebar updates immediately, nothing refetches.
-            patchCurrentEvent(currentEvent.id, { portal_setup_modules: modules });
-            setManageModulesOpen(false);
-          }}
-        />
-      )}
       <ShellSidebar label="Event">
         <EventSidebar ws={ws} />
       </ShellSidebar>

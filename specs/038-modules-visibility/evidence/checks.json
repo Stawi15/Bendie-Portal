@@ -1,0 +1,152 @@
+[
+ {
+  "check": "M0 sidebar link (no dialog)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M1 page with heading",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M2 categories, no Planner group on Bendie-only event",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M3 always included locked + rules in words",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M4 progress from readiness",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M5 status explained",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M6 summary in words",
+  "ok": true,
+  "detail": "What will change\n\nRemoves FAQs from Studio\u2019s menu (nothing is deleted)\nReadiness will count Speakers, Activities, Excursions, Networking, Games, News feed, Info center and Expo directory as recommended\nReadiness will stop checking FAQs\nHides Expo directory from attendees in the app\nTurns off Chats: "
+ },
+ {
+  "check": "M7 leaving asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M8 saved",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M9 sidebar drops FAQs straight away",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M10 status in summary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M11 status asks with consequence",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M12 cancel keeps the change unsaved",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M13 restored, FAQs back in the sidebar",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "D1 three sections",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "D2 preset matched (External conference)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "D3 preset sets three fields",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "D4 effects explained",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "D5 in-house copy",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "D6 hand edit moves preset",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "D7 back to saved \u2192 nothing to save",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "D8 name validation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "D9 saved \u2192 next: App appearance",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors (v2)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "P1 no horizontal scroll at 390px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R1 staff: Modules read-only (note, controls disabled, Open links work)",
+  "ok": true,
+  "detail": "Skip to content\nBendie Studio\nsearch\nnotifications\nsettings\nT\nexpand_more\narrow_back\nOrganisation\n\nOrganisation:\nStudio Test Org \u203a\n\nEvent:\nStudio Test Summit 2027\n\nAttendee app\n\nDraft \u00b7 not public. Ev"
+ },
+ {
+  "check": "R2 staff: Event details read-only (note, fields disabled, no Save)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "C1 New event (v2) never says Manage modules",
+  "ok": true,
+  "detail": "<div class=\"px-6 pt-6 pb-4 border-b border-outline-variant\"><div class=\"flex items-start justify-between gap-4\"><div><p "
+ },
+ {
+  "check": "V1 basics unchanged (menu checkboxes, Save Changes)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V2 v1 keeps the Manage modules dialog",
+  "ok": true,
+  "detail": ""
+ }
+]
