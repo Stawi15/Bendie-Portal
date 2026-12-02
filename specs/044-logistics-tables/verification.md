@@ -20,3 +20,18 @@ Test environment only.
 
 ## Walk-through (~5.5 min), against 043
 v1 and v2 252/252. All four differences are pages captured mid-load (Activities, Planner logistics, Expo).
+
+## 044a review fixes (2026-12-02, approved "fix 1–2, merge 044a and continue")
+| # | Finding | Fix |
+|---|---|---|
+| 1 | Refreshing closed the editor | The open participant is in the address (`?participant=<id>`): a refresh or a shared link reopens it, closing removes it, and an unknown id says "That participant couldn’t be found." and is cleared |
+| 2 | "Need someone to work inside Planner?" went to Planner Overview | In Studio 2.0 it opens Team & access; the current layout is unchanged |
+
+**Problems found while checking fix 1, all fixed:**
+1. After a refresh, the address step ran before the page had reopened the editor and dropped the id. It now waits for the restored row to be open.
+2. The cached search parameters were stale, so closing didn't clear the id. It now reads the live address.
+3. `router.replace` made Next fetch the page from the server for each change, which landed seconds late on this page. The table now uses the browser's history API (Next 15 keeps its router in step), which is instant.
+
+Re-checked (`evidence/checks-fixes.json`): **17/17**. That covers the 11 table checks plus: Cancel clears the address; the open participant is in the address; a refresh reopens it; closing clears it; an unknown id is reported and cleared; the link goes to Team & access in Studio 2.0 and to Planner Overview in the current layout. Test passengers were linked and unlinked again (201/200).
+
+**Note for other Studio 2.0 pages:** `useRecordParam` (Speakers, Content, Media, Agenda) also uses `router.replace`, so on slow pages its address update can lag by a few seconds. Logged for review; not changed here.
