@@ -11,7 +11,12 @@ import type { CopilotLink } from './shared';
 export const DEFAULT_TZ = 'Africa/Nairobi';
 
 export const sectionHref = (eventId: string, key: string) => `/portal/events/${eventId}/${key}`;
-const sectionLabel = (key: string) => EVENT_SECTIONS.find((s) => s.key === key)?.label ?? key;
+/** Planner pages are labelled as such ("Planner agenda"), so they never look like the attendee pages. */
+const sectionLabel = (key: string) => {
+  const s = EVENT_SECTIONS.find((x) => x.key === key);
+  if (!s) return key;
+  return s.product === 'planner' && !/^planner/i.test(s.label) ? `Planner ${s.label.toLowerCase()}` : s.label;
+};
 export const sectionLink = (eventId: string, key: string): CopilotLink => ({ label: `Open ${sectionLabel(key)}`, href: sectionHref(eventId, key) });
 
 export function fmtDay(iso: string, tz: string) {
@@ -100,11 +105,17 @@ const tokens = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(B
 /** A query word matches a page word exactly, as its start (faq ~ faqs), or the page word starts it (sessions ~ session). */
 const wordMatch = (q: string, w: string) => q === w || (q.length >= 3 && w.startsWith(q)) || (w.length >= 4 && q.startsWith(w));
 
-/** Matches pages by whole words in their label (strong), key and description. */
-export function findPages(query: string, eventId: string, limit = 3): CopilotLink[] {
+/**
+ * Matches pages by whole words in their label (strong), key and description. Planner
+ * pages are offered only when the event uses Planner (demo finding: a Bendie-only event
+ * was offered the Planner agenda).
+ */
+export function findPages(query: string, eventId: string, limit = 3, opts: { planner?: boolean } = {}): CopilotLink[] {
   const words = tokens(query).filter((w) => w.length > 2 && !STOP.has(w));
   if (!words.length) return [];
-  return EVENT_SECTIONS.filter((s) => s.key !== 'dashboard')
+  // The Bendie Planner link page counts as a Planner page too.
+  const isPlanner = (s: (typeof EVENT_SECTIONS)[number]) => s.product === 'planner' || s.key === 'bendie-planner';
+  return EVENT_SECTIONS.filter((s) => s.key !== 'dashboard' && (opts.planner || !isPlanner(s)))
     .map((s) => {
       const label = tokens(s.label);
       const rest = tokens(`${s.key} ${s.desc}`);

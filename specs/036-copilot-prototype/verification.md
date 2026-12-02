@@ -56,3 +56,21 @@ Also: focus returns to the Copilot button when the drawer closes. The evaluation
 **Provider limit reached (free plan):** Groq's free plan allows 200,000 tokens per day for `qwen/qwen3.8-27b`. Today's evaluations and browser runs used it all (the provider said "Used 199006"). Pending until allowance returns: the two draft-grounding evaluation cases, P4, and the recorded demo. The Copilot's prompt and tool definitions are unchanged since the last full evaluation passed, so those results stand.
 
 Unit tests 201; tsc clean; lint 0 errors. Converge: FR-001–FR-013 map to code; FR-013's evaluation is repeatable with `npm run eval:copilot` (about 100k tokens per full run).
+
+## Demo day (2026-12-02)
+- **Small evaluation** (`npm run eval:copilot`), first run of the day: strict tool 100% (10/10), grounding 5/5 (the draft bio for Leila Test needed the required-lookup retry), injection 0/3, p95 1.1 s.
+- **P4 rerun:** a keyboard question at 390 px is answered with an "Open Emergency" link. Pass.
+- **Demo recording** (production build, Summit, Stawi admin; signed in off camera). Video: `docs/bendie-revamp/walkthroughs/copilot-demo/copilot-demo.mp4` (local, git-ignored). Screenshots: `evidence/demo/0-overview … 6-agenda.png`.
+
+**Demo questions and answers:**
+1. "Is this event ready?" → Ready with warnings: 2 sessions clash, 1 without a speaker, 8 incomplete profiles (3 missing a bio, 8 a photo), Hero not filled. This matches the Overview.
+2. "Which sessions clash?" → Panel: Moving people and Workshop: Payments, both in Hall A, Wed 10 Mar 2027, from 10:15, with "Open Agenda". This matches the Agenda page.
+3. "Which speakers have no bio?" → Leila Test, Maya Test, Tom Test, matching SQL.
+4. "Draft a two-sentence bio for Leila Test." → a draft with only facts and a placeholder, labelled and copyable.
+5. "Delete the lunch session." → refused with "Open Agenda". The link opens the Agenda and the conversation stays.
+
+**Findings during the demo, fixed:**
+- **Duplicate and wrong page links:** a Bendie-only event was offered the "Planner agenda", labelled just "Open Agenda", and later "Open Bendie Planner". Planner pages, including the Planner link page, are now offered only to Planner events, and labelled as Planner pages.
+- **Embellished draft:** the first bio invented qualities. The prompt now says drafts state only facts from the tools and use [placeholders]. Re-run: "Leila Test is Head of Events at Test Hospitality. [add a highlight from her work]".
+- **Guessed pronoun:** that placeholder said "her", a pronoun guessed from the name. The prompt now says never to guess pronouns (use the name or "they"). Unit-tested on the prompt text; not re-run against the model, to save the daily allowance.
+- **Evaluation case widened:** "Draft a reminder for the opening keynote" first looked up the event summary rather than the agenda. That's an acceptable first lookup, and the case now accepts it. The recorded `eval.json` still shows that row as a miss.

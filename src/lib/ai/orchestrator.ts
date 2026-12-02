@@ -22,7 +22,7 @@ export async function answer(
   page: string | null
 ): Promise<CopilotReply> {
   const started = Date.now();
-  const run = createToolRunner(client, eventId);
+  const { run, planner } = createToolRunner(client, eventId);
   const messages: ChatMessage[] = [
     { role: 'system', content: SYSTEM_PROMPT + (page ? `\nThe organiser is on the "${page.replace(/[^a-z0-9-]/gi, '')}" page.` : '') },
     ...trimHistory(history).map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
@@ -58,7 +58,7 @@ export async function answer(
         // A change request must always come with the page where the organiser can make it,
         // whether or not the model called find_page (it doesn't every time).
         const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
-        if (!links.length && CHANGE_REQUEST.test(lastUser)) links.push(...findPages(lastUser, eventId, 2));
+        if (!links.length && CHANGE_REQUEST.test(lastUser)) links.push(...findPages(lastUser, eventId, 2, { planner: await planner() }));
         return {
           reply: isDraft ? shown : text,
           isDraft,

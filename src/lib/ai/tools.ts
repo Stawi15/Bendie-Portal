@@ -52,9 +52,13 @@ async function speakers(ctx: Ctx): Promise<SpeakerLite[] | null> {
 export type ToolOutput = { ok: boolean; result: unknown; links: CopilotLink[] };
 const unavailable: ToolOutput = { ok: false, result: { error: 'Not available to you or not loaded.' }, links: [] };
 
+/** Whether the event uses Bendie Planner (Planner pages are only offered then). */
+export const usesPlanner = (d: ReadinessData | null | undefined) =>
+  !!d?.event.planner_provisioning_status && d.event.planner_provisioning_status !== 'not_required';
+
 export function createToolRunner(client: SupabaseClient, eventId: string) {
   const ctx: Ctx = { client, eventId };
-  return async function run(name: string, rawArgs: string): Promise<ToolOutput> {
+  const run = async function run(name: string, rawArgs: string): Promise<ToolOutput> {
     let args: Record<string, unknown> = {};
     try {
       args = rawArgs ? (JSON.parse(rawArgs) as Record<string, unknown>) : {};
@@ -104,11 +108,12 @@ export function createToolRunner(client: SupabaseClient, eventId: string) {
         return { ok: true, result: formatConflicts(d!.sessions, sp, d!.event, tz), links: [sectionLink(eventId, 'agenda')] };
       }
       case 'find_page': {
-        const links = findPages(typeof args.query === 'string' ? args.query : '', eventId);
+        const links = findPages(typeof args.query === 'string' ? args.query : '', eventId, 3, { planner: usesPlanner(d) });
         return { ok: true, result: { pages: links.map((l) => l.label.replace(/^Open /, '')) }, links };
       }
       default:
         return { ok: false, result: { error: `Unknown tool ${name}` }, links: [] };
     }
   };
+  return { run, planner: async () => usesPlanner(await data(ctx)) };
 }
