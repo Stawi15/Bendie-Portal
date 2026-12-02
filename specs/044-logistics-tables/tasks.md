@@ -8,4 +8,5 @@
 - [X] T005 Tables with stage ticks and inline notes as cells (`StageItemsTableV2`, shared `plannerTableParts`; Participants moved onto the shared address hook)
 - [X] T005b Browser checks (create, tick, filter, notes, address, delete), walk-through
 ## 044c Tasks
-- [ ] T006 Table with batched status and self-assignee controls as cells
+- [X] T006 Table with batched status and self-assignee controls as cells (`PlannerTaskTableV2`, `src/lib/planner/tasks.ts` + tests)
+- [X] T006b Browser checks (manager flow), walk-through

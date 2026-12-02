@@ -73,3 +73,29 @@ Checks (`evidence/checks-record-address.json`): **35/35** on the Summit event's 
 - Discard then closes (nothing saved).
 
 The test event has no News, Expo, Event photos or Gallery records, so those pages weren't exercised; they use the same hook.
+
+# Verification: 044c Tasks table
+
+Test environment only. Two tasks ("ZZ044 task one / two") were added through the side-panel editor, had their statuses changed and saved, were filtered, searched and opened, then deleted through the app. 0 ZZ044 tasks remain.
+
+## Static (2026-12-02)
+- tsc clean; lint clean on the changed files; vitest 246 (+3 `tasks.test.ts`); `next build` passes (worktree).
+- The current layout's `PlannerTaskList` and the page's handlers (`handleSaveStatuses`, `handleSelfAssigneeUpdate`) are untouched.
+
+## Browser (`evidence/checks-044c.json`): 15/15
+1. Two tasks added through the panel.
+2. Status changes are held: "2 unsaved status changes", and both rows are marked Unsaved.
+3. Leaving the page with them asks first (new in Studio 2.0; today only the browser-close warning).
+4. "Save 2 changes" sends them together and the bar goes.
+5. They survive a reload.
+6. Choosing the saved status again clears the pending change.
+7. Status filter; search.
+8. The task name opens the editor, highlighted, with `?task=`; a refresh reopens it; closing clears the address.
+9. Both deleted with confirmation.
+
+Plus: no page errors; phone width with no sideways scrolling; the current layout keeps today's list.
+
+**Not exercised in the browser:** the self-assignee path (a non-manager updating their own status and remarks). The test environment has no non-manager account with a Planner identity assigned to a task. That path calls the page's unchanged `handleSelfAssigneeUpdate`, and the draft logic matches today's list.
+
+## Walk-through (~6.5 min), against 044b
+v1 252/252, 0 differences. v2 252/252, 1 difference: the previous run's mid-load capture, now loaded.
