@@ -53,3 +53,12 @@ describe('v2 extra sections (041)', () => {
     expect(v2Sections(EVENT_SECTIONS.filter((s) => s.key === 'basics')).some((s) => s.key === 'everyone')).toBe(false);
   });
 });
+
+describe('Team & access entry (042)', () => {
+  it('is last in People, and only when Participants is available', () => {
+    const people = v2Sections(EVENT_SECTIONS.filter((s) => s.area === 'people'));
+    expect(people[people.length - 1].key).toBe('team-access');
+    const noPlanner = v2Sections(EVENT_SECTIONS.filter((s) => s.area === 'people' && s.key !== 'planner-people'));
+    expect(noPlanner.some((s) => s.key === 'team-access')).toBe(false);
+  });
+});
