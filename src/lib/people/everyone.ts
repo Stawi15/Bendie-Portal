@@ -46,6 +46,8 @@ export type Person = {
   member: { userId: string; role: string; onboarding: string | null } | null;
   participant: { passengerId: number; title: string | null } | null;
   travel: TravelSummary | null;
+  /** Another app person with the same email already links to that participant (a participant links once). */
+  sharesEmailWith: string | null;
 };
 
 const norm = (e: string | null | undefined) => (e ?? '').trim().toLowerCase() || null;
@@ -93,14 +95,19 @@ export function buildEveryone(members: EveryoneMember[], participants: EveryoneP
     if (e && !byEmail.has(e)) byEmail.set(e, p);
   }
   const used = new Set<number>();
+  const linkedBy = new Map<number, string>();
   const people: Person[] = members.map((m) => {
     const e = norm(m.email);
     const candidate = e ? byEmail.get(e) : undefined;
     // A participant links to one app person only (the first with that email).
     let match: EveryoneParticipant | undefined;
+    let sharesEmailWith: string | null = null;
     if (candidate && !used.has(candidate.id)) {
       used.add(candidate.id);
+      linkedBy.set(candidate.id, m.full_name?.trim() || m.email || 'another person');
       match = candidate;
+    } else if (candidate) {
+      sharesEmailWith = linkedBy.get(candidate.id) ?? null;
     }
     return {
       id: `m:${m.user_id}`,
@@ -113,6 +120,7 @@ export function buildEveryone(members: EveryoneMember[], participants: EveryoneP
       participant: match ? { passengerId: match.id, title: match.title } : null,
       // No travel read (not on the event, or it failed) → unknown, never "No flight".
       travel: match && logistics ? (travel.get(match.id) ?? emptyTravel) : null,
+      sharesEmailWith,
     };
   });
   for (const p of participants ?? []) {
@@ -127,6 +135,7 @@ export function buildEveryone(members: EveryoneMember[], participants: EveryoneP
       member: null,
       participant: { passengerId: p.id, title: p.title },
       travel: logistics ? (travel.get(p.id) ?? emptyTravel) : null,
+      sharesEmailWith: null,
     });
   }
   return people;

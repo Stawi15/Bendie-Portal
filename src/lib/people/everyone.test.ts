@@ -25,6 +25,7 @@ describe('buildEveryone (041)', () => {
     const people = buildEveryone([member('a', null), member('b', 'x@e.com'), member('c', 'X@E.com')], [participant(1, null), participant(2, 'x@e.com')], null);
     expect(people.find((p) => p.id === 'm:a')!.participant).toBeNull();
     expect(people.filter((p) => p.participant?.passengerId === 2)).toHaveLength(1);
+    expect(people.find((p) => p.id === 'm:c')!.sharesEmailWith).toBe('M b');
     expect(people.find((p) => p.id === 'p:1')).toBeTruthy();
     expect(people.find((p) => p.id === 'm:b')!.travel).toBeNull(); // no travel read → unknown, not "No flight"
   });
