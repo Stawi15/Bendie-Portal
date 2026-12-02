@@ -155,6 +155,8 @@ function readinessLevel(key: string, list: string[] | null): ReadinessLevel {
   return ALWAYS_RECOMMENDED.includes(key) || (list ?? []).includes(key) ? 'recommended' : 'optional';
 }
 
+const listWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
 /** The change summary, in words (US1/AC3, SC-002). */
 export function describeChanges(
   event: VisibilityEvent,
@@ -180,15 +182,16 @@ export function describeChanges(
 
   if (patch.portal_setup_modules) {
     const oldList = event.portal_setup_modules ?? null;
+    const by: Record<ReadinessLevel, string[]> = { recommended: [], optional: [], off: [] };
     for (const m of modulesForProducts(products)) {
       if (m.product !== 'bendie' || !isScored(m.key)) continue;
-      const was = readinessLevel(m.key, oldList);
       const is = readinessLevel(m.key, patch.portal_setup_modules);
-      if (was === is) continue;
-      if (is === 'recommended') lines.push(`Readiness will count ${m.label} as recommended`);
-      else if (is === 'off') lines.push(`Readiness will stop checking ${m.label}`);
-      else lines.push(`Readiness will treat ${m.label} as optional`);
+      if (readinessLevel(m.key, oldList) !== is) by[is].push(m.label);
     }
+    // One line per outcome, so a first save doesn't list every module separately.
+    if (by.recommended.length) lines.push(`Readiness will count ${listWords(by.recommended)} as recommended`);
+    if (by.off.length) lines.push(`Readiness will stop checking ${listWords(by.off)}`);
+    if (by.optional.length) lines.push(`Readiness will treat ${listWords(by.optional)} as optional`);
   }
 
   for (const key of Object.keys(APP_LABEL)) {

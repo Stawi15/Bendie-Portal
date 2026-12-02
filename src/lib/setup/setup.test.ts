@@ -57,6 +57,13 @@ describe('describeChanges (US1/AC3)', () => {
     expect(lines.some((l) => l.startsWith('Turns off Chats'))).toBe(true);
     expect(lines[0]).toMatch(/^Changes the status from Draft to Published/);
   });
+  it('groups readiness lines on a first save', () => {
+    const fresh = { portal_setup_modules: null, disabled_menu_items: [], chat_enabled: true, status: 'draft' };
+    const b = initialVisibility(fresh, ['bendie']);
+    const lines = describeChanges(fresh, b, { ...b, modules: b.modules.filter((k) => k !== 'faqs') }, ['bendie']);
+    expect(lines.filter((l) => l.startsWith('Readiness will count'))).toHaveLength(1);
+    expect(lines).toContain('Readiness will stop checking FAQs');
+  });
   it('is empty when nothing changed', () => {
     expect(describeChanges(ev, before, before, ['bendie'])).toEqual([]);
   });
