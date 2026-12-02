@@ -113,7 +113,9 @@ const wordMatch = (q: string, w: string) => q === w || (q.length >= 3 && w.start
 export function findPages(query: string, eventId: string, limit = 3, opts: { planner?: boolean } = {}): CopilotLink[] {
   const words = tokens(query).filter((w) => w.length > 2 && !STOP.has(w));
   if (!words.length) return [];
-  return EVENT_SECTIONS.filter((s) => s.key !== 'dashboard' && (opts.planner || s.product !== 'planner'))
+  // The Bendie Planner link page counts as a Planner page too.
+  const isPlanner = (s: (typeof EVENT_SECTIONS)[number]) => s.product === 'planner' || s.key === 'bendie-planner';
+  return EVENT_SECTIONS.filter((s) => s.key !== 'dashboard' && (opts.planner || !isPlanner(s)))
     .map((s) => {
       const label = tokens(s.label);
       const rest = tokens(`${s.key} ${s.desc}`);
