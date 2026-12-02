@@ -62,3 +62,14 @@ Clicks on a tick, the notes box or Delete deliberately don't open the row, so wo
 
 ## Walk-through (~6.5 min), against 044a
 v1 and v2 252/252. All five differences are mid-load captures (Planner logistics at 390/768 px, Expo).
+
+## 044b review fix 2 (2026-12-02, approved "fix 2, merge 044b and continue")
+`useRecordParam`, which keeps the open record in the address on every Studio 2.0 list page, now uses the browser's history API (`pushState` / `replaceState` / `back`) instead of Next's router, which re-fetched the page from the server on each change. Next 15 keeps `useSearchParams` in step. Behaviour is otherwise the same: Back closes, deep links put the list underneath, and the unsaved-changes guard applies.
+
+Checks (`evidence/checks-record-address.json`): **35/35** on the Summit event's pages that have records: Speakers, Agenda, FAQs, Info center, Emergency and Everyone. Each page:
+- opening updates the address in **0.0–0.2 s** (it used to take seconds on slow pages);
+- Back closes it and clears the address; Forward reopens it; a refresh reopens it;
+- Back with unsaved typing asks, and Keep editing keeps the record and address;
+- Discard then closes (nothing saved).
+
+The test event has no News, Expo, Event photos or Gallery records, so those pages weren't exercised; they use the same hook.
