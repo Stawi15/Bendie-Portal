@@ -162,8 +162,8 @@ export function AppAppearancePageV2({ focus }: { focus?: 'colours' }) {
 
   const current = effectiveTheme(theme);
   const hasCustomTheme = THEME_FIELD_KEYS.some((k) => theme[k]);
-  const text = (key: AppearanceField, label: string, placeholder: string, multiline = false) => (
-    <Field id={`aa-${key}`} label={label} hint={FALLBACK_HINT[key]} wide={multiline}>
+  const text = (key: AppearanceField, label: string, placeholder: string, multiline = false, wide = multiline) => (
+    <Field id={`aa-${key}`} label={label} hint={FALLBACK_HINT[key]} wide={wide}>
       {multiline ? (
         <textarea id={`aa-${key}`} className="input h-20 resize-none" value={form[key]} onChange={(e) => set(key, e.target.value)} placeholder={placeholder} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" />
       ) : (
@@ -213,7 +213,7 @@ export function AppAppearancePageV2({ focus }: { focus?: 'colours' }) {
                 Home screen
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
-                {text('hero_title', 'Headline', event.name || 'Welcome to Tech Summit 2026', true)}
+                {text('hero_title', 'Headline', event.name || 'Welcome to Tech Summit 2026', false, true)}
                 {text('hero_description', 'Description', 'Three days of insights, innovation and connection.', true)}
                 {image('hero_image_url', 'Main image', true)}
                 {text('category_label', 'Category pill', 'Event')}
