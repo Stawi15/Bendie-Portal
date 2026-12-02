@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabaseClient';
+import { AuthLayout } from '@/components/auth/AuthLayout';
 import { authErrorMessage } from '@/lib/authMessages';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -46,11 +47,11 @@ export default function ForgotPasswordPage() {
 
   if (status === 'sent') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center px-4">
-        <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md">
+      <AuthLayout>
+        <div>
           <div className="text-center mb-6">
             <span className="material-symbols-outlined text-blue-600 text-[40px]" aria-hidden="true">mark_email_read</span>
-            <h1 className="text-2xl font-bold text-gray-900 mt-2">Check your email</h1>
+            <h1 className="text-2xl font-bold text-on-surface mt-2">Check your email</h1>
           </div>
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 text-sm text-blue-900 space-y-2" role="status">
             <p>
@@ -65,30 +66,30 @@ export default function ForgotPasswordPage() {
           >
             I have a recovery code
           </Link>
-          <button onClick={() => setStatus('idle')} className="w-full text-blue-600 hover:text-blue-700 font-semibold py-2">
+          <button onClick={() => setStatus('idle')} className="w-full text-primary hover:underline font-semibold py-2">
             Send again or use a different email
           </button>
           <p className="text-center mt-4">
-            <Link href="/auth/login" className="text-sm text-gray-600 hover:text-gray-800">
+            <Link href="/auth/login" className="text-sm text-on-surface-variant hover:text-gray-800">
               Back to sign in
             </Link>
           </p>
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center px-4">
-      <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md">
+      <AuthLayout>
+        <div>
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">Forgot your password?</h1>
-          <p className="text-gray-600 mt-2">Enter the email address you use for Bendie and we&apos;ll send you a reset link.</p>
+          <h1 className="text-3xl font-bold text-on-surface">Forgot your password?</h1>
+          <p className="text-on-surface-variant mt-2">Enter the email address you use for Bendie and we&apos;ll send you a reset link.</p>
         </div>
 
         <form onSubmit={handleSendReset} className="space-y-4" noValidate>
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="email" className="label">
               Email
             </label>
             <input
@@ -103,7 +104,7 @@ export default function ForgotPasswordPage() {
               autoComplete="email"
               aria-invalid={!!fieldError}
               aria-describedby={fieldError ? 'email-error' : undefined}
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition ${fieldError ? 'border-red-400' : 'border-gray-300'}`}
+              className={`input ${fieldError ? 'border-error' : 'border-outline'}`}
               disabled={status === 'sending'}
             />
             {fieldError && (
@@ -122,18 +123,18 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={status === 'sending'}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg transition"
+            className="btn-primary w-full justify-center"
           >
             {status === 'sending' ? 'Sending…' : 'Send reset link'}
           </button>
         </form>
 
-        <div className="mt-6 pt-6 border-t border-gray-200 text-center">
-          <Link href="/auth/login" className="text-blue-600 hover:text-blue-700 font-semibold">
+        <div className="mt-6 pt-6 border-t border-outline-variant text-center">
+          <Link href="/auth/login" className="text-primary hover:underline font-semibold">
             Back to sign in
           </Link>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

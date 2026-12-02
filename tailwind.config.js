@@ -106,6 +106,9 @@ module.exports = {
           info: { fg: '#00629d', bg: '#cfe5ff', border: '#99cbff' },
           neutral: { fg: '#404751', bg: '#e8eeff', border: '#bfc7d2' },
         },
+        // Feature 040 — brand colours sampled from the 2026 mark (public/brand/bendie-mark-2026.png).
+        // Brand surfaces only (sign-in panel, logo area); actions stay primary.
+        brand: { navy: '#00195a', orange: '#f77000' },
         // Feature 029 — product accents: tags/chips only, never actions.
         product: {
           bendie: { fg: '#00629d', bg: '#e3f0fb', dot: '#00629d' },

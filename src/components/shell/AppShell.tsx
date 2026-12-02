@@ -59,13 +59,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 menu
               </span>
             </button>
+            {/* Feature 040: the 2026 mark. */}
             <Link href="/portal" className="flex items-center gap-2 flex-shrink-0 rounded-ui-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/bendie.png" alt="" className="w-8 h-8 object-contain" />
+              <img src="/brand/icon-192.png" alt="" className="w-8 h-8 object-contain" />
               <span className="hidden lg:inline text-on-surface font-bold">Bendie Studio</span>
             </Link>
+            <ProductChip product={m.breadcrumbProduct} />
             <div className="flex-1 min-w-0" />
             <HeaderActions m={m} />
+            {/* Feature 040: a thin product bar (blue Bendie, orange Planner) that changes colour
+                as you cross between products. A marker only (doc 20): actions stay primary. */}
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 -bottom-px h-0.5 transition-colors duration-motion-base ease-motion-standard ${
+                m.breadcrumbProduct === 'planner' ? 'bg-product-planner-dot' : m.breadcrumbProduct === 'bendie' ? 'bg-product-bendie-dot' : 'bg-transparent'
+              }`}
+            />
           </header>
           <div className="flex-1 min-h-0 flex relative">{children}</div>
           <HeaderCreateOrganization m={m} />
@@ -180,5 +190,26 @@ export function ShellCanvas({
       </main>
       <RightPanelSlot />
     </>
+  );
+}
+
+/**
+ * Feature 040 — which product you're working in, next to the logo ("Bendie" blue,
+ * "Planner" orange; dot + word, never colour alone). Hidden on organisation pages
+ * with no product, and on narrow screens where the sidebar shows the products.
+ */
+function ProductChip({ product }: { product: 'bendie' | 'planner' | null }) {
+  if (!product) return null;
+  const planner = product === 'planner';
+  return (
+    <span
+      className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors duration-motion-base ease-motion-standard ${
+        planner ? 'bg-product-planner-bg text-product-planner-fg' : 'bg-product-bendie-bg text-product-bendie-fg'
+      }`}
+    >
+      <span className={`w-1.5 h-1.5 rounded-full ${planner ? 'bg-product-planner-dot' : 'bg-product-bendie-dot'}`} aria-hidden="true" />
+      <span className="sr-only">Working in </span>
+      {planner ? 'Bendie Planner' : 'Bendie'}
+    </span>
   );
 }
