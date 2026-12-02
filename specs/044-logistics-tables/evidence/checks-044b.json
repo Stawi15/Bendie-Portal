@@ -1,0 +1,107 @@
+[
+ {
+  "check": "Vendors T1 added through the panel; shown in the table",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Vendors T2 ticking Packed saves and shows when \u00b7 who",
+  "ok": true,
+  "detail": "ZZ044 projector\nZZ044 category\n\t\u2014\t\nYes\nDec 2, 2026, 8:32 PM\n\t\nNo\n\t\nNo\n\t\n\t\nDelete\nZZ044 projector"
+ },
+ {
+  "check": "Vendors T3 filter Not packed hides it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Vendors T3b the other still-to-do filter shows it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Vendors T4 notes save inline (survive a reload)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Vendors T5 a row opens the editor, highlighted and in the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-vendors?product=planner&item=4"
+ },
+ {
+  "check": "Vendors T6 a refresh reopens it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Vendors T7 closing clears the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-vendors?product=planner"
+ },
+ {
+  "check": "Vendors T8 delete (with confirmation) removes it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Checklist T1 added through the panel; shown in the table",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Checklist T2 ticking Sourced saves and shows when \u00b7 who",
+  "ok": true,
+  "detail": "ZZ044 banner\nZZ044 category\n\t\n\u2014\n\t\u2014\tTest Stawi Admin\t\nYes\nDec 2, 2026, 8:33 PM\n\t\nNo\n\t\n\t\nDelete\nZZ044 banner"
+ },
+ {
+  "check": "Checklist T3 filter Not sourced hides it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Checklist T3b the other still-to-do filter shows it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Checklist T4 notes save inline (survive a reload)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Checklist T5 a row opens the editor, highlighted and in the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-checklist?product=planner&item=4"
+ },
+ {
+  "check": "Checklist T6 a refresh reopens it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Checklist T7 closing clears the address",
+  "ok": true,
+  "detail": "http://localhost:3446/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-checklist?product=planner"
+ },
+ {
+  "check": "Checklist T8 delete (with confirmation) removes it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "M1 phone: no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout: today's list",
+  "ok": true,
+  "detail": ""
+ }
+]
