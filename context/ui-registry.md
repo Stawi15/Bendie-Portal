@@ -426,6 +426,23 @@ Last updated: 2026-12-01
 - Modals opened from an inspector are portalled to `<body>` and marked `aria-modal` (`InspectorAssetPicker`, `RoomsDialog`).
 - Moving an "All events" row asks first: its order is shared by every event.
 
+### Studio 2.0 media grid (Feature 037)
+
+File: `src/components/data/MediaGrid.tsx`; pages `src/components/media/{GalleryPageV2,EventPhotosPageV2,FilesPageV2}.tsx`
+Last updated: 2026-12-02
+
+| Property | Class |
+| --- | --- |
+| Grid | `ul grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3` with `aria-label` |
+| Card | `bg-surface-container-lowest border border-outline-variant rounded-ui-lg overflow-hidden`; selected `border-primary ring-2 ring-primary/30`; dimmed (e.g. hidden) `opacity-70` |
+| Open button | the whole image and meta area is one `button` with a descriptive `aria-label`; image `aspect-[4/3] object-cover bg-surface-container-low`, lazy |
+| Overlay badges | `absolute top-2 left-2`, StatusBadge (Hidden `visibility_off`, Featured `star`) |
+| Card actions | outside the open button: `px-2 pb-2 flex gap-1` (ReorderButtons, Feature `h-8 px-2 text-xs text-primary`) |
+| View switch | `role="tablist"`, `inline-flex gap-1 p-1 rounded-ui-lg bg-surface-container-low`; active `bg-surface-container-lowest text-primary shadow-elev-1` |
+| Drop zone (Files) | page-wide; while dragging `absolute inset-0 border-2 border-dashed border-primary bg-primary/5` with a "Drop to upload" chip |
+
+**Pattern notes:** use a grid where the content is the picture (moderation, curation) and a table for documents. Large previews go in the side panel.
+
 ---
 
 ## Not Yet Captured
