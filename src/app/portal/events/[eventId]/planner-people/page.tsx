@@ -566,7 +566,8 @@ export default function PlannerPeoplePage() {
           One concise description now lives once, in eventSectionMeta.ts;
           this is just a subtle contextual link to where Planner access is
           actually configured, not another explanatory sentence. */}
-      <Link href={`/portal/events/${eventId}/planner-overview?product=planner#team-access`} className="text-xs text-on-surface-variant hover:text-primary inline-flex items-center gap-1 mt-2">
+      {/* Feature 044a: Studio 2.0 has its own Team & access page. */}
+      <Link href={shell === 'v2' ? `/portal/events/${eventId}/team-access?product=planner` : `/portal/events/${eventId}/planner-overview?product=planner#team-access`} className="text-xs text-on-surface-variant hover:text-primary inline-flex items-center gap-1 mt-2">
         Need someone to work inside Planner? That’s Planner Team &amp; Access, not Participants
         <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
       </Link>

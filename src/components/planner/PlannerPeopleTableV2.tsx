@@ -1,7 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import type { PlannerParticipantClient } from '@/components/portal/PlannerPeopleModal';
@@ -81,6 +83,38 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
     () => participants.filter((p) => matchesParticipant(p, search, travelLoaded ? filter : 'all', logisticsById?.get(p.id))),
     [participants, search, filter, travelLoaded, logisticsById]
   );
+  // Review fix 1: the open participant lives in the address (?participant=<id>), so a
+  // refresh or a shared link reopens it. Restore once the list has loaded, then keep in step.
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current || participants.length === 0) return;
+    restored.current = true;
+    const id = params.get('participant');
+    if (!id || !canManage) return;
+    const p = participants.find((x) => String(x.id) === id);
+    if (p) return onEdit(p);
+    toast.error('That participant couldn’t be found.');
+    const next = new URLSearchParams(params.toString());
+    next.delete('participant');
+    router.replace(next.toString() ? `${pathname}?${next}` : pathname, { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once, on the first loaded list
+  }, [participants]);
+  useEffect(() => {
+    if (!restored.current) return;
+    const current = params.get('participant');
+    const want = selectedId != null ? String(selectedId) : null;
+    if (current === want) return;
+    const next = new URLSearchParams(params.toString());
+    if (want) next.set('participant', want);
+    else next.delete('participant');
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follow the open participant only
+  }, [selectedId]);
+
   const isBendie = (p: PlannerParticipantClient) => !!bendieAttendeeEmails && !!p.email && bendieAttendeeEmails.has(p.email.trim().toLowerCase());
 
   if (participants.length === 0) {
