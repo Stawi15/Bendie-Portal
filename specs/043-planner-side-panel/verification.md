@@ -23,3 +23,19 @@ One run showed a stray floating dialog on the Planner agenda, but two later runs
 ## Walk-through (production build, parallel, ~6 min), against 042
 - **v1:** 252/252. One difference: event staff › Summit › Planner logistics was captured at 2.1 s, before the client redirect. Checked directly afterwards: it redirects to the dashboard as before.
 - **v2:** 252/252. One page (Tester › Planner agenda) was captured mid-load.
+
+## Review fix 3 (2026-12-02, approved "merge 043, fix 3")
+Every Studio 2.0 event page now opens `FormModal` forms in the side panel, not only Planner pages. This covers the Bendie pages not yet rebuilt: Activities, Excursions, Networking, Notifications, Games, the people dialogs on Attendees & access, and the Bendie Planner link page. The width rules:
+- forms written for the default wide dialog (`max-w-3xl`) get a **560 px** panel (`RightPanel.Portal size="wide"`);
+- narrower forms get the usual 400 px;
+- **tools wider than that stay dialogs**: the agenda's room editor (`max-w-4xl`, opened from the session panel), breakout assignments (`max-w-5xl`) and the theme designer (`max-w-6xl`).
+
+No form component changed.
+
+Checks (`evidence/bendie/checks.json`): **29/29**
+- Activities, Excursions category, Networking question, Notifications, Attendee profile (edit) and Games (new quiz game) each open in the panel; Escape asks first; leaving the page asks first; Cancel closes.
+- Panel widths: 560 px for Activities and Networking, 400 px for the others.
+- The room editor stays a dialog above the session panel. To show its button, a regular session was switched to breakout in the panel and discarded without saving.
+- The theme designer stays a dialog; there were no page errors; the current layout keeps the centred dialog.
+
+Walk-through against the first 043 run: v1 and v2 252/252. All four differences are that run's mid-load captures, now loaded (including the event-staff redirect).
