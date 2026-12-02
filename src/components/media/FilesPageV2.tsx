@@ -26,7 +26,7 @@ import {
 /*
  * Feature 037 — event Files in the Studio 2.0 layout: a table (search, type filter),
  * upload by button or by dropping files on the page, and Open / Copy link / Delete per
- * file. An upload with the same name as an existing file asks before replacing it.
+ * file (explicit buttons; clicking a row doesn't open anything — review 037 #1). An upload with the same name as an existing file asks before replacing it.
  */
 
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-ZA', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
@@ -223,9 +223,8 @@ export function FilesPageV2() {
           data={shown}
           columns={columns}
           getRowId={(f) => f.name}
-          onOpenRow={(f) => void open(f)}
           label="Event files"
-          rowLabel={(f) => `Open ${f.name}`}
+          rowLabel={(f) => f.name}
           renderListItem={(f) => (
             <span className="flex items-center gap-3 min-w-0">
               <ExtBadge name={f.name} />
@@ -235,6 +234,7 @@ export function FilesPageV2() {
                   {[formatSize(f.size), fmtDate(f.updatedAt)].filter(Boolean).join(' · ')}
                 </span>
               </span>
+              {actions(f)}
             </span>
           )}
         >
