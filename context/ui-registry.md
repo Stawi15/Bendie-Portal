@@ -462,6 +462,23 @@ Last updated: 2026-12-02
 
 **Pattern notes:** setup pages save once from a sticky bar, guard unsaved changes with `useDirtyGuard`, and show the next step after saving ("Saved — next: App appearance"). Each page writes only its own columns, so two setup pages never overwrite each other.
 
+### Studio 2.0 App appearance and Wording (Feature 039)
+
+File: `src/components/setup/{AppAppearancePageV2,WordingPageV2}.tsx`; preview `src/components/portal/EventThemePreview.tsx` (`hero` prop)
+Last updated: 2026-12-02
+
+| Property | Class |
+| --- | --- |
+| Layout | `grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-6 items-start`; preview column `lg:sticky lg:top-4` (below the form on phones) |
+| Preview switch | the 037 view switch (`role="tablist"`, Home / Agenda) above the phone |
+| Sections | the 038 section card; colours as `w-8 h-8 rounded-full` swatches with the hex in `font-mono text-xs` |
+| Image field | `Field` + input + `btn-secondary` "Choose" (asset picker), thumbnail `h-24 w-full rounded-ui-md object-cover` |
+| Fallback hints | every field's `hint` says what the app shows when it's empty (§1b) |
+| Live sample (Wording) | `rounded-ui-md bg-surface-container-low px-3 py-2 text-sm`, `aria-live="polite"` |
+| Save bar | the 038 sticky bar; "Unsaved changes. The preview already shows them." / "Saved — next: …" |
+
+**Pattern notes:** a preview reflects unsaved values; saving is separate. Colours keep the designer's own Apply, stated on the page. Studio 2.0 names for Setup are in `eventAreas.ts` (`V2_SECTION_LABELS`, `V2_MERGED`) and apply only to the v2 sidebar, breadcrumbs and step buttons.
+
 ---
 
 ## Not Yet Captured
