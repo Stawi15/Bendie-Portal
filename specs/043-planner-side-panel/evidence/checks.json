@@ -1,0 +1,202 @@
+[
+ {
+  "check": "Participants (new): opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Participants (new): Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Participants (new): leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Participants (new): Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Flights: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Flights: closes",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Hotels: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Hotels: closes",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Ground transport movement: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Ground transport movement: Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Ground transport movement: leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Ground transport movement: Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Tasks: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Tasks: Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Tasks: leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Tasks: Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Vendors: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Vendors: Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Vendors: leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Vendors: Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Checklist: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Checklist: Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Checklist: leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Checklist: Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Production: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Production: Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Production: leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Production: Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Planner agenda: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Planner agenda: Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Planner agenda: leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Planner agenda: Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S1 save from the panel closes it and the task appears",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S2 editing an existing task opens it in the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S3 delete asks in a confirmation above the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S4 deleted",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "P1 phone: the editor is a sheet (dialog, full width)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B1 Bendie page in Studio 2.0 keeps its dialog (unchanged)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout: Planner editor is still the centred dialog",
+  "ok": true,
+  "detail": ""
+ }
+]
