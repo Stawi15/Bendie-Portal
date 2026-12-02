@@ -70,6 +70,9 @@ export function FilesPageV2() {
   const upload = async (list: FileList | File[] | null) => {
     if (!list || !folder) return;
     const all = Array.from(list);
+    // Clear the picker straight away, so choosing the same file again (e.g. after
+    // cancelling a replacement) still triggers an upload.
+    if (inputRef.current) inputRef.current.value = '';
     if (!all.length) return;
     // Ask before replacing a file with the same name (the current layout replaces silently).
     const toUpload: File[] = [];
@@ -94,7 +97,6 @@ export function FilesPageV2() {
       setProgress({ done: i + 1, total: toUpload.length });
     }
     setProgress(null);
-    if (inputRef.current) inputRef.current.value = '';
     if (ok) {
       toast.success(`Uploaded ${ok} file${ok > 1 ? 's' : ''}`);
       await load();
