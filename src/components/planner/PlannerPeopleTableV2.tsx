@@ -89,13 +89,19 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
   const pathname = usePathname();
   const params = useSearchParams();
   const restored = useRef(false);
+  // The id being restored: the sync below waits until the page has actually opened it
+  // (opening is a state update, so in the same pass the open row still reads as none).
+  const restoring = useRef<string | null>(null);
   useEffect(() => {
     if (restored.current || participants.length === 0) return;
     restored.current = true;
     const id = params.get('participant');
     if (!id || !canManage) return;
     const p = participants.find((x) => String(x.id) === id);
-    if (p) return onEdit(p);
+    if (p) {
+      restoring.current = id;
+      return onEdit(p);
+    }
     toast.error('That participant couldn’t be found.');
     const next = new URLSearchParams(params.toString());
     next.delete('participant');
@@ -104,8 +110,12 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
   }, [participants]);
   useEffect(() => {
     if (!restored.current) return;
-    const current = params.get('participant');
     const want = selectedId != null ? String(selectedId) : null;
+    if (restoring.current) {
+      if (want !== restoring.current) return;
+      restoring.current = null;
+    }
+    const current = params.get('participant');
     if (current === want) return;
     const next = new URLSearchParams(params.toString());
     if (want) next.set('participant', want);
