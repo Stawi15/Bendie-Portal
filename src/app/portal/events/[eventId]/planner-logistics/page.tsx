@@ -7,6 +7,8 @@ import { SectionHeader } from '@/components/portal/SectionHeader';
 import { PRODUCT_PRESENTATION } from '@/lib/productPresentation';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { PlannerFlightList } from '@/components/portal/PlannerFlightList';
+import { PlannerFlightTableV2, PlannerHotelTableV2 } from '@/components/planner/LogisticsTablesV2';
+import { useShell } from '@/components/shell/ShellContext';
 import { PlannerFlightModal, type PlannerFlightClient, type ParticipantOption, type PlannerFlightFormValues } from '@/components/portal/PlannerFlightModal';
 import { PlannerHotelList } from '@/components/portal/PlannerHotelList';
 import { PlannerHotelModal, type PlannerHotelBookingClient, type PlannerHotelFormValues } from '@/components/portal/PlannerHotelModal';
@@ -156,6 +158,8 @@ type AssignTarget = { kind: 'assign'; vehicle: PlannerGroundTransportVehicle };
 type MoveTarget = { kind: 'move'; assignment: PlannerAssignmentClient; movement: PlannerGroundTransportMovement };
 
 export default function PlannerLogisticsPage() {
+  // Feature 044d: Studio 2.0 shows Flights and Hotels as Studio 2.0 tables (same data and actions).
+  const { shell } = useShell();
   const { eventId } = useParams<{ eventId: string }>();
   const router = useRouter();
   const pathname = usePathname();
@@ -1086,27 +1090,54 @@ export default function PlannerLogisticsPage() {
       </div>
 
       {subTab === 'flights' && (
-        <PlannerFlightList
-          flights={flights}
-          canManage={capability.canManage}
-          busyId={busyId}
-          onEdit={openEditFlight}
-          onDelete={handleDeleteFlight}
-          onToggleMarked={handleToggleMarked}
-          onAdd={openCreateFlight}
-          onImportCsv={() => setCsvModalOpen(true)}
-        />
+        shell === 'v2' ? (
+          <PlannerFlightTableV2
+            flights={flights}
+            canManage={capability.canManage}
+            busyId={busyId}
+            onEdit={openEditFlight}
+            onDelete={handleDeleteFlight}
+            onToggleMarked={handleToggleMarked}
+            onAdd={openCreateFlight}
+            onImportCsv={() => setCsvModalOpen(true)}
+            selectedId={flightModalOpen ? (editingFlight?.id ?? null) : null}
+          />
+        ) : (
+          <PlannerFlightList
+            flights={flights}
+            canManage={capability.canManage}
+            busyId={busyId}
+            onEdit={openEditFlight}
+            onDelete={handleDeleteFlight}
+            onToggleMarked={handleToggleMarked}
+            onAdd={openCreateFlight}
+            onImportCsv={() => setCsvModalOpen(true)}
+          />
+        )
       )}
       {subTab === 'hotels' && (
-        <PlannerHotelList
-          bookings={bookings}
-          canManage={capability.canManage}
-          busyId={busyId}
-          onEdit={openEditHotel}
-          onDelete={handleDeleteHotel}
-          onAdd={openCreateHotel}
-          onImportCsv={() => setCsvModalOpen(true)}
-        />
+        shell === 'v2' ? (
+          <PlannerHotelTableV2
+            bookings={bookings}
+            canManage={capability.canManage}
+            busyId={busyId}
+            onEdit={openEditHotel}
+            onDelete={handleDeleteHotel}
+            onAdd={openCreateHotel}
+            onImportCsv={() => setCsvModalOpen(true)}
+            selectedId={hotelModalOpen ? (editingBooking?.id ?? null) : null}
+          />
+        ) : (
+          <PlannerHotelList
+            bookings={bookings}
+            canManage={capability.canManage}
+            busyId={busyId}
+            onEdit={openEditHotel}
+            onDelete={handleDeleteHotel}
+            onAdd={openCreateHotel}
+            onImportCsv={() => setCsvModalOpen(true)}
+          />
+        )
       )}
       {subTab === 'groundTransport' && (
         <PlannerGroundTransportList
