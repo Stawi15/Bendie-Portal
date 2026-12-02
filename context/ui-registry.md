@@ -525,7 +525,7 @@ Last updated: 2026-12-02
 | Discard | any typing marks the form changed; `data-ignore-dirty` boxes don't; ✕/Escape/backdrop ask "Discard your changes?" |
 | Guard | panel mode registers `useDirtyGuard` while open (the page behind stays usable) |
 
-**Pattern notes:** Studio 2.0 Planner pages (and Team & access) use panel mode, so Planner editors match Bendie's inspectors. New forms should still be written as inspectors; panel mode is the bridge for existing `FormModal` forms.
+**Pattern notes:** every Studio 2.0 event page uses panel mode (Planner first, then the remaining Bendie pages): forms up to `max-w-2xl` → 400 px panel, `max-w-3xl` → 560 px (`size="wide"`), `max-w-4xl`+ stay dialogs (room editor, breakout assignments, theme designer). New forms should still be written as inspectors; panel mode is the bridge for existing `FormModal` forms.
 
 ---
 

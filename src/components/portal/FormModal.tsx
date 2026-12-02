@@ -43,9 +43,17 @@ type FormModalProps = {
  * dialog since it opened), so every existing form gets protection without
  * per-page wiring and without any network work.
  */
+/**
+ * Tools written for a very wide dialog stay dialogs even in panel mode (the room editor,
+ * breakout assignments, the theme designer); they also open from inside a panel.
+ */
+const DIALOG_ONLY_WIDTHS = new Set(['max-w-4xl', 'max-w-5xl', 'max-w-6xl', 'max-w-7xl']);
+const WIDE_PANEL_WIDTHS = new Set(['max-w-3xl']);
+
 export function FormModal(props: FormModalProps) {
   const mode = useContext(FormPresentationContext);
-  return mode === 'panel' ? <PanelFormModal {...props} /> : <DialogFormModal {...props} />;
+  const width = props.maxWidthClassName ?? 'max-w-3xl';
+  return mode === 'panel' && !DIALOG_ONLY_WIDTHS.has(width) ? <PanelFormModal {...props} /> : <DialogFormModal {...props} />;
 }
 
 const DISCARD_FORM_PROMPT = {
@@ -62,7 +70,7 @@ const DISCARD_FORM_PROMPT = {
  * unsaved-changes guard while it's open, since a panel doesn't block the page behind it.
  * The panel's own ✕, Escape and (sheet) backdrop all go through the discard check.
  */
-function PanelFormModal({ open, onClose, title, children, confirmDiscard = true }: FormModalProps) {
+function PanelFormModal({ open, onClose, title, children, maxWidthClassName = 'max-w-3xl', confirmDiscard = true }: FormModalProps) {
   const confirm = useConfirm();
   const [dirty, setDirty] = useState(false);
   useEffect(() => {
@@ -81,7 +89,7 @@ function PanelFormModal({ open, onClose, title, children, confirmDiscard = true 
   };
 
   return (
-    <RightPanel.Portal open={open} title={title} onClose={() => void requestClose()}>
+    <RightPanel.Portal open={open} title={title} onClose={() => void requestClose()} size={WIDE_PANEL_WIDTHS.has(maxWidthClassName) ? 'wide' : 'default'}>
       <div onInput={markDirty} onChange={markDirty}>
         {children}
       </div>

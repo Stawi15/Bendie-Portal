@@ -1,0 +1,147 @@
+[
+ {
+  "check": "Activities: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Activities: Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Activities: leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Activities: Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Excursions category: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Excursions category: Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Excursions category: leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Excursions category: Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Networking question: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Networking question: Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Networking question: leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Networking question: Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Notifications: opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Notifications: Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Notifications: leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Notifications: Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Attendee profile (edit): opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Attendee profile (edit): Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Attendee profile (edit): leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Attendee profile (edit): Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Games (new quiz game): opens in the side panel, list still visible, no floating dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "Games (new quiz game): Escape with typing asks first; Keep editing keeps it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Games (new quiz game): leaving the page with typing asks first",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "Games (new quiz game): Cancel closes the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "W1 wide forms get the 560 px panel, narrow ones 400 px",
+  "ok": true,
+  "detail": "{'Activities': 560, 'Excursions category': 400, 'Networking question': 560, 'Notifications': 400, 'Attendee profile (edit)': 400, 'Games (new quiz game)': 400}"
+ },
+ {
+  "check": "D2 the theme designer stays a dialog",
+  "ok": true,
+  "detail": "[1, 0]"
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "V1 current layout: Activities still opens the centred dialog",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "D1 the agenda's room editor stays a dialog above the session panel",
+  "ok": true,
+  "detail": ""
+ }
+]
