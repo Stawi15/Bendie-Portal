@@ -10,3 +10,6 @@
 ## 044c Tasks
 - [X] T006 Table with batched status and self-assignee controls as cells (`PlannerTaskTableV2`, `src/lib/planner/tasks.ts` + tests)
 - [X] T006b Browser checks (manager flow), walk-through
+## 044d Logistics page
+- [X] T007 `src/lib/planner/logistics.ts` + tests; `LogisticsTablesV2` (Flights, Hotels); page switch
+- [X] T008 Browser checks, walk-through
