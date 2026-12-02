@@ -10,6 +10,8 @@ import { eventMemberContacts } from '@/lib/profileContacts';
 import { SectionHeader } from '@/components/portal/SectionHeader';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { PlannerPeopleList, type ParticipantLogisticsInfo } from '@/components/portal/PlannerPeopleList';
+import { PlannerPeopleTableV2 } from '@/components/planner/PlannerPeopleTableV2';
+import { useShell } from '@/components/shell/ShellContext';
 import { CsvImportModal } from '@/components/portal/CsvImportModal';
 import { getField, type ColumnSpec, type RowResult } from '@/lib/csvImport';
 import {
@@ -56,6 +58,8 @@ type PageState =
   | { kind: 'loaded'; capability: Extract<PeopleCapability, { hasPlannerIdentity: true }>; participants: PlannerParticipantClient[] };
 
 export default function PlannerPeoplePage() {
+  // Feature 044a: Studio 2.0 shows the list as a Studio 2.0 table (same data and actions).
+  const { shell } = useShell();
   const { eventId } = useParams<{ eventId: string }>();
   const router = useRouter();
 
@@ -580,17 +584,32 @@ export default function PlannerPeoplePage() {
       )}
 
       <div className="mt-6">
-        <PlannerPeopleList
-          eventId={eventId}
-          participants={participants}
-          canManage={capability.canManage}
-          busyId={busyId}
-          onEdit={openEdit}
-          onRemove={handleRemove}
-          addMenu={participants.length === 0 ? addMenu : undefined}
-          logisticsById={logisticsById ?? undefined}
-          bendieAttendeeEmails={bendieAttendeeEmails ?? undefined}
-        />
+        {shell === 'v2' ? (
+          <PlannerPeopleTableV2
+            eventId={eventId}
+            participants={participants}
+            canManage={capability.canManage}
+            busyId={busyId}
+            onEdit={openEdit}
+            onRemove={handleRemove}
+            addMenu={participants.length === 0 ? addMenu : undefined}
+            logisticsById={logisticsById ?? undefined}
+            bendieAttendeeEmails={bendieAttendeeEmails ?? undefined}
+            selectedId={modalOpen ? (editing?.id ?? null) : null}
+          />
+        ) : (
+          <PlannerPeopleList
+            eventId={eventId}
+            participants={participants}
+            canManage={capability.canManage}
+            busyId={busyId}
+            onEdit={openEdit}
+            onRemove={handleRemove}
+            addMenu={participants.length === 0 ? addMenu : undefined}
+            logisticsById={logisticsById ?? undefined}
+            bendieAttendeeEmails={bendieAttendeeEmails ?? undefined}
+          />
+        )}
       </div>
 
       <PlannerPeopleModal
