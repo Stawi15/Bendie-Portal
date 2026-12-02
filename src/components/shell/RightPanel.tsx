@@ -182,12 +182,15 @@ function Portal({
   onClose,
   children,
   footer,
+  size = 'default',
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  /** Feature 043: `wide` (560 px) for forms written for a wide dialog. */
+  size?: 'default' | 'wide';
 }) {
   const ctx = useContext(RightPanelContext);
   const wide = useIsWide();
@@ -240,8 +243,8 @@ function Portal({
         onKeyDown={(e) => sheet && trapTab(e, ref.current)}
         className={
           sheet
-            ? 'fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] flex flex-col bg-surface-container-lowest shadow-elev-3 motion-safe:animate-[shell-sheet-in_300ms_cubic-bezier(0.32,0.72,0,1)]'
-            : 'flex flex-col w-[400px] flex-shrink-0 border-l border-outline-variant bg-surface-container-lowest'
+            ? `fixed inset-y-0 right-0 z-50 w-full ${size === 'wide' ? 'sm:w-[560px]' : 'sm:w-[420px]'} flex flex-col bg-surface-container-lowest shadow-elev-3 motion-safe:animate-[shell-sheet-in_300ms_cubic-bezier(0.32,0.72,0,1)]`
+            : `flex flex-col ${size === 'wide' ? 'w-[560px]' : 'w-[400px]'} flex-shrink-0 border-l border-outline-variant bg-surface-container-lowest`
         }
       >
         <div className="flex items-center justify-between gap-2 h-row px-4 border-b border-outline-variant flex-shrink-0">
