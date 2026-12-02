@@ -84,7 +84,13 @@ export function v2Section(section: EventSectionMeta): EventSectionMeta {
  * gating of their own; each reads through today's checks). Listed first in their area,
  * and only when that area has at least one available section.
  */
-export const V2_EXTRA_SECTIONS: EventSectionMeta[] = [
+export type V2ExtraSection = EventSectionMeta & {
+  /** Where in its area: first, or after every other entry. */
+  position: 'first' | 'last';
+  /** Shown only when this section is available too (e.g. Planner pages need Participants). */
+  showWith?: string;
+};
+export const V2_EXTRA_SECTIONS: V2ExtraSection[] = [
   {
     key: 'everyone',
     label: 'Everyone',
@@ -95,6 +101,21 @@ export const V2_EXTRA_SECTIONS: EventSectionMeta[] = [
     product: 'shared',
     group: 'People',
     area: 'people',
+    position: 'first',
+  },
+  // Feature 042 — Bendie Planner team access as its own page (doc 17).
+  {
+    key: 'team-access',
+    label: 'Team & access',
+    desc: 'Who works inside Bendie Planner for this event, and what each person can do',
+    icon: 'admin_panel_settings',
+    badgeBg: 'bg-orange-50',
+    badgeFg: 'text-orange-600',
+    product: 'planner',
+    group: 'People',
+    area: 'people',
+    position: 'last',
+    showWith: 'planner-people',
   },
 ];
 export const v2ExtraSection = (key: string | null) => (key ? (V2_EXTRA_SECTIONS.find((s) => s.key === key) ?? null) : null);
@@ -103,8 +124,11 @@ export const v2ExtraSection = (key: string | null) => (key ? (V2_EXTRA_SECTIONS.
 export function v2Sections(sections: EventSectionMeta[]): EventSectionMeta[] {
   const out = sections.filter((s) => !V2_MERGED[s.key]).map(v2Section);
   for (const extra of V2_EXTRA_SECTIONS) {
-    const at = out.findIndex((s) => s.area === extra.area);
-    if (at >= 0) out.splice(at, 0, extra);
+    if (extra.showWith && !out.some((s) => s.key === extra.showWith)) continue;
+    const first = out.findIndex((s) => s.area === extra.area);
+    if (first < 0) continue;
+    if (extra.position === 'first') out.splice(first, 0, extra);
+    else out.splice(out.map((s) => s.area).lastIndexOf(extra.area) + 1, 0, extra);
   }
   return out;
 }

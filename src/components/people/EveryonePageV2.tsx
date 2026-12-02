@@ -26,6 +26,10 @@ import {
   type Person,
 } from '@/lib/people/everyone';
 import { loadMembers, loadPlanner, type PlannerState } from '@/lib/people/loadEveryone';
+import { loadTeamAccess, mayAdministerPlanner, type TeamMember } from '@/lib/people/teamAccess';
+import { useAuth } from '@/contexts/AuthContext';
+import { AccessBadge } from '@/components/people/AccessBadge';
+import { v2ExtraSection } from '@/lib/eventAreas';
 
 /*
  * Feature 041 — Everyone (Studio 2.0): one row per person across the attendee app and
@@ -88,6 +92,10 @@ export function EveryonePageV2() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<EveryoneFilter>('all');
+  // Feature 042: Planner access per app person, only for people who can administer it (the route says 403 otherwise).
+  const [access, setAccess] = useState<Map<string, TeamMember> | null>(null);
+  const { user, isGlobalAdmin } = useAuth();
+  const userId = user?.id ?? null;
   const hasPlanner = !!ws?.moduleProducts.includes('planner');
   // Fix (041 review #3): a Planner-only event has no attendee app, so app columns and wording don't apply.
   const appEvent = !ws?.checked || ws.moduleProducts.includes('bendie');
@@ -96,11 +104,15 @@ export function EveryonePageV2() {
     if (!ws?.checked) return;
     const signal = startRequest();
     try {
-      const [members, plannerState] = await Promise.all([
+      const [members, plannerState, team] = await Promise.all([
         loadMembers(supabase, eventId, signal),
         hasPlanner ? loadPlanner(eventId, signal) : Promise.resolve<PlannerState>({ state: 'off' }),
+        hasPlanner
+          ? mayAdministerPlanner(supabase, eventId, userId, isGlobalAdmin).then((may) => (may ? loadTeamAccess(eventId, signal) : null))
+          : Promise.resolve(null),
       ]);
       if (signal.aborted) return;
+      setAccess(team?.kind === 'ok' ? new Map(team.members.map((m) => [m.userId, m])) : null);
       if (!members) return setStatus((s) => (s === 'ready' ? s : 'error'));
       setPlanner(plannerState);
       setPeople(
@@ -114,7 +126,7 @@ export function EveryonePageV2() {
     } catch (err) {
       if ((err as Error).name !== 'AbortError') setStatus((s) => (s === 'ready' ? s : 'error'));
     }
-  }, [eventId, hasPlanner, ws?.checked, startRequest]);
+  }, [eventId, hasPlanner, ws?.checked, startRequest, userId, isGlobalAdmin]);
   useEffect(() => {
     if (eventId) void load();
   }, [eventId, load]);
@@ -196,6 +208,19 @@ export function EveryonePageV2() {
             header: 'Travel',
             priority: 'secondary',
             cell: (p: Person) => <TravelCell p={p} />,
+          },
+        ] as DataTableColumn<Person>[])
+      : []),
+    ...(access
+      ? ([
+          {
+            id: 'planner-access',
+            header: 'Planner access',
+            priority: 'secondary',
+            cell: (p: Person) => {
+              const m = p.member ? access.get(p.member.userId) : undefined;
+              return m ? <AccessBadge m={m} /> : <span className="text-on-surface-variant">—</span>;
+            },
           },
         ] as DataTableColumn<Person>[])
       : []),
@@ -434,6 +459,16 @@ export function EveryonePageV2() {
                     Not a Bendie Planner participant.
                   </p>
                 )}
+              </Section>
+            )}
+            {access && open.member && access.get(open.member.userId) && (
+              <Section
+                title="Planner access"
+                action={{ label: 'Open in Team & access', href: ws ? ws.sectionHref(v2ExtraSection('team-access')!) : `/portal/events/${eventId}/team-access` }}
+              >
+                <Row label="Access">
+                  <AccessBadge m={access.get(open.member.userId)!} />
+                </Row>
               </Section>
             )}
             <p className="text-xs text-on-surface-variant">

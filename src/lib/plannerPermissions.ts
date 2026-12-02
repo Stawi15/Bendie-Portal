@@ -112,6 +112,46 @@ export async function readPermissionState(
   return shapeState(assignment.is_active === true, hasBeenConfigured, stripIsActive(assignment));
 }
 
+const PROFILE_BATCH = 100;
+
+export type PermissionStateInput = { userId: string; plannerProfileId: string | null; role: string; hasBeenConfigured: boolean };
+
+/**
+ * Feature 042 — the same state as `readPermissionState`, for a whole event team in ONE
+ * Planner query (Team & access list). Never writes. People without a Planner identity or
+ * an assignment get the role-derived defaults preview, exactly as the per-person read does.
+ * Throws on a genuine query error.
+ */
+export async function readPermissionStates(plannerEventId: number, members: PermissionStateInput[]): Promise<Map<string, PlannerPermissionState>> {
+  const ids = Array.from(new Set(members.map((m) => m.plannerProfileId).filter((x): x is string => !!x)));
+  const byProfile = new Map<string, RawAssignment>();
+  // Batches of 100 ids: `.in()` travels in the request URL, which large events would overflow (042 review #1).
+  const planner = ids.length ? getPlannerAdminClient() : null;
+  for (let i = 0; planner && i < ids.length; i += PROFILE_BATCH) {
+    const { data, error } = await planner
+      .from('event_user_assignments')
+      .select(`profile_id, ${ASSIGNMENT_SELECT_COLUMNS}`)
+      .eq('event_id', plannerEventId)
+      .in('profile_id', ids.slice(i, i + PROFILE_BATCH));
+    if (error) throw error;
+    for (const row of (data ?? []) as unknown as (Record<string, unknown> & { profile_id: string })[]) {
+      const resolved = resolveRawAssignment(row);
+      if (resolved) byProfile.set(row.profile_id, resolved);
+    }
+  }
+  const out = new Map<string, PlannerPermissionState>();
+  for (const m of members) {
+    const assignment = m.plannerProfileId ? byProfile.get(m.plannerProfileId) : undefined;
+    out.set(
+      m.userId,
+      assignment
+        ? shapeState(assignment.is_active === true, m.hasBeenConfigured, stripIsActive(assignment))
+        : shapeState(false, m.hasBeenConfigured, defaultFlagsForPortalRole(m.role))
+    );
+  }
+  return out;
+}
+
 export type EnableBranch = 'first_enable' | 'reactivate' | 'noop';
 
 /**
