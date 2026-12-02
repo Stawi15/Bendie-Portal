@@ -4,7 +4,7 @@
  * or emergency-contact details (doc 32). Times in the event's time zone.
  */
 import { EVENT_SECTIONS } from '../eventSectionMeta';
-import { v2Section } from '../eventAreas';
+import { V2_EXTRA_SECTIONS, v2Section } from '../eventAreas';
 import { findConflicts, sessionSpeakerIds, toConflictInput, type AgendaSession } from '../agenda';
 import { AREA_LABELS, type ReadinessReport } from '../readiness/types';
 import type { CopilotLink } from './shared';
@@ -14,7 +14,8 @@ export const DEFAULT_TZ = 'Africa/Nairobi';
 export const sectionHref = (eventId: string, key: string) => `/portal/events/${eventId}/${key}`;
 /** Planner pages are labelled as such ("Planner agenda"), so they never look like the attendee pages. */
 const sectionLabel = (key: string) => {
-  const s = EVENT_SECTIONS.find((x) => x.key === key);
+  // Feature 041: Studio 2.0-only pages (Everyone) are pages Copilot can link to as well.
+  const s = EVENT_SECTIONS.find((x) => x.key === key) ?? V2_EXTRA_SECTIONS.find((x) => x.key === key);
   if (!s) return key;
   // Feature 039: Copilot lives in Studio 2.0, so links use its names (App appearance, Wording…).
   const label = v2Section(s).label;
@@ -104,7 +105,7 @@ export function formatReadiness(report: ReadinessReport, eventId: string) {
   };
 }
 
-const STOP = new Set(['the', 'and', 'for', 'with', 'about', 'where', 'what', 'how', 'can', 'do', 'does', 'new', 'all', 'everyone', 'this', 'that', 'add', 'delete', 'remove', 'change', 'edit', 'update', 'send', 'create', 'set', 'page', 'manage', 'which', 'our', 'into', 'from']);
+const STOP = new Set(['the', 'and', 'for', 'with', 'about', 'where', 'what', 'how', 'can', 'do', 'does', 'new', 'all', 'this', 'that', 'add', 'delete', 'remove', 'change', 'edit', 'update', 'send', 'create', 'set', 'page', 'manage', 'which', 'our', 'into', 'from']);
 const tokens = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 /** A query word matches a page word exactly, as its start (faq ~ faqs), or the page word starts it (sessions ~ session). */
 const wordMatch = (q: string, w: string) => q === w || (q.length >= 3 && w.startsWith(q)) || (w.length >= 4 && q.startsWith(w));
@@ -119,7 +120,7 @@ export function findPages(query: string, eventId: string, limit = 3, opts: { pla
   if (!words.length) return [];
   // The Bendie Planner link page counts as a Planner page too.
   const isPlanner = (s: (typeof EVENT_SECTIONS)[number]) => s.product === 'planner' || s.key === 'bendie-planner';
-  return EVENT_SECTIONS.filter((s) => s.key !== 'dashboard' && (opts.planner || !isPlanner(s)))
+  return [...EVENT_SECTIONS, ...V2_EXTRA_SECTIONS].filter((s) => s.key !== 'dashboard' && (opts.planner || !isPlanner(s)))
     .map((s) => {
       // Both names match: the Studio 2.0 one (App appearance) and the original (Hero & Branding).
       const label = tokens(`${v2Section(s).label} ${s.label}`);

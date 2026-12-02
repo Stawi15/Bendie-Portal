@@ -495,6 +495,20 @@ Last updated: 2026-12-02
 
 **Pattern notes:** `brand-navy` / `brand-orange` are only for brand surfaces (sign-in panel, marks). Product colours stay markers, never actions.
 
+### Everyone — cross-product people list (Feature 041)
+
+File: `src/components/people/EveryonePageV2.tsx`
+Last updated: 2026-12-02
+
+| Property | Class |
+| --- | --- |
+| Table | `DataTable.Root` + `DataTable.Body`, own filter bar above (037 view switch + search) |
+| Status cells | StatusBadge with icon + text: In the app (Done/Info), Linked (Done `link`), Not linked (Neutral `link_off`), No flight (Warning `flight`), Hotel (Done/Neutral `hotel`) |
+| Read-only panel | `RightPanel.Portal`; sections `border-t border-outline-variant pt-4`, heading `text-sm font-semibold` with a right-aligned owning-page link `text-xs font-medium text-primary`; rows `dl grid grid-cols-[6rem_minmax(0,1fr)] text-sm` |
+| Planner note | info box `border-status-info-border bg-status-info-bg text-status-info-fg` when Planner details can't be read |
+
+**Pattern notes:** read across products, write on the owning page. Unknown data shows "Unknown", never a guessed value.
+
 ---
 
 ## Not Yet Captured

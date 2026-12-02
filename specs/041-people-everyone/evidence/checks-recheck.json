@@ -1,0 +1,42 @@
+[
+ {
+  "check": "E1 sidebar: Everyone under People, current",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E2 Planner event without participants: 2 people, columns shown",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E6 panel opens with owning-page link",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E7 Bendie-only event: app columns only, no filters",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "P1 phone 390: list, no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R1 event staff: page loads (same reads, same rules)",
+  "ok": true,
+  "detail": "Studio Test Org\nchevron_right\nStudio Test Summit 2027\nchevron_right\nPeople\nchevron_right\nEveryone\nauto_awesome\nCopilot\nStudio Test Summit 2027\ndiversity_3\nEveryone\n\n32 people in the app\n\nSearch people"
+ },
+ {
+  "check": "V1 current layout: no Everyone entry",
+  "ok": true,
+  "detail": ""
+ }
+]

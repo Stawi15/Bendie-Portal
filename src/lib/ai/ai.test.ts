@@ -95,3 +95,10 @@ describe('page links respect the event’s products', () => {
     expect(withPlanner.find((l) => l.href.endsWith('/agenda'))?.label).toBe('Open Agenda');
   });
 });
+
+describe('findPages knows Studio 2.0-only pages (041 review #1)', () => {
+  it('offers Everyone for "everyone" and labels it', () => {
+    const links = findPages('show me everyone at the event', 'e1');
+    expect(links[0]).toEqual({ label: 'Open Everyone', href: '/portal/events/e1/everyone' });
+  });
+});

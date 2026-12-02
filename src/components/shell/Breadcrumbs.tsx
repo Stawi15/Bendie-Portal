@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { orgBreadcrumbTrail } from '@/lib/orgNav';
-import { EVENT_AREA_LABELS, V2_MERGED, v2Section } from '@/lib/eventAreas';
+import { EVENT_AREA_LABELS, V2_MERGED, v2ExtraSection, v2Section } from '@/lib/eventAreas';
 import { getSectionMeta } from '@/lib/eventSectionMeta';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
 
@@ -62,14 +62,14 @@ export function EventBreadcrumbs({
 }: {
   ws: Pick<
     EventWorkspace,
-    'activeSection' | 'currentEvent' | 'eventId' | 'groupedVisibleSections' | 'sectionHref'
+    'activeSection' | 'activeSectionKey' | 'currentEvent' | 'eventId' | 'groupedVisibleSections' | 'sectionHref'
   >;
 }) {
   const { organization } = useOrganization();
   const { currentEvent, eventId, sectionHref } = ws;
   // Feature 039 (v2 only): Studio 2.0 names; a merged page (Theme Colours) shows as its host.
   const raw = ws.activeSection;
-  const activeSection = raw ? v2Section((V2_MERGED[raw.key] && getSectionMeta(V2_MERGED[raw.key])) || raw) : raw;
+  const activeSection = raw ? v2Section((V2_MERGED[raw.key] && getSectionMeta(V2_MERGED[raw.key])) || raw) : v2ExtraSection(ws.activeSectionKey);
   const event = currentEvent?.id === eventId ? currentEvent : null;
   const crumbs: Crumb[] = [
     { label: organization?.name ?? 'Organisation', href: '/portal/events' },
