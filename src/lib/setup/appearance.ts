@@ -73,8 +73,45 @@ export function previewHero(form: AppearanceForm, event: { name?: string | null;
     imageUrl: t(form.hero_image_url) || t(form.image_url) || null,
     categoryLabel: t(form.category_label) || 'Event',
     themeLabel: t(form.theme_label) || null,
-    themeIcon: t(form.theme_icon) || '⚡',
+    themeIcon: t(form.theme_icon) || 'flash',
   };
+}
+
+/**
+ * The theme icon as the preview can draw it. The app accepts an Ionicons name or an emoji
+ * (§1b); Studio has Material Symbols, so common Ionicons names map to their closest match
+ * and anything else shows a neutral icon (the app itself draws the real one).
+ */
+const IONICON_TO_MATERIAL: Record<string, string> = {
+  flash: 'bolt',
+  rocket: 'rocket_launch',
+  star: 'star',
+  heart: 'favorite',
+  leaf: 'eco',
+  trophy: 'emoji_events',
+  sparkles: 'auto_awesome',
+  bulb: 'lightbulb',
+  people: 'group',
+  globe: 'public',
+  flame: 'local_fire_department',
+  sunny: 'sunny',
+  musical: 'music_note',
+  'musical-notes': 'music_note',
+  ribbon: 'workspace_premium',
+  diamond: 'diamond',
+  compass: 'explore',
+  airplane: 'flight',
+  calendar: 'calendar_month',
+  briefcase: 'work',
+  school: 'school',
+  medal: 'military_tech',
+};
+export type PreviewIcon = { kind: 'emoji'; text: string } | { kind: 'icon'; name: string };
+export function previewIcon(value: string): PreviewIcon {
+  const v = value.trim();
+  if (!/^[a-z0-9-]+$/i.test(v)) return { kind: 'emoji', text: v };
+  const base = v.toLowerCase().replace(/-(outline|sharp)$/, '');
+  return { kind: 'icon', name: IONICON_TO_MATERIAL[base] ?? 'label' };
 }
 
 /** A short sample of how the speaker wording reads in the app. */

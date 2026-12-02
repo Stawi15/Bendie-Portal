@@ -69,6 +69,8 @@ export const V2_SECTION_LABELS: Record<string, string> = {
   basics: 'Event details',
   hero: 'App appearance',
   terminology: 'Wording',
+  // Not listed in the v2 navigation (part of App appearance); used where a check or link names it.
+  theme: 'App colours',
 };
 /** Section → the v2 page it is part of. */
 export const V2_MERGED: Record<string, string> = { theme: 'hero' };

@@ -89,7 +89,7 @@ describe('audience presets (FR-006)', () => {
   });
 });
 
-import { appearanceFormFrom, appearancePayload, previewHero, wordingFormFrom, wordingPayload, wordingSample } from './appearance';
+import { appearanceFormFrom, appearancePayload, previewHero, previewIcon, wordingFormFrom, wordingPayload, wordingSample } from './appearance';
 
 describe('appearance (039)', () => {
   const form = appearanceFormFrom({ hero_title: null, hero_description: '', image_url: 'https://x/card.jpg', theme_label: 'Energy', other: 'ignored' });
@@ -113,5 +113,14 @@ describe('appearance (039)', () => {
     const w = wordingFormFrom({ facilitator_label_singular: 'Coach' });
     expect(wordingPayload(w)).toEqual({ facilitator_label_singular: 'Coach', facilitator_label_plural: null, feedback_form_url: null });
     expect(wordingSample(w)).toEqual({ singular: 'Coach', plural: 'Speakers' });
+  });
+});
+
+describe('previewIcon (039 review #2)', () => {
+  it('emoji stays, Ionicons names map, unknown names get a neutral icon', () => {
+    expect(previewIcon('🚀')).toEqual({ kind: 'emoji', text: '🚀' });
+    expect(previewIcon('flash')).toEqual({ kind: 'icon', name: 'bolt' });
+    expect(previewIcon('rocket-outline')).toEqual({ kind: 'icon', name: 'rocket_launch' });
+    expect(previewIcon('something-else')).toEqual({ kind: 'icon', name: 'label' });
   });
 });

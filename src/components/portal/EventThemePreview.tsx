@@ -9,8 +9,20 @@ import {
   type EventTheme,
   type ThemeFieldKey,
 } from '@/lib/eventTheme';
+import { previewIcon } from '@/lib/setup/appearance';
 
 export type PreviewScreen = 'home' | 'agenda';
+
+/** Feature 039: the theme pill's icon (emoji, or an app icon name drawn as its closest match). */
+function HeroIcon({ value }: { value: string }) {
+  const icon = previewIcon(value);
+  if (icon.kind === 'emoji') return <>{icon.text}</>;
+  return (
+    <span className="material-symbols-outlined align-[-2px] text-[10px] leading-none" aria-hidden="true">
+      {icon.name}
+    </span>
+  );
+}
 
 type EventThemePreviewProps = {
   theme: EventTheme;
@@ -319,7 +331,7 @@ export function EventThemePreview({
                       </span>
                       {hero.themeLabel && (
                         <span className="max-w-[45%] truncate rounded-full bg-black/40 px-2 py-0.5 text-[8px] font-semibold text-white">
-                          {/^[a-z-]+$/.test(hero.themeIcon) ? '⚡' : hero.themeIcon} {hero.themeLabel}
+                          <HeroIcon value={hero.themeIcon} /> {hero.themeLabel}
                         </span>
                       )}
                     </div>

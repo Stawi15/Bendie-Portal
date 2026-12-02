@@ -4,6 +4,7 @@
  * or emergency-contact details (doc 32). Times in the event's time zone.
  */
 import { EVENT_SECTIONS } from '../eventSectionMeta';
+import { v2Section } from '../eventAreas';
 import { findConflicts, sessionSpeakerIds, toConflictInput, type AgendaSession } from '../agenda';
 import { AREA_LABELS, type ReadinessReport } from '../readiness/types';
 import type { CopilotLink } from './shared';
@@ -15,6 +16,9 @@ export const sectionHref = (eventId: string, key: string) => `/portal/events/${e
 const sectionLabel = (key: string) => {
   const s = EVENT_SECTIONS.find((x) => x.key === key);
   if (!s) return key;
+  // Feature 039: Copilot lives in Studio 2.0, so links use its names (App appearance, Wording…).
+  const label = v2Section(s).label;
+  if (label !== s.label) return label;
   return s.product === 'planner' && !/^planner/i.test(s.label) ? `Planner ${s.label.toLowerCase()}` : s.label;
 };
 export const sectionLink = (eventId: string, key: string): CopilotLink => ({ label: `Open ${sectionLabel(key)}`, href: sectionHref(eventId, key) });
@@ -117,7 +121,8 @@ export function findPages(query: string, eventId: string, limit = 3, opts: { pla
   const isPlanner = (s: (typeof EVENT_SECTIONS)[number]) => s.product === 'planner' || s.key === 'bendie-planner';
   return EVENT_SECTIONS.filter((s) => s.key !== 'dashboard' && (opts.planner || !isPlanner(s)))
     .map((s) => {
-      const label = tokens(s.label);
+      // Both names match: the Studio 2.0 one (App appearance) and the original (Hero & Branding).
+      const label = tokens(`${v2Section(s).label} ${s.label}`);
       const rest = tokens(`${s.key} ${s.desc}`);
       const score = words.reduce((n, q) => n + (label.some((w) => wordMatch(q, w)) ? 3 : rest.some((w) => wordMatch(q, w)) ? 1 : 0), 0);
       return { s, score };
