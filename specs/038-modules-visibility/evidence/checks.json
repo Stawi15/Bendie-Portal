@@ -32,7 +32,7 @@
  {
   "check": "M6 summary in words",
   "ok": true,
-  "detail": "What will change\n\nRemoves FAQs from Studio\u2019s menu (nothing is deleted)\nReadiness will stop checking FAQs\nHides Expo directory from attendees in the app\nTurns off Chats: hides Chats and Message buttons in the app, and blocks new chats and messages\nSave changes\nDiscard"
+  "detail": "What will change\n\nRemoves FAQs from Studio\u2019s menu (nothing is deleted)\nReadiness will count Speakers, Activities, Excursions, Networking, Games, News feed, Info center and Expo directory as recommended\nReadiness will stop checking FAQs\nHides Expo directory from attendees in the app\nTurns off Chats: "
  },
  {
   "check": "M7 leaving asks first",
@@ -125,9 +125,19 @@
   "detail": ""
  },
  {
-  "check": "R1 staff: refusal message, changes kept",
+  "check": "R1 staff: Modules read-only (note, controls disabled, Open links work)",
   "ok": true,
   "detail": "Skip to content\nBendie Studio\nsearch\nnotifications\nsettings\nT\nexpand_more\narrow_back\nOrganisation\n\nOrganisation:\nStudio Test Org \u203a\n\nEvent:\nStudio Test Summit 2027\n\nAttendee app\n\nDraft \u00b7 not public. Ev"
+ },
+ {
+  "check": "R2 staff: Event details read-only (note, fields disabled, no Save)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "C1 New event (v2) never says Manage modules",
+  "ok": true,
+  "detail": "<div class=\"px-6 pt-6 pb-4 border-b border-outline-variant\"><div class=\"flex items-start justify-between gap-4\"><div><p "
  },
  {
   "check": "V1 basics unchanged (menu checkboxes, Save Changes)",
