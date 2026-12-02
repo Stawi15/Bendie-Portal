@@ -1,6 +1,6 @@
 # Feature Specification: Logistics tables (Studio 2.0)
 
-**Feature Branch**: `044-logistics-tables` | **Created**: 2026-12-02 | **Status**: In progress (044a)
+**Feature Branch**: `044-logistics-tables` | **Created**: 2026-12-02 | **Status**: In progress (044a merged; 044b)
 
 **Input**: Roadmap Phase 5, Logistics. It follows 043, which moved every Planner editor into the side panel; the developer said "start 044". Today's inline behaviour is kept (brownfield rule), so 044 is split by how much each list carries:
 - **044a** Participants with travel per person;
@@ -22,6 +22,15 @@ Data, permissions and every action are today's (the page still owns loading and 
 2. "No flight" shows exactly the participants without a flight.
 3. Clicking a row opens today's editor in the side panel, with the row highlighted.
 4. Viewers (no manage right) see the table without Edit or Remove.
+
+## 044b User story — Vendors and Checklist (P1)
+In Studio 2.0, Vendors and Checklist are Studio 2.0 tables:
+- Vendors: item and category, quantity, **Packed / Loaded / On-site** ticks. Checklist: item and category, quantity/spec, day, owner, **Sourced / On-site** ticks.
+- Each tick shows today's "when · who" line and saves as today. Notes are edited inline with Save / Cancel, as today.
+- "Still to do" filters (Not packed, Not loaded, Not on-site; Not sourced, Not on-site) and search.
+- A row opens today's editor in the side panel, highlighted and kept in the address (`?item=`). Delete as today. A list on phones.
+
+**Acceptance:** ticking Packed saves and shows who and when; "Not packed" then hides the item; notes save inline; a refresh reopens the open item.
 
 ## Requirements
 - **FR-001:** The page swaps its list component by layout; same props, plus the open row.
