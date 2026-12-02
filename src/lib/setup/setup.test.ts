@@ -88,3 +88,30 @@ describe('audience presets (FR-006)', () => {
     expect(applyPreset('custom', custom)).toBe(custom);
   });
 });
+
+import { appearanceFormFrom, appearancePayload, previewHero, wordingFormFrom, wordingPayload, wordingSample } from './appearance';
+
+describe('appearance (039)', () => {
+  const form = appearanceFormFrom({ hero_title: null, hero_description: '', image_url: 'https://x/card.jpg', theme_label: 'Energy', other: 'ignored' });
+  it('reads only its own fields, empty as ""', () => {
+    expect(form.hero_title).toBe('');
+    expect(form.theme_label).toBe('Energy');
+    expect('other' in form).toBe(false);
+  });
+  it('saves empty and blank text as null', () => {
+    const p = appearancePayload({ ...form, hero_title: '   ', category_label: ' Summit ' });
+    expect(p.hero_title).toBeNull();
+    expect(p.category_label).toBe('Summit');
+    expect(Object.keys(p)).not.toContain('facilitator_label_plural');
+  });
+  it('applies the app fallbacks (§1b)', () => {
+    const h = previewHero(form, { name: 'Summit 2027', description: 'Three days' });
+    expect(h).toMatchObject({ title: 'Summit 2027', subtitle: 'Three days', imageUrl: 'https://x/card.jpg', categoryLabel: 'Event', themeLabel: 'Energy' });
+    expect(previewHero({ ...form, theme_label: '' }, {}).themeLabel).toBeNull();
+  });
+  it('wording payload and sample', () => {
+    const w = wordingFormFrom({ facilitator_label_singular: 'Coach' });
+    expect(wordingPayload(w)).toEqual({ facilitator_label_singular: 'Coach', facilitator_label_plural: null, feedback_form_url: null });
+    expect(wordingSample(w)).toEqual({ singular: 'Coach', plural: 'Speakers' });
+  });
+});
