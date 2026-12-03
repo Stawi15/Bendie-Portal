@@ -1,0 +1,62 @@
+[
+ {
+  "check": "X1 Speakers to Excel: a real .xlsx named after the event, header + one row per speaker",
+  "ok": true,
+  "detail": "['studio-test-summit-2027-speakers-2026-12-03.xlsx', 9]"
+ },
+ {
+  "check": "X2 Speakers to CSV: header + one row per speaker",
+  "ok": true,
+  "detail": "['studio-test-summit-2027-speakers-2026-12-03.csv', 9, ['Name', 'Email', 'Job title', 'Organisation', 'Role', 'Group', 'Expertise', 'LinkedIn', 'Bio', 'App profile']]"
+ },
+ {
+  "check": "X3 the choices close with Escape and focus returns to Export",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "X4 Agenda to CSV: every session, local 'YYYY-MM-DD HH:MM' times, in start order",
+  "ok": true,
+  "detail": "[11, ['2027-03-10 08:00', '2027-03-10 09:00', '2027-03-10 10:15']]"
+ },
+ {
+  "check": "X5 Attendees to CSV (org admin): every member, with Email/Phone (contacts allowed)",
+  "ok": true,
+  "detail": "[33, ['Name', 'Email', 'Phone', 'Job title', 'Role', 'Onboarding', 'Player number', 'Added']]"
+ },
+ {
+  "check": "X6 Travel to CSV: every attendee's entries with names; a formula-like title is neutralised",
+  "ok": true,
+  "detail": "[['Attendee', 'Type', 'Title', 'Date', 'Boarding', 'Travel time', 'Route', 'From', 'To', 'Pickup vehicle', 'Pickup location', 'From Bendie Planner'], ['Brian Haddad (Test 1)', 'Flight', \"'=ZZ048c test flight\", '', '', '', '', '', '', '', '', '']]"
+ },
+ {
+  "check": "X7 Travel to Excel: header + the entry",
+  "ok": true,
+  "detail": "2"
+ },
+ {
+  "check": "X8 the test entry is deleted through the page",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "R1 event staff: no attendee export without access to the list",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P1 phone: the choices fit, no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout: no Export on these pages",
+  "ok": true,
+  "detail": ""
+ }
+]
