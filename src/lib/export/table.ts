@@ -3,7 +3,8 @@
  * A table is built in the browser from data the person can already read (RLS applies to every
  * read), then downloaded. Nothing is sent anywhere.
  */
-import { downloadBlob, downloadCsv } from '@/lib/csvImport';
+import Papa from 'papaparse';
+import { downloadBlob } from '@/lib/csvImport';
 
 export type ExportTable = { headers: string[]; rows: string[][] };
 export type ExportFormat = 'csv' | 'xlsx';
@@ -38,10 +39,18 @@ export function exportFileName(eventName: string | null | undefined, list: strin
   return [slug(eventName ?? '') || 'event', slug(list), day].join('-');
 }
 
+/**
+ * CSV text with a UTF-8 byte-order mark (048c review): without it, Excel on Windows opens the
+ * file as the local code page and shows accented names as garbled characters.
+ */
+export function toCsv(t: ExportTable): string {
+  return '\uFEFF' + Papa.unparse({ fields: t.headers, data: t.rows });
+}
+
 export async function downloadTable(baseName: string, sheetName: string, table: ExportTable, format: ExportFormat): Promise<void> {
   const t = sanitizeTable(table);
   if (format === 'csv') {
-    downloadCsv(`${baseName}.csv`, t.headers, t.rows.map((r) => Object.fromEntries(t.headers.map((h, i) => [h, r[i] ?? '']))));
+    downloadBlob(`${baseName}.csv`, new Blob([toCsv(t)], { type: 'text/csv;charset=utf-8;' }));
     return;
   }
   const ExcelJS = await import('exceljs');

@@ -360,7 +360,7 @@ export default function MembersPage() {
         {shell === 'v2' ? (
           // Feature 048c: Studio 2.0 adds a read-only export beside Add people (the current layout is unchanged).
           <span className="flex flex-wrap gap-2">
-            <ExportButton list="Attendees" eventName={currentEvent?.name} count={members.length} getTable={() => attendeesTable(members)} disabled={loading || members.length === 0} />
+            <ExportButton list="Attendees" eventName={currentEvent?.name} count={members.length} getTable={() => attendeesTable(members)} shown={{ count: filtered.length, getTable: () => attendeesTable(filtered) }} disabled={loading || members.length === 0} />
             {addPeopleMenu}
           </span>
         ) : (

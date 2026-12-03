@@ -360,6 +360,9 @@ export function AgendaPageV2() {
   );
 
   const conflictCount = conflicts.size;
+  // Feature 048c: what the export needs besides the sessions.
+  const speakerNames = new Map(data.speakers.map((sp) => [sp.id, sp.full_name ?? '']));
+  const roomSessionIds = new Set(data.roomRows.map((r) => r.session_id));
 
   return (
     <div>
@@ -383,7 +386,8 @@ export function AgendaPageV2() {
               list="Agenda"
               eventName={currentEvent?.name}
               count={sessions.length}
-              getTable={() => sessionsTable(data.sessions, new Map(data.speakers.map((sp) => [sp.id, sp.full_name ?? ''])), new Set(data.roomRows.map((r) => r.session_id)))}
+              getTable={() => sessionsTable(data.sessions, speakerNames, roomSessionIds)}
+              shown={{ count: shown.length, getTable: () => sessionsTable(shown, speakerNames, roomSessionIds) }}
               disabled={status !== 'ready' || sessions.length === 0}
             />
             {canEdit && importButton}

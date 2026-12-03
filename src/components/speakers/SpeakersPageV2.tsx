@@ -188,7 +188,7 @@ export function SpeakersPageV2() {
         />
         <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:flex-shrink-0">
           {/* Feature 048c: read-only export of the whole list. */}
-          <ExportButton list="Speakers" eventName={currentEvent?.name} count={speakers.length} getTable={() => speakersTable(speakers)} disabled={status !== 'ready' || speakers.length === 0} />
+          <ExportButton list="Speakers" eventName={currentEvent?.name} count={speakers.length} getTable={() => speakersTable(speakers)} shown={{ count: shown.length, getTable: () => speakersTable(shown) }} disabled={status !== 'ready' || speakers.length === 0} />
           {importButton}
           {addButton}
         </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exportFileName, safeCell, sanitizeTable } from './table';
+import { exportFileName, safeCell, sanitizeTable, toCsv } from './table';
 import { attendeesTable, sessionsTable, speakersTable, travelTable } from './lists';
 
 describe('export (048c)', () => {
@@ -58,5 +58,11 @@ describe('export (048c)', () => {
     );
     expect(t.rows.map((r) => r[0])).toEqual(['Ann', 'Ben']);
     expect(t.rows[1][11]).toBe('Yes');
+  });
+
+  it('CSV starts with a UTF-8 byte-order mark and keeps accents', () => {
+    const csv = toCsv({ headers: ['Name'], rows: [['Zoë Wanjirũ']] });
+    expect(csv.charCodeAt(0)).toBe(0xfeff);
+    expect(csv.slice(1).split(/\r?\n/)).toEqual(['Name', 'Zoë Wanjirũ']);
   });
 });
