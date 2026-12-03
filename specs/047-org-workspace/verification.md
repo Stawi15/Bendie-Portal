@@ -31,3 +31,37 @@ Test-script note: with Playwright's synchronous API, `page.url` only updates dur
 - **v2:** the intended changes are on `/portal`, `/portal/bendie` and `/portal/planner` for each role. The Home now shows "Good …, <name>" instead of redirecting, and the old product homes' `error_text` flag is gone. Otherwise one page was captured mid-load (Tester › Agenda).
 - **v1:** no change apart from the item below.
 - **Existing slowness, not from 047:** the org admin's Tester › Participants page has taken 10–15 s in every walk-through since 040 (9.5–15.2 s). Today it passed the 30 s walk-through limit in both layouts; a direct check took 13 s. 047 doesn't touch that page. Logged for investigation.
+
+# Verification: 047b People and Teams as tabs
+
+Test environment only. One test team ("ZZ047b team") was created and deleted through the UI. Afterwards the test database had no ZZ047 teams (checked).
+
+## Static (2026-12-03)
+- tsc and lint clean; vitest 260/260; `next build` passes (worktree).
+- **Teams logic lifted verbatim:** `useTeamsAdmin` matches the original lines of `teams/page.tsx` exactly (diff: one blank line).
+
+## Browser (`evidence/checks-047b.json`): 13/13
+1. People shows the People | Teams tabs, with People current.
+2. People's actions are unchanged (Add Person, Import spreadsheet).
+3. The sidebar has no separate Teams link.
+4. The Teams tab opens `/portal/teams`, and People stays active in the sidebar.
+5. The breadcrumb reads People › Teams.
+6. Creating a team shows it in the table with 0 members.
+7. Manage members opens today's modal.
+8. Search narrows the table.
+9. Delete (with confirmation) removes the team, and it stays gone after a reload.
+10. No page errors.
+11. Phone width: no sideways scrolling on Teams.
+12. **Event staff see Teams read-only:** the note shows, with no Create or Delete.
+13. **Current layout:** Teams cards and Create Team are unchanged, with no tabs.
+
+Test-script notes:
+- The members modal closes with its Done button (not Escape).
+- The first version of check 9 could pass with a team left over from an earlier run. It now reloads the page and checks again.
+
+## Walk-through (~5.5 min per layout), against 047a: 2 differences per layout, neither on a 047b page
+- **Org admin › Tester › Participants:** it loaded this time (it timed out in 047a's walk-through). This is the known Planner slowness.
+- **Event staff `/portal` "TypeError: Failed to fetch" (both layouts):**
+  - intermittent: it came back once in 6 direct loads, then not at all in 8 loads that listened only on the Home;
+  - most likely a request cut off when the test leaves the sign-in page;
+  - 047b doesn't touch this page. Logged.

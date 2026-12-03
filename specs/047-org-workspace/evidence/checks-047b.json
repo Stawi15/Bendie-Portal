@@ -1,0 +1,67 @@
+[
+ {
+  "check": "T1 People shows the People | Teams tabs, People current",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "T2 People list and actions unchanged (Add Person, Import spreadsheet)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "T3 sidebar: no separate Teams link",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "T4 Teams tab opens /portal/teams; sidebar People stays active",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/teams"
+ },
+ {
+  "check": "T5 breadcrumb People > Teams",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "T6 create a team: it appears in the table with 0 members",
+  "ok": true,
+  "detail": "Team\nunfold_more\n\tMembers\nunfold_more\n\t\nActions\n\n\nZZ047b team\n\t0 members\t\nManage members\nof ZZ047b team\nDelete\nZZ047b team"
+ },
+ {
+  "check": "T7 Manage members opens today's modal",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "T8 search narrows the table",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "T9 delete (with confirmation) removes it, also after a reload",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "P1 phone: no sideways scroll on Teams",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R1 event staff: Teams read-only (note, no Create or Delete)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "V1 current layout: Teams cards and Create Team unchanged, no tabs",
+  "ok": true,
+  "detail": "[]"
+ }
+]
