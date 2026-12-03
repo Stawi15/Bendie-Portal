@@ -73,7 +73,8 @@ export const V2_SECTION_LABELS: Record<string, string> = {
   theme: 'App colours',
 };
 /** Section → the v2 page it is part of. */
-export const V2_MERGED: Record<string, string> = { theme: 'hero' };
+// Feature 046: the Planner agenda and Production fold into Run of show (both pages stay reachable from it).
+export const V2_MERGED: Record<string, string> = { theme: 'hero', 'planner-agenda': 'run-of-show', 'planner-production': 'run-of-show' };
 
 export function v2Section(section: EventSectionMeta): EventSectionMeta {
   const label = V2_SECTION_LABELS[section.key];
@@ -117,6 +118,20 @@ export const V2_EXTRA_SECTIONS: V2ExtraSection[] = [
     position: 'last',
     showWith: 'planner-people',
   },
+  // Feature 046 — the Planner agenda and Production on one timeline (doc 17).
+  {
+    key: 'run-of-show',
+    label: 'Run of show',
+    desc: 'The Planner agenda and production on one timeline per day',
+    icon: 'view_timeline',
+    badgeBg: 'bg-orange-50',
+    badgeFg: 'text-orange-600',
+    product: 'planner',
+    group: 'Programme',
+    area: 'programme',
+    position: 'last',
+    showWith: 'planner-agenda',
+  },
 ];
 export const v2ExtraSection = (key: string | null) => (key ? (V2_EXTRA_SECTIONS.find((s) => s.key === key) ?? null) : null);
 
@@ -124,7 +139,8 @@ export const v2ExtraSection = (key: string | null) => (key ? (V2_EXTRA_SECTIONS.
 export function v2Sections(sections: EventSectionMeta[]): EventSectionMeta[] {
   const out = sections.filter((s) => !V2_MERGED[s.key]).map(v2Section);
   for (const extra of V2_EXTRA_SECTIONS) {
-    if (extra.showWith && !out.some((s) => s.key === extra.showWith)) continue;
+    // showWith is checked against the available sections (a merged one still counts).
+    if (extra.showWith && !sections.some((s) => s.key === extra.showWith)) continue;
     const first = out.findIndex((s) => s.area === extra.area);
     if (first < 0) continue;
     if (extra.position === 'first') out.splice(first, 0, extra);
