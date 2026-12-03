@@ -27,3 +27,13 @@ In Studio 2.0, Home is **one page for the organisation**, not one per product (t
 - **FR-002:** Recent activity uses the same query as today's home, lifted into a shared hook.
 - **FR-003:** Products per event come from `event_products` (one query).
 - **FR-004:** Studio 2.0 tokens; loading, empty and error states; phone width.
+
+## 047b People with Teams as a tab
+
+Doc 17: "Teams becomes a tab: it only exists to group people."
+
+- **FR-B1** In Studio 2.0, People and Teams share a tab bar (People | Teams). The routes `/portal/people` and `/portal/teams` stay, so existing links and bookmarks keep working.
+- **FR-B2** The Studio 2.0 sidebar shows one People item, active on both pages, with no separate Teams link.
+- **FR-B3** In Studio 2.0, Teams is a sortable table (Team with its description, Members) with the same actions as today: Create team, Manage members, Delete with confirmation. People who can't manage teams see the list and the same note as today.
+- **FR-B4** The People list, its actions, the spreadsheet import and the modals are unchanged.
+- **FR-B5** The current layout is unchanged.

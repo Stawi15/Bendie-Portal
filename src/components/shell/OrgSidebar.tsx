@@ -8,22 +8,18 @@ import { HELP_HREF, isOrgNavActive } from '@/lib/orgNav';
 
 /*
  * Feature 030 — Studio 2.0 organisation sidebar (IA doc 17): Home, Events,
- * People (+ Teams), Library, Activity; Settings and Help in the footer. The
+ * People (Teams is a tab of it, 047b), Library, Activity; Settings and Help in the footer. The
  * organisation and product switchers (same components and behaviour as the
  * current header) sit in its header. Same routes and active rules as v1.
  */
 
-type Item = { label: string; href: string; icon: string; children?: Item[] };
+type Item = { label: string; href: string; icon: string; children?: Item[]; /** Other pages this item is active on. */ also?: string[] };
 
 const ITEMS: Item[] = [
   { label: 'Home', href: '/portal', icon: 'home' },
   { label: 'Events', href: '/portal/events', icon: 'event' },
-  {
-    label: 'People',
-    href: '/portal/people',
-    icon: 'group',
-    children: [{ label: 'Teams', href: '/portal/teams', icon: 'groups' }],
-  },
+  // Feature 047b: Teams is a tab of People (doc 17), so it has no item of its own.
+  { label: 'People', href: '/portal/people', icon: 'group', also: ['/portal/teams'] },
   { label: 'Library', href: '/portal/assets', icon: 'inventory_2' },
   { label: 'Activity', href: '/portal/activity-log', icon: 'history' },
 ];
@@ -70,7 +66,7 @@ export function OrgSidebar() {
       >
         {ITEMS.map((item) => (
           <div key={item.href} className="space-y-0.5">
-            <NavLink item={item} active={isOrgNavActive(pathname, item.href)} />
+            <NavLink item={item} active={isOrgNavActive(pathname, item.href) || !!item.also?.some((h) => isOrgNavActive(pathname, h))} />
             {item.children?.map((child) => (
               <NavLink
                 key={child.href}
