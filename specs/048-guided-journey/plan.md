@@ -1,0 +1,17 @@
+# Plan: 048 Guided journey
+
+| Part | What |
+|---|---|
+| 048a | Guided build in the event sidebar |
+| 048b / 048c / 048d | Create sheet; export; palette (planned after 048a) |
+
+## 048a
+- `src/lib/readiness/useEventReadiness.ts`: the readiness fetch lifted verbatim from `ReadinessPanel` (`report`, `state`, `load`), used by the panel and the checklist. Same endpoint: `GET /api/events/[id]/readiness`, computed as the signed-in person.
+- `src/lib/guided/steps.ts` (pure, unit-tested):
+  - `buildSteps(report)`: steps from results. Each result is placed by its fix section first, then by its area. Sections are mapped to Studio 2.0 pages with `v2ActiveKey` (theme → App appearance, Planner agenda/production → Run of show).
+  - `currentStepId(steps, activeKey)`.
+  - `guidedDefault({ isCreator, headline })`.
+  - `guidedStorageKey(userId, eventId)`.
+- `src/components/shell/GuidedBuild.tsx`: the switch and the step list, reusing the shell item classes, so the collapsed sidebar keeps working.
+- `EventSidebar.tsx` (Studio 2.0 only): renders GuidedBuild when on, and the area menu otherwise.
+- Storage: localStorage per person and event, read and written in try/catch. No database change.

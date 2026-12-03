@@ -6,6 +6,8 @@ import { ContextStrip } from '@/components/shell/ContextStrip';
 import { SHELL_ITEM, SHELL_ITEM_ACTIVE, SHELL_ITEM_IDLE } from '@/components/shell/OrgSidebar';
 import { groupSectionsByArea, v2ActiveKey, v2ExtraSection, v2Sections } from '@/lib/eventAreas';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
+import { useGuidedBuild } from '@/lib/guided/useGuidedBuild';
+import { GuidedSteps, GuidedSwitch } from '@/components/shell/GuidedBuild';
 
 /*
  * Feature 030 — Studio 2.0 event sidebar (spec US1): six areas, each listing
@@ -59,6 +61,8 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
   // Feature 041: a Studio 2.0-only page (Everyone) opens its own area too.
   const currentArea = activeSection?.area ?? v2ExtraSection(activeSectionKey)?.area ?? null;
 
+  // Feature 048a: Guided build (steps from readiness) can replace the area menu.
+  const guided = useGuidedBuild(ws);
   // The current area starts open; others open on demand (and stay open while you move around).
   const [expanded, setExpanded] = useState<Set<string>>(
     () => new Set(currentArea ? [currentArea] : [])
@@ -82,13 +86,16 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
         <div className="shell-expanded-only px-1">
           <ContextStrip ws={ws} />
         </div>
+        {navSettled && <GuidedSwitch g={guided} />}
       </div>
 
       <nav
         aria-label="Event"
         className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar p-3"
       >
-        {!navSettled ? (
+        {navSettled && guided.on ? (
+          <GuidedSteps g={guided} eventId={eventId} />
+        ) : !navSettled ? (
           // Stable placeholder while availability resolves, never a list that changes under you.
           <div className="space-y-2" aria-busy="true" aria-label="Loading event pages">
             {[1, 2, 3, 4, 5, 6].map((i) => (
