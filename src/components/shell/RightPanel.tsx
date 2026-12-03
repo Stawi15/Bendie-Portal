@@ -169,6 +169,47 @@ function useIsWide() {
 }
 
 /**
+ * Feature 048b: the sheet behaviour shared by <RightPanel.Portal> and the create sheet
+ * (lifted verbatim from Portal). On open, remember the invoker and move focus in; on close,
+ * give focus back; Escape closes through `onClose` unless a dialog above it is open.
+ */
+export function useSheetBehaviour(open: boolean, ref: React.RefObject<HTMLElement | null>, onClose: () => void) {
+  const invoker = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  // On open: remember the invoker and move focus into the panel. On close: give focus back.
+  useEffect(() => {
+    if (!open) return;
+    if (document.activeElement instanceof HTMLElement && !ref.current?.contains(document.activeElement)) {
+      invoker.current = document.activeElement;
+    }
+    const t = window.setTimeout(() => focusFirstIn(ref.current), 0);
+    return () => {
+      window.clearTimeout(t);
+      const back = invoker.current;
+      if (back && document.contains(back)) back.focus();
+    };
+  }, [open, ref]);
+
+  // Escape closes (through the caller's onClose) wherever focus is, unless a dialog above it is open.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelector('[role="alertdialog"], [data-confirm-dialog]')) return;
+      // Feature 033 — a modal opened from the panel (e.g. Edit rooms) handles its own Escape.
+      const modals = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if ([...modals].some((m) => m !== ref.current)) return;
+      onCloseRef.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, ref]);
+  return onCloseRef;
+}
+
+/**
  * Feature 031 — a panel with LIVE children (e.g. an inspector) rendered into the
  * shell's right-panel slot. ≥1280px: docked beside the canvas (the list stays
  * visible). Below: a sheet over the page — role="dialog", aria-modal, focus moves
@@ -196,38 +237,8 @@ function Portal({
   const wide = useIsWide();
   const ref = useRef<HTMLElement>(null);
   const titleId = useId();
-  const invoker = useRef<HTMLElement | null>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
-  // On open: remember the invoker and move focus into the panel. On close: give focus back.
-  useEffect(() => {
-    if (!open) return;
-    if (document.activeElement instanceof HTMLElement && !ref.current?.contains(document.activeElement)) {
-      invoker.current = document.activeElement;
-    }
-    const t = window.setTimeout(() => focusFirstIn(ref.current), 0);
-    return () => {
-      window.clearTimeout(t);
-      const back = invoker.current;
-      if (back && document.contains(back)) back.focus();
-    };
-  }, [open]);
-
-  // Escape closes (through the caller's onClose) wherever focus is, unless a dialog above it is open.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
-      if (document.querySelector('[role="alertdialog"], [data-confirm-dialog]')) return;
-      // Feature 033 — a modal opened from the panel (e.g. Edit rooms) handles its own Escape.
-      const modals = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
-      if ([...modals].some((m) => m !== ref.current)) return;
-      onCloseRef.current();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+  // Feature 048b: focus in/out and Escape live in useSheetBehaviour (shared with the create sheet).
+  const onCloseRef = useSheetBehaviour(open, ref, onClose);
 
   if (!ctx?.host || !open) return null;
   const sheet = !wide;

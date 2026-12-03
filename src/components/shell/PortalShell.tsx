@@ -74,8 +74,10 @@ export function PortalShell({
               {/* Feature 016: one canonical event-creation flow for every "New Event" entry point. */}
               {/* Feature 031: unsaved-changes guard (inert unless a form is dirty). */}
               <DirtyGuardProvider>
-              <CreateEventProvider>
-                <ShellProvider shell={initialShell}>
+              {/* Feature 048b: ShellProvider wraps CreateEventProvider so the create flow knows the layout
+                  (it was outside, so the dialog always saw the default 'v1'). */}
+              <ShellProvider shell={initialShell}>
+                <CreateEventProvider>
                   <Suspense fallback={null}>
                     <ShellQueryOverride />
                   </Suspense>
@@ -115,8 +117,8 @@ export function PortalShell({
                       {TOASTER}
                     </div>
                   )}
-                </ShellProvider>
-              </CreateEventProvider>
+                </CreateEventProvider>
+              </ShellProvider>
               </DirtyGuardProvider>
             </ConfirmProvider>
           </EventProvider>

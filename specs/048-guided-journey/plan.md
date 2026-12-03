@@ -15,3 +15,10 @@
 - `src/components/shell/GuidedBuild.tsx`: the switch and the step list, reusing the shell item classes, so the collapsed sidebar keeps working.
 - `EventSidebar.tsx` (Studio 2.0 only): renders GuidedBuild when on, and the area menu otherwise.
 - Storage: localStorage per person and event, read and written in try/catch. No database change.
+
+## 048b
+- `CreateEventModal` keeps every piece of state and the create call. In Studio 2.0 it renders `CreateEventSheetV2` with that state.
+- `handleSave` takes an optional `{ modulesSkipped }`, which the sheet passes. Without it, today's behaviour is unchanged.
+- After the read-back, Studio 2.0 stores Guided build "on" for the new event (`guidedStorageKey`).
+- `PRODUCT_OPTIONS` moved to `src/lib/createEventOptions.ts`, so the sheet and the dialog don't import each other.
+- `PortalShell`: ShellProvider now wraps CreateEventProvider.
