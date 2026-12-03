@@ -13,9 +13,11 @@ import { detectTimeZone, isListedTimeZone } from '@/lib/eventTimeZone';
 import type { ProductKey } from '@/lib/productNavigation';
 import toast from 'react-hot-toast';
 import { useShell } from '@/components/shell/ShellContext';
+import { CreateEventSheetV2 } from '@/components/org/CreateEventSheetV2';
+import { guidedStorageKey } from '@/lib/guided/steps';
+import { PRODUCT_OPTIONS, type ProductChoice } from '@/lib/createEventOptions';
 
 type Event = EventRow;
-type ProductChoice = 'bendie' | 'planner' | 'both';
 type StepKey = 'basics' | 'product' | 'modules' | 'ready';
 
 type CreateEventModalProps = {
@@ -58,11 +60,6 @@ const STEP_TITLES: Record<StepKey, string> = {
   ready: 'Get ready',
 };
 
-const PRODUCT_OPTIONS: { key: ProductChoice; label: string; desc: string; icon: string }[] = [
-  { key: 'bendie', label: 'Bendie', desc: 'The attendee experience — the event app your guests use.', icon: 'smartphone' },
-  { key: 'planner', label: 'Bendie Planner', desc: 'Event operations — participants, travel, logistics and production.', icon: 'event_note' },
-  { key: 'both', label: 'Both', desc: 'Attendee experience + event operations, linked as one event.', icon: 'join' },
-];
 
 function productsFor(choice: ProductChoice | null): ModuleProduct[] {
   if (choice === 'both') return ['bendie', 'planner'];
@@ -292,7 +289,10 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
     setStep('ready');
   };
 
-  const handleSave = async () => {
+  // Feature 048b: the Studio 2.0 sheet says whether modules were chosen when it submits
+  // (no option = the current flow's state, unchanged).
+  const handleSave = async (opts?: { modulesSkipped?: boolean }) => {
+    const skipModules = opts?.modulesSkipped ?? modulesSkipped;
     if (!validateStep('basics')) {
       setStep('basics');
       return;
@@ -314,7 +314,7 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
         timeZone: form.timezone,
         products,
         // Skipped → send nothing: the event keeps "no preference" and shows every module.
-        ...(modulesSkipped ? {} : { modules: markProductsConfigured(submittedModules, products) }),
+        ...(skipModules ? {} : { modules: markProductsConfigured(submittedModules, products) }),
       }),
     });
     const result = await res.json().catch(() => ({}));
@@ -356,6 +356,14 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
     }
 
     if (event) {
+      // Feature 048b (doc 19 J1): in Studio 2.0 a new event opens with Guided build on.
+      if (shell === 'v2' && userId) {
+        try {
+          localStorage.setItem(guidedStorageKey(userId, event.id), '1');
+        } catch {
+          /* not stored: Guided build falls back to its default */
+        }
+      }
       onCreated(event);
     } else {
       toast.error('Event created, but the list couldn’t refresh automatically — reload the page to see it.');
@@ -383,6 +391,38 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
   ];
 
   const dateRange = [form.starts_at, form.ends_at].filter(Boolean).join(' → ');
+
+  // Feature 048b: Studio 2.0 shows the same state and actions as one sheet (doc 19 J1).
+  if (shell === 'v2') {
+    return (
+      <CreateEventSheetV2
+        m={{
+          form,
+          setField,
+          setTimeZone,
+          fieldErrors,
+          noEntitlement,
+          entitlementLoading: bendieActive === null || plannerActive === null,
+          bothEntitled,
+          productChoice,
+          setProductChoice,
+          products,
+          modules,
+          setModules,
+          pendingDraft: pendingDraft ? { name: pendingDraft.form.name, savedAt: pendingDraft.savedAt ?? null } : null,
+          handleContinueDraft,
+          handleDiscard,
+          isDirty,
+          userId,
+          lastLocalSave,
+          saving,
+          canSubmit,
+          handleSave,
+          handleClose,
+        }}
+      />
+    );
+  }
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
@@ -628,7 +668,7 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
               </button>
             )}
             {!noEntitlement && !pendingDraft && step === 'ready' && (
-              <button type="button" className="btn-primary" onClick={handleSave} disabled={saving || !canSubmit}>
+              <button type="button" className="btn-primary" onClick={() => void handleSave()} disabled={saving || !canSubmit}>
                 {saving ? 'Creating…' : 'Create event'}
               </button>
             )}

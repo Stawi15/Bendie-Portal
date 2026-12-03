@@ -33,3 +33,23 @@ An organiser setting up an event turns on Guided build. The sidebar shows the se
 - Storing the choice across devices (would need a database change).
 - Reordering or hiding steps.
 - Planner-only events beyond the checks readiness already has.
+
+## 048b Create sheet
+
+### Requirements
+- **FR-B1** In Studio 2.0, "+ New event" (every entry point) opens one side sheet, not the 4-step dialog. It has three things:
+  - the name;
+  - when: start, end and time zone;
+  - the products, shown only when the organisation has both (otherwise the one product is named).
+- **FR-B2** "More options (optional)", collapsed: location, and "Choose modules now". Without it the event gets every module (today's "Skip for now"), so readiness adapts later.
+- **FR-B3** Same rules as today:
+  - field validation, plus an inline message when no product is chosen;
+  - the draft on this device (Continue / Discard; Save & exit);
+  - the entitlement check, duplicate-submit protection, and the honest messages after creating;
+  - the read-back.
+- **FR-B4** After creating, it lands on the event's Overview with Guided build on (doc 19 J1 step 3).
+- **FR-B5** Escape and Cancel close it and keep the draft. Focus stays inside the sheet. It works at phone width.
+- **FR-B6** The current layout keeps today's dialog.
+- **Already in place:** Planner setup's Retry, including a stale "pending" (B4), on the Overview (PlannerProvisioningBanner).
+- **Fixed with this:** the create flow was mounted outside ShellProvider, so it always saw the current layout. The Studio 2.0 wording from 038 now shows.
+- **Out of scope:** "Start from a previous event" (needs approval, doc 40 Q9) and "from a brief" (AI ingestion).
