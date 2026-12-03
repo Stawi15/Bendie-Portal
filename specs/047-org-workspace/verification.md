@@ -65,3 +65,10 @@ Test-script notes:
   - intermittent: it came back once in 6 direct loads, then not at all in 8 loads that listened only on the Home;
   - most likely a request cut off when the test leaves the sign-in page;
   - 047b doesn't touch this page. Logged.
+
+## 047b review fixes
+1. **The People tab uses the Studio 2.0 header, matching Teams:** the same heading size, `btn-secondary` / `btn-primary` and the shared search field. The current layout's header is kept line for line.
+2. **The tab bar and FilterTabs share their segment classes** (`SEGMENT_TRACK`, `segmentClass` in `src/components/data/FilterTabs.tsx`).
+3. **Search fields on both tabs keep the standard 18 rem width.** They had stretched across the page; found from the screenshot.
+
+Rerun: 15/15 (two new checks: People uses the shared search field, and the People and Teams headings match). People search filters, and there's no sideways scrolling at phone width (`evidence/people.png`). The test database has no ZZ047 teams afterwards.
