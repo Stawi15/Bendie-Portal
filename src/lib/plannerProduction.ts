@@ -190,7 +190,7 @@ function shapeFromView(row: RawViewRow): ProductionSession {
     trackName: row.track_name,
     roomName: row.room_name,
     isParallel: row.is_parallel,
-    parentProductionId: null,
+    parentProductionId: null, // filled in by listSessions from the base table (the view has no parent column)
     sortOrder: row.sort_key,
     participants: row.participants,
     mode: row.mode,
@@ -247,9 +247,20 @@ function normalizeOptionalString(value: string | null | undefined): string | nul
 /** Reads `production_sessions_v` — the exact view the current Planner application consumes — for list display, sorted to match its own `sort_key` ordering. */
 export async function listSessions(plannerEventId: number): Promise<ProductionSession[]> {
   const planner = getPlannerAdminClient();
-  const { data, error } = await planner.from('production_sessions_v').select(SESSION_VIEW_COLUMNS).eq('event_id', plannerEventId);
+  const [{ data, error }, parents] = await Promise.all([
+    planner.from('production_sessions_v').select(SESSION_VIEW_COLUMNS).eq('event_id', plannerEventId),
+    // The view has no `parent_production_id`, so every listed session showed no parallel
+    // parent, and saving an edit sent `null` and detached it. Read the links from the base
+    // table (as getSession does) and fill them in.
+    planner.from('production_tasks').select('production_id, parent_production_id').eq('event_id', plannerEventId).not('parent_production_id', 'is', null),
+  ]);
   if (error) throw error;
-  const sessions = (data ?? []).map((row) => shapeFromView(row as unknown as RawViewRow));
+  if (parents.error) throw parents.error;
+  const parentOf = new Map((parents.data ?? []).map((r) => [r.production_id as number, r.parent_production_id as number]));
+  const sessions = (data ?? []).map((row) => {
+    const session = shapeFromView(row as unknown as RawViewRow);
+    return { ...session, parentProductionId: parentOf.get(session.id) ?? null };
+  });
   return sessions.sort((a, b) => (a.sessionDate ?? '').localeCompare(b.sessionDate ?? '') || (a.sortOrder ?? 999999) - (b.sortOrder ?? 999999));
 }
 
