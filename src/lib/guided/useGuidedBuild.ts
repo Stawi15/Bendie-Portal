@@ -72,11 +72,18 @@ export function useGuidedBuild(ws: EventWorkspace) {
   useEffect(() => {
     if (report) lastLoadAt.current = Date.now();
   }, [report]);
+  // A page change marks a refresh as pending; it stays pending until it runs, so an effect
+  // re-run (which clears the timer) schedules it again instead of dropping it.
+  const pending = useRef(false);
   useEffect(() => {
     if (lastKey.current === ws.activeSectionKey) return;
     lastKey.current = ws.activeSectionKey;
-    if (!on) return;
+    pending.current = true;
+  }, [ws.activeSectionKey]);
+  useEffect(() => {
+    if (!on || !pending.current) return;
     const t = window.setTimeout(() => {
+      pending.current = false;
       if (Date.now() - lastLoadAt.current >= REFRESH_GAP_MS) void load();
     }, REFRESH_DELAY_MS);
     return () => window.clearTimeout(t);
@@ -95,7 +102,7 @@ export function useGuidedBuild(ws: EventWorkspace) {
         /* private mode: the choice lasts for this visit */
       }
     }
-    if (value && !report) void load();
+    // Turning it on enables the read in useEventReadiness; no second read here.
   };
 
   const steps = useMemo(() => (report ? buildSteps(report) : []), [report]);
