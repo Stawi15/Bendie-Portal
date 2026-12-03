@@ -86,7 +86,8 @@ export function downloadCsv(filename: string, headers: string[], rows: Record<st
   downloadBlob(filename, new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
 }
 
-function downloadBlob(filename: string, blob: Blob) {
+/** Feature 048c: exported so the Excel export downloads the same way. */
+export function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

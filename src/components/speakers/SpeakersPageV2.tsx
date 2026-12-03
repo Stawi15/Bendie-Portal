@@ -30,6 +30,9 @@ import {
   type SpeakerCsvRow,
   type SpeakerFilters,
 } from '@/lib/speakers';
+import { ExportButton } from '@/components/data/ExportButton';
+import { speakersTable } from '@/lib/export/lists';
+import { useEvent } from '@/contexts/EventContext';
 
 /*
  * Feature 031 — Speakers in the Studio 2.0 layout: a table (search, filters,
@@ -101,6 +104,7 @@ export function SpeakersPageV2() {
   const startRequest = useLatestRequest();
 
   const [speakers, setSpeakers] = useState<Speaker[]>([]);
+  const { currentEvent } = useEvent();
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<SpeakerFilters>(NO_SPEAKER_FILTERS);
@@ -183,6 +187,8 @@ export function SpeakersPageV2() {
           desc={`${speakers.length} ${speakers.length === 1 ? 'speaker' : 'speakers'} for this event`}
         />
         <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:flex-shrink-0">
+          {/* Feature 048c: read-only export of the whole list. */}
+          <ExportButton list="Speakers" eventName={currentEvent?.name} count={speakers.length} getTable={() => speakersTable(speakers)} disabled={status !== 'ready' || speakers.length === 0} />
           {importButton}
           {addButton}
         </div>

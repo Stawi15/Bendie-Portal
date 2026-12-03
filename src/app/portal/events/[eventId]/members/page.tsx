@@ -31,6 +31,9 @@ import {
 } from '@/lib/eventTeamProvisioning';
 import { useLatestRequest } from '@/lib/useLatestRequest';
 import { eventMemberContacts } from '@/lib/profileContacts';
+import { useShell } from '@/components/shell/ShellContext';
+import { ExportButton } from '@/components/data/ExportButton';
+import { attendeesTable } from '@/lib/export/lists';
 import toast from 'react-hot-toast';
 import { friendlyError } from '@/lib/userFacingError';
 import { addSpeakerFromAttendee } from '@/lib/speakers';
@@ -82,6 +85,7 @@ type IssueAccessCodeResult = {
 export default function MembersPage() {
   const { eventId } = useParams<{ eventId: string }>();
   const { currentEvent } = useEvent();
+  const { shell } = useShell();
   const { isGlobalAdmin } = useAuth();
   const confirm = useConfirm();
   // Event Team management is an event-manager surface (host/organizer/admin),
@@ -335,22 +339,32 @@ export default function MembersPage() {
     );
   }
 
+  const addPeopleMenu = productContext && (
+    <AddPeopleMenu
+      // Feature 017: account creation is open to the same people as Planner
+      // administration — platform admin or owner/admin of this event's
+      // organisation (the server re-checks both routes).
+      canCreateAccounts={isGlobalAdmin || canAdministerPlanner}
+      onFromOrganisation={() => setAddFromOrgOpen(true)}
+      onFromTeam={() => setAddFromTeamOpen(true)}
+      onInviteNew={() => setInviteOpen(true)}
+      onImportCsv={() => setCsvOpen(true)}
+      onAddAll={() => setAddAllOpen(true)}
+    />
+  );
+
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <SectionHeader sectionKey="members" desc={`${members.length} ${members.length === 1 ? 'person' : 'people'} on this event`} />
-        {productContext && (
-          <AddPeopleMenu
-            // Feature 017: account creation is open to the same people as Planner
-            // administration — platform admin or owner/admin of this event's
-            // organisation (the server re-checks both routes).
-            canCreateAccounts={isGlobalAdmin || canAdministerPlanner}
-            onFromOrganisation={() => setAddFromOrgOpen(true)}
-            onFromTeam={() => setAddFromTeamOpen(true)}
-            onInviteNew={() => setInviteOpen(true)}
-            onImportCsv={() => setCsvOpen(true)}
-            onAddAll={() => setAddAllOpen(true)}
-          />
+        {shell === 'v2' ? (
+          // Feature 048c: Studio 2.0 adds a read-only export beside Add people (the current layout is unchanged).
+          <span className="flex flex-wrap gap-2">
+            <ExportButton list="Attendees" eventName={currentEvent?.name} count={members.length} getTable={() => attendeesTable(members)} disabled={loading || members.length === 0} />
+            {addPeopleMenu}
+          </span>
+        ) : (
+          addPeopleMenu
         )}
       </div>
 

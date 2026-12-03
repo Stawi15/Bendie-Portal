@@ -53,3 +53,20 @@ An organiser setting up an event turns on Guided build. The sidebar shows the se
 - **Already in place:** Planner setup's Retry, including a stale "pending" (B4), on the Overview (PlannerProvisioningBanner).
 - **Fixed with this:** the create flow was mounted outside ShellProvider, so it always saw the current layout. The Studio 2.0 wording from 038 now shows.
 - **Out of scope:** "Start from a previous event" (needs approval, doc 40 Q9) and "from a brief" (AI ingestion).
+
+## 048c Export
+
+### Requirements
+- **FR-C1** In Studio 2.0, Speakers, Agenda, Attendees and Travel have an **Export** button with **Excel (.xlsx)** and **CSV (.csv)** (doc 19).
+- **FR-C2** It exports the whole list as the person can read it. It's built in the browser from the same reads the page uses (RLS applies); nothing new is exposed server-side and nothing is uploaded.
+- **FR-C3** **Contacts follow Bendie's rule:** Attendees get Email and Phone columns only when the app returned contacts to this person (`get_event_member_contacts`), and Travel has names only.
+- **FR-C4** **Safe files:**
+  - cells that start with = + - @ (or a tab / carriage return) get a leading apostrophe, so they can't run as formulas; plain numbers are kept;
+  - file names follow "event-list-YYYY-MM-DD";
+  - Excel has a bold, frozen header row.
+- **FR-C5** **What's in each file:**
+  - **Agenda:** times in browser local time, as the page shows them; sessions in start order; speakers in their order; breakout mode only for sessions with rooms.
+  - **Attendees:** name, contacts when allowed, job title, role, onboarding, player number, date added.
+  - **Speakers:** profile fields and app-profile status.
+  - **Travel:** every attendee's entries.
+- **FR-C6** Exporting shows "Exporting…", then a toast with the row count, or an error toast if it fails. Agenda's Export is available to people who can't edit. The current layout is unchanged.

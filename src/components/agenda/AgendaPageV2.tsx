@@ -56,6 +56,9 @@ import {
   type Conflict,
   type EventDates,
 } from '@/lib/agenda';
+import { ExportButton } from '@/components/data/ExportButton';
+import { sessionsTable } from '@/lib/export/lists';
+import { useEvent } from '@/contexts/EventContext';
 
 /*
  * Feature 033 — Agenda in the Studio 2.0 layout: day chips (plus All days), a
@@ -84,6 +87,7 @@ export function AgendaPageV2() {
   const record = useRecordParam(PARAM);
 
   const [data, setData] = useState<AgendaData>(EMPTY_DATA);
+  const { currentEvent } = useEvent();
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [eventDates, setEventDates] = useState<EventDates | null>(null);
   const [rights, setRights] = useState<AgendaRights | null>(null);
@@ -372,12 +376,20 @@ export function AgendaPageV2() {
         />
         {rights === null ? (
           <div className="h-control w-56 rounded-ui-md bg-surface-container-low animate-pulse" aria-hidden="true" />
-        ) : canEdit ? (
+        ) : (
           <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:flex-shrink-0">
-            {importButton}
-            {addButton}
+            {/* Feature 048c: read-only export, also for people who can't edit. */}
+            <ExportButton
+              list="Agenda"
+              eventName={currentEvent?.name}
+              count={sessions.length}
+              getTable={() => sessionsTable(data.sessions, new Map(data.speakers.map((sp) => [sp.id, sp.full_name ?? ''])), new Set(data.roomRows.map((r) => r.session_id)))}
+              disabled={status !== 'ready' || sessions.length === 0}
+            />
+            {canEdit && importButton}
+            {canEdit && addButton}
           </div>
-        ) : null}
+        )}
       </div>
 
       {status === 'loading' ? (
