@@ -15,7 +15,7 @@ import { comingUp, isCurrentEvent, matchesProduct, needsAttention, type EventPro
 import { deriveEventLifecycle } from '@/lib/eventLifecycle';
 import { DataTable } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
-import { FilterTabs } from '@/components/planner/plannerTableParts';
+import { FilterTabs } from '@/components/data/FilterTabs';
 import { OrgPeoplePanel } from '@/components/portal/OrgPeoplePanel';
 import { RecentActivityCard } from '@/components/portal/RecentActivityCard';
 import { QuickActionsCard } from '@/components/portal/QuickActionsCard';
@@ -55,17 +55,25 @@ export function OrgHomeV2({ initialProduct = 'all' }: { initialProduct?: Product
   const [filter, setFilter] = useState<ProductFilter>(initialProduct);
 
   // Products per event: one read of event_products for this organisation's events.
+  // If that read fails, the tags are hidden and the filter is turned off (with a note),
+  // rather than the filter silently hiding every event.
   const [products, setProducts] = useState<EventProducts>({});
+  const [productsFailed, setProductsFailed] = useState(false);
   const idsKey = events.map((e) => e.id).sort().join(',');
   useEffect(() => {
-    if (!idsKey) return setProducts({});
+    if (!idsKey) {
+      setProductsFailed(false);
+      return setProducts({});
+    }
     let cancelled = false;
     void supabase
       .from('event_products')
       .select('event_id, product_key')
       .in('event_id', idsKey.split(','))
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (cancelled) return;
+        setProductsFailed(!!error);
+        if (error) return setProducts({});
         const map: EventProducts = {};
         for (const r of (data ?? []) as { event_id: string; product_key: string }[]) {
           map[r.event_id] ??= { bendie: false, planner: false };
@@ -78,7 +86,8 @@ export function OrgHomeV2({ initialProduct = 'all' }: { initialProduct?: Product
     };
   }, [idsKey]);
 
-  const shown = useMemo(() => events.filter((e) => matchesProduct(e.id, products, filter)), [events, products, filter]);
+  const activeFilter: ProductFilter = productsFailed ? 'all' : filter;
+  const shown = useMemo(() => events.filter((e) => matchesProduct(e.id, products, activeFilter)), [events, products, activeFilter]);
   const currentIds = useMemo(
     () => events.filter((e) => isCurrentEvent(e)).map((e) => e.id),
     [events]
@@ -127,7 +136,7 @@ export function OrgHomeV2({ initialProduct = 'all' }: { initialProduct?: Product
           <p className="text-body-sm font-body-sm text-on-surface-variant mt-1">{organization?.name ?? 'Your organisation'} · everything across your events, in one place.</p>
         </div>
         <span className="flex flex-wrap items-center gap-2">
-          {both && <FilterTabs label="Products" options={[{ value: 'all', label: 'All' }, { value: 'bendie', label: 'Bendie' }, { value: 'planner', label: 'Bendie Planner' }]} value={filter} onChange={setFilter} />}
+          {both && !productsFailed && <FilterTabs label="Products" options={[{ value: 'all', label: 'All' }, { value: 'bendie', label: 'Bendie' }, { value: 'planner', label: 'Bendie Planner' }]} value={filter} onChange={setFilter} />}
           {canCreateEvent && (
             <button type="button" className="btn-primary" onClick={() => openCreateEvent(filter === 'all' ? undefined : (filter as ProductKey))}>
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -138,6 +147,12 @@ export function OrgHomeV2({ initialProduct = 'all' }: { initialProduct?: Product
           )}
         </span>
       </div>
+
+      {productsFailed && (
+        <p role="status" className="mb-4 rounded-ui-md border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface-variant">
+          Couldn’t load which products your events use, so all events are shown and the product filter is off. Reload to try again.
+        </p>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         {metric('Live now', eventsLoading ? '—' : activeCount, 'radio_button_checked')}
@@ -198,7 +213,7 @@ export function OrgHomeV2({ initialProduct = 'all' }: { initialProduct?: Product
                 <div className="h-10 rounded-ui-md bg-surface-container-low animate-pulse" />
               </div>
             ) : next.length === 0 ? (
-              <p className="px-4 pb-4 text-sm text-on-surface-variant">No upcoming events{filter !== 'all' ? ' for this product' : ''}.</p>
+              <p className="px-4 pb-4 text-sm text-on-surface-variant">No upcoming events{activeFilter !== 'all' ? ' for this product' : ''}.</p>
             ) : (
               <ul>
                 {next.map((e) => {
