@@ -25,6 +25,7 @@ import { buildRunOfShow, countEntries, type Entry, type LayerFilter } from '@/li
 
 const NO_AGENDA: PlannerAgendaItemClient[] = [];
 const NO_SESSIONS: PlannerProductionSessionClient[] = [];
+const NO_ENTRIES: { key: string; open: () => void; editable: boolean }[] = [];
 
 const LAYERS: { value: LayerFilter; label: string }[] = [
   { value: 'both', label: 'Both' },
@@ -73,9 +74,12 @@ export function RunOfShowPageV2() {
     [agendaItems, sessions, canManageAgenda, canManageProduction]
   );
   const selectedKey = ag.modalOpen && ag.editing ? `agenda:${ag.editing.id}` : pr.modalOpen && pr.editing ? `production:${pr.editing.id}` : null;
+  // Restore only once both layers have settled: otherwise an agenda entry could be looked up
+  // while only Production has arrived, and be reported missing.
+  const bothSettled = ag.state.kind !== 'loading' && pr.state.kind !== 'loading';
   useRecordAddress({
     param: 'entry',
-    items: all.filter((x) => x.editable),
+    items: bothSettled ? all.filter((x) => x.editable) : NO_ENTRIES,
     getId: (x) => x.key,
     selectedId: selectedKey,
     canOpen: true,
