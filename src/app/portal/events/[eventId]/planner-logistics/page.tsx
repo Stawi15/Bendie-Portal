@@ -8,6 +8,7 @@ import { PRODUCT_PRESENTATION } from '@/lib/productPresentation';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { PlannerFlightList } from '@/components/portal/PlannerFlightList';
 import { PlannerFlightTableV2, PlannerHotelTableV2 } from '@/components/planner/LogisticsTablesV2';
+import { PlannerTransportBoardV2 } from '@/components/planner/TransportBoardV2';
 import { useShell } from '@/components/shell/ShellContext';
 import { PlannerFlightModal, type PlannerFlightClient, type ParticipantOption, type PlannerFlightFormValues } from '@/components/portal/PlannerFlightModal';
 import { PlannerHotelList } from '@/components/portal/PlannerHotelList';
@@ -915,6 +916,35 @@ export default function PlannerLogisticsPage() {
     }
   };
 
+  // Feature 045 — a drag-and-drop move on the Studio 2.0 board: the same move endpoint as
+  // the Move form (the server enforces capacity and every other rule), no form.
+  const handleMoveTo = async (assignment: PlannerAssignmentClient, toVehicleId: number): Promise<boolean> => {
+    setBusyId(assignment.id);
+    try {
+      const res = await fetch(`/api/events/${eventId}/planner-logistics/ground-transport/assignments/move`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ toVehicleId, passengerId: assignment.passengerId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!mountedRef.current) return false;
+      if (!res.ok) {
+        toast.error(data.message ?? 'Could not move — try again.');
+        return false;
+      }
+      toast.success(`${assignment.passengerName} moved`);
+      await load();
+      return true;
+    } catch (err) {
+      if (!mountedRef.current) return false;
+      console.error('Planner Logistics: move failed', err);
+      toast.error('Could not move — try again.');
+      return false;
+    } finally {
+      if (mountedRef.current) setBusyId(null);
+    }
+  };
+
   const handleUnassign = async (assignment: PlannerAssignmentClient) => {
     const ok = await confirm({ message: `Unassign ${assignment.passengerName} from this vehicle?`, confirmLabel: 'Unassign', destructive: true });
     if (!ok) return;
@@ -1143,23 +1173,44 @@ export default function PlannerLogisticsPage() {
         )
       )}
       {subTab === 'groundTransport' && (
-        <PlannerGroundTransportList
-          movements={movements}
-          canManage={capability.canManage}
-          busyId={busyId}
-          onEditMovement={openEditMovement}
-          onDeleteMovement={handleDeleteMovement}
-          onAddVehicle={openCreateVehicle}
-          onEditVehicle={openEditVehicle}
-          onDeleteVehicle={handleDeleteVehicle}
-          onAssign={openAssign}
-          onMove={(assignment) => {
-            const movement = movements.find((m) => m.id === assignment.movementId);
-            if (movement) openMove(assignment, movement);
-          }}
-          onUnassign={handleUnassign}
-          onAddMovement={openCreateMovement}
-        />
+        shell === 'v2' ? (
+          <PlannerTransportBoardV2
+            movements={movements}
+            canManage={capability.canManage}
+            busyId={busyId}
+            onEditMovement={openEditMovement}
+            onDeleteMovement={handleDeleteMovement}
+            onAddVehicle={openCreateVehicle}
+            onEditVehicle={openEditVehicle}
+            onDeleteVehicle={handleDeleteVehicle}
+            onAssign={openAssign}
+            onMove={(assignment) => {
+              const movement = movements.find((m) => m.id === assignment.movementId);
+              if (movement) openMove(assignment, movement);
+            }}
+            onUnassign={handleUnassign}
+            onAddMovement={openCreateMovement}
+            onMoveTo={handleMoveTo}
+          />
+        ) : (
+          <PlannerGroundTransportList
+            movements={movements}
+            canManage={capability.canManage}
+            busyId={busyId}
+            onEditMovement={openEditMovement}
+            onDeleteMovement={handleDeleteMovement}
+            onAddVehicle={openCreateVehicle}
+            onEditVehicle={openEditVehicle}
+            onDeleteVehicle={handleDeleteVehicle}
+            onAssign={openAssign}
+            onMove={(assignment) => {
+              const movement = movements.find((m) => m.id === assignment.movementId);
+              if (movement) openMove(assignment, movement);
+            }}
+            onUnassign={handleUnassign}
+            onAddMovement={openCreateMovement}
+          />
+        )
       )}
 
       <PlannerFlightModal

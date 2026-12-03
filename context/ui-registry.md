@@ -529,6 +529,24 @@ Last updated: 2026-12-02
 
 ---
 
+### Planner tables and transport board (Features 044–045)
+
+Files: `src/components/planner/{PlannerPeopleTableV2,StageItemsTableV2,PlannerTaskTableV2,LogisticsTablesV2,TransportBoardV2,plannerTableParts}.tsx`
+Last updated: 2026-12-03
+
+| Property | Value |
+| --- | --- |
+| Tables | `DataTable.Root` + `DataTable.Body`; filters via `FilterTabs` (the 037 view switch) + search; secondary columns hide when the panel is docked |
+| Inline controls | wrapped in `CellControls` (clicks don't open the row); stage ticks `StageToggle` (labelled "<Stage>: <item>", "when · who" line); notes `NotesCell` |
+| Open record | `useRecordAddress` (`?participant/item/task/flight/booking=`), history API, waits for a restored record to open |
+| Board | movement card `bg-surface-container-lowest border border-outline-variant rounded-ui-lg p-4`; vehicle columns `grid [grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]`, `rounded-ui-md border p-3`; drop target `border-primary bg-primary/5` (allowed: `border-dashed border-primary/50`) |
+| Chips | two lines: name (`font-medium truncate`, `title`) + Boarded, then Move… / Unassign; `cursor-grab` when draggable |
+| Occupancy | StatusBadge Done / Warning "full" / Blocking "over" / Neutral (empty) |
+
+**Pattern notes:** drag is an enhancement; every move has a button. Keep text on its own line in narrow columns.
+
+---
+
 ## Not Yet Captured
 
 These exist and are in active use but haven't had their classes extracted into this registry yet — capture with `/imprint [filepath]` the next time each is touched:

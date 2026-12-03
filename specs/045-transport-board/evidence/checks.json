@@ -1,0 +1,67 @@
+[
+ {
+  "check": "B1 the test movement is a card (reused)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B2 two vehicles as columns with occupancy 0/1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B3 passenger assigned to Van #1 (shows 1/1 \u00b7 full)",
+  "ok": true,
+  "detail": "ZZ045 Van #1\n\nJKIA \u2192 Hotel\n\nevent_seat\n1/1 seats \u00b7 full\ndrag_indicator\nZZ041 VIP Guest\ncheck_circle\nBoarded\nMove\u2026\nZZ041 "
+ },
+ {
+  "check": "B3b the passenger's name is visible on the chip (not squeezed out)",
+  "ok": true,
+  "detail": "{'x': 355, 'y': 507.5, 'width': 116.21875, 'height': 16}"
+ },
+ {
+  "check": "B4 dragging the chip to Van #2 moves the passenger",
+  "ok": true,
+  "detail": "['ZZ045 Van #1\\n\\nJKIA \u2192 Hotel\\n\\nevent_seat\\n0/1 seats\\n\\nNo passengers yet\\n\\nAssign\\nto Z', 'ZZ045 Van #2\\n\\nJKIA \u2192 Hotel\\n\\nevent_seat\\n1/1 seats \u00b7 full\\ndrag_indicator\\nZZ041 VIP']"
+ },
+ {
+  "check": "B5 the move persisted (reload)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B6 keyboard way: Move\u2026 (form in the panel) moves it back to Van #1",
+  "ok": true,
+  "detail": "[':Select a vehicle\u2026', '1:ZZ045 Van #1 (0/1)']"
+ },
+ {
+  "check": "B7 search finds the movement by passenger and highlights the chip",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B7b no match",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B8 Unassign (with confirmation)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "C only the one reusable test movement remains, with no passengers (API)",
+  "ok": true,
+  "detail": "[200, 1, 0]"
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "V1 current layout keeps today's nested list",
+  "ok": true,
+  "detail": ""
+ }
+]
