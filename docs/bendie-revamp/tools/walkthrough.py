@@ -53,6 +53,10 @@ def login(page, email, password):
     page.fill("#password", password)
     page.click("button[type=submit]")
     page.wait_for_url(re.compile(r".*/portal.*"), timeout=20000)
+    # Let the landing page finish its sign-in check (auth/v1/user) before the next goto: cutting
+    # that request off makes the Supabase auth library log "TypeError: Failed to fetch", which
+    # the next visit (usually /portal) then recorded as its own console error (047c).
+    page.wait_for_load_state("networkidle", timeout=30000)
 
 CONSOLE = []  # filled by one listener per page (see new_page); cleared on each visit
 

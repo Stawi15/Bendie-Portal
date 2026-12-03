@@ -8,3 +8,7 @@
 - [X] T005 `useTeamsAdmin` lifted from the Teams page
 - [X] T006 `PeopleTabsV2`, `TeamsPageV2`, routes, sidebar
 - [X] T007 Browser checks, walk-through
+## 047c Library + Activity
+- [X] T008 `useOrgAssets`, `useOrgActivityLog` lifted from the pages
+- [X] T009 `LibraryPageV2`, `ActivityPageV2`, routes
+- [X] T010 Browser checks, walk-through

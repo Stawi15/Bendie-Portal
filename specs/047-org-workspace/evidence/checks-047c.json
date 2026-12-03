@@ -1,0 +1,127 @@
+[
+ {
+  "check": "L1 Library heading; sidebar Library active",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "L2 empty state when there are no images",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "L3 upload: the image appears in the grid",
+  "ok": true,
+  "detail": "Studio Test Org\nchevron_right\nLibrary\nLibrary\n\nImages shared across your organisation. Upload them here, then pick them while editing any event (App appearance, News, Expo, Event photos).\n\nupload\nUplo"
+ },
+ {
+  "check": "L4 Copy link puts the image URL on the clipboard",
+  "ok": true,
+  "detail": "https://baqivpboykobrqlxxoph.supabase.co/storage/v1/object/public/org-assets/5e5e0000-0000-4000-8000-000000000001/3f7da7"
+ },
+ {
+  "check": "L5 opening an image shows it in a new tab",
+  "ok": true,
+  "detail": "https://baqivpboykobrqlxxoph.supabase.co/storage/v1/object/public/org-assets/5e5e0000-0000-4000-8000-000000000001/3f7da7"
+ },
+ {
+  "check": "L6 search with no match shows 'No images match'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "L7 search by name finds it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "L8a delete prompt uses today's names (Library, App appearance), not Hero & Branding",
+  "ok": true,
+  "detail": "Delete image\n\nDelete \"zz047c-test.png\" from the Library? This can't be undone, and any event still using it (App appearance, News, Expo, Event photos) will show a missing image.\n\nCancel\nDelete"
+ },
+ {
+  "check": "L8 delete (with confirmation) removes it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "L9 a failed read shows an error with Retry",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "L10 Retry loads the library",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A1 Activity heading and entries",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A2 the upload and delete just made are logged, in Library wording",
+  "ok": true,
+  "detail": "T\nTest Stawi Admin removed an image from the Library\nzz047c-test.png\nLibrary \u00b7 Just now\nexpand_more\nT\nTest Stawi Admin added an image to the Library\nzz047c-test.png\nLibrary \u00b7 Just now\nexpand_more\nT\nTest Stawi Admin removed an image from the Library\nzz047c-test.png\nLibrary \u00b7 38m ago\nexpand_more\nT\nTes"
+ },
+ {
+  "check": "A2b the Area filter offers 'Library'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A3 a row expands (aria-expanded) to show details",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A4 Action filter: only removals, with Reset",
+  "ok": true,
+  "detail": "Studio Test Org\nchevron_right\nActivity\nActivity\n\nWho changed what across the organisation (Teams and the Library). Each event's own changes are on its Activity page.\n\nrefresh\nRefresh\nArea\nAll areas\nLi"
+ },
+ {
+  "check": "A5 Reset clears the filters",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A6 org admin: Activity loads (empty, as in the current layout: existing read rules) with no technical details",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A7 a failed read shows an error with Retry",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "A8 Retry loads the activity",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "A9 platform admin: technical details available",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P1 phone: no sideways scroll on /portal/assets",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P1 phone: no sideways scroll on /portal/activity-log",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout: Assets and Activity Log pages unchanged",
+  "ok": true,
+  "detail": "[]"
+ }
+]

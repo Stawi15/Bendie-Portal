@@ -37,3 +37,17 @@ Doc 17: "Teams becomes a tab: it only exists to group people."
 - **FR-B3** In Studio 2.0, Teams is a sortable table (Team with its description, Members) with the same actions as today: Create team, Manage members, Delete with confirmation. People who can't manage teams see the list and the same note as today.
 - **FR-B4** The People list, its actions, the spreadsheet import and the modals are unchanged.
 - **FR-B5** The current layout is unchanged.
+
+## 047c Library and Activity
+
+- **FR-C1** In Studio 2.0, `/portal/assets` is **Library**:
+  - today's shared images as a media grid, with upload, search by name, open the full image in a new tab, copy its link, and delete with confirmation;
+  - loading, empty, no-match and error-with-retry states.
+- **FR-C2** In Studio 2.0, `/portal/activity-log` is **Activity**:
+  - the same organisation log, area and action filters (with Reset), pages, expandable details, and platform-admin-only technical details;
+  - relative times with the full date on hover;
+  - loading, empty (with filters / without) and error-with-retry states.
+- **FR-C3** The reads, writes and rules are unchanged. The current layout is unchanged.
+- **Out of scope:**
+  - reusing speakers and contacts across events (Library growth; needs approval, doc 40 Q9);
+  - opening Activity from the header bell as a panel.

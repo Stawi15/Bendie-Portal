@@ -1,90 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { useOrganization } from '@/contexts/OrganizationContext';
-import { useAuth } from '@/contexts/AuthContext';
-import { useConfirm } from '@/contexts/ConfirmContext';
-import { supabase } from '@/lib/supabaseClient';
-import { uploadOrganizationAsset, deleteOrganizationAsset, type OrganizationAsset } from '@/lib/assetUpload';
-import toast from 'react-hot-toast';
-
-function formatSize(bytes: number | null): string {
-  if (!bytes) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+import { useShell } from '@/components/shell/ShellContext';
+import { useOrgAssets } from '@/lib/org/useOrgAssets';
+import { LibraryPageV2 } from '@/components/org/LibraryPageV2';
+import { formatSize } from '@/lib/org/format';
 
 export default function AssetsPage() {
-  const { organizationId, loading: orgLoading } = useOrganization();
-  const { user } = useAuth();
-  const confirm = useConfirm();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const [assets, setAssets] = useState<OrganizationAsset[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  const fetchAssets = async () => {
-    if (!organizationId) return;
-    setLoading(true);
-    const { data, error } = await supabase
-      .from('organization_assets')
-      .select('*')
-      .eq('organization_id', organizationId)
-      .order('created_at', { ascending: false });
-    if (error) toast.error('Failed to load assets');
-    else setAssets((data ?? []) as OrganizationAsset[]);
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    if (orgLoading) return;
-    fetchAssets();
-  }, [organizationId, orgLoading]);
-
-  const handleFiles = async (files: FileList | null) => {
-    if (!files || files.length === 0 || !organizationId) return;
-    setUploading(true);
-    let successCount = 0;
-    for (const file of Array.from(files)) {
-      const { error } = await uploadOrganizationAsset(organizationId, file, user?.id ?? null);
-      if (error) toast.error(`${file.name}: ${error}`);
-      else successCount++;
-    }
-    setUploading(false);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-    if (successCount > 0) {
-      toast.success(`Uploaded ${successCount} file${successCount > 1 ? 's' : ''}`);
-      fetchAssets();
-    }
-  };
-
-  const handleDelete = async (asset: OrganizationAsset) => {
-    const ok = await confirm({
-      title: 'Delete asset',
-      message: `Delete "${asset.name}"? This cannot be undone, and any Hero & Branding fields currently using this image will break.`,
-      confirmLabel: 'Delete',
-      destructive: true,
-    });
-    if (!ok) return;
-
-    setDeletingId(asset.id);
-    const { error } = await deleteOrganizationAsset(asset);
-    setDeletingId(null);
-
-    if (error) toast.error(error);
-    else {
-      toast.success('Asset deleted');
-      setAssets((prev) => prev.filter((a) => a.id !== asset.id));
-    }
-  };
-
-  const handleCopyUrl = async (url: string) => {
-    await navigator.clipboard.writeText(url);
-    toast.success('URL copied');
-  };
+  // Feature 047c: state and actions live in useOrgAssets (shared with the Studio 2.0 Library).
+  const lib = useOrgAssets();
+  const { shell } = useShell();
+  const { organizationId, orgLoading, fileInputRef, assets, loading, uploading, deletingId, handleFiles, handleDelete, handleCopyUrl } = lib;
+  if (shell === 'v2') return <LibraryPageV2 lib={lib} />;
 
   return (
     <div>
