@@ -1,0 +1,102 @@
+[
+ {
+  "check": "G1 default: on for the creator while the event isn't ready",
+  "ok": true,
+  "detail": "['ready_with_warnings', 'false']"
+ },
+ {
+  "check": "G2 on: steps replace the area menu, with progress and All pages",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "G3 steps in journey order, ending with Go-live check",
+  "ok": true,
+  "detail": "['Event details', 'App appearance', 'Speakers', 'Agenda', 'Attendees & access', 'Content', 'Go-live check']"
+ },
+ {
+  "check": "G4 Go-live agrees with the readiness API",
+  "ok": true,
+  "detail": "['ready_with_warnings', 'Go-live check: done']"
+ },
+ {
+  "check": "G5 the page shown (Event details) is the current step",
+  "ok": true,
+  "detail": "['check_circle\\nEvent details\\nDone']"
+ },
+ {
+  "check": "G6 a step opens its real page and becomes current",
+  "ok": true,
+  "detail": "['App appearance', '/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero', 'http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero']"
+ },
+ {
+  "check": "G7 moving to another page refreshes the checklist",
+  "ok": true,
+  "detail": "[2, 3]"
+ },
+ {
+  "check": "G8 choice remembered after reload (on)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "G9 All pages turns it off and brings the menu back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "G10 choice remembered after reload (off)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "G11 Overview readiness panel still loads",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "G12 on the Overview, Go-live check is current",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "G13 not the creator: off by default",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "G14 a failed read shows 'Couldn\u2019t load the checklist' with Try again",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "G15 Try again loads the steps",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P1 collapsed sidebar: no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P2 collapsed sidebar: steps show as icons with names",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P1 phone: no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout: no Guided build switch",
+  "ok": true,
+  "detail": ""
+ }
+]
