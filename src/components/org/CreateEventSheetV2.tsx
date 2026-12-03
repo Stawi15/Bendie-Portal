@@ -59,11 +59,10 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
     focusFirstIn(sheetRef.current);
   }, [m.pendingDraft === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Show every problem at once: the product here, the fields from handleSave's own checks
+  // (it sends nothing while a product is missing).
   const submit = () => {
-    if (m.bothEntitled && !m.productChoice) {
-      setProductError(true);
-      return;
-    }
+    setProductError(m.bothEntitled && !m.productChoice);
     void m.handleSave({ modulesSkipped: !modulesOpen });
   };
 
@@ -196,6 +195,8 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
                           type="button"
                           role="radio"
                           aria-checked={selected}
+                          aria-label={opt.label}
+                          aria-describedby={`ces-product-${opt.key}-desc`}
                           onClick={() => {
                             m.setProductChoice(opt.key);
                             setProductError(false);
@@ -207,7 +208,9 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
                           </span>
                           <span className="min-w-0">
                             <span className="block text-sm font-medium text-on-surface">{opt.label}</span>
-                            <span className="block text-xs text-on-surface-variant">{opt.desc}</span>
+                            <span id={`ces-product-${opt.key}-desc`} className="block text-xs text-on-surface-variant">
+                              {opt.desc}
+                            </span>
                           </span>
                         </button>
                       );
