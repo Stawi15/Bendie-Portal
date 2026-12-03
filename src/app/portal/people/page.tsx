@@ -301,7 +301,7 @@ export default function PeoplePage() {
               </button>
             </span>
           </div>
-          <div className="mb-3">
+          <div className="mb-3 flex">
             <DataTable.Search value={search} onChange={setSearch} placeholder="Search by name or email…" label="Search people" />
           </div>
         </>

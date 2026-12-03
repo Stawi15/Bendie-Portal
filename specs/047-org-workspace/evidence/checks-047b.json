@@ -10,6 +10,11 @@
   "detail": ""
  },
  {
+  "check": "T2b People search is the shared search field",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "check": "T3 sidebar: no separate Teams link",
   "ok": true,
   "detail": ""
@@ -23,6 +28,11 @@
   "check": "T5 breadcrumb People > Teams",
   "ok": true,
   "detail": ""
+ },
+ {
+  "check": "T5b People and Teams headings match",
+  "ok": true,
+  "detail": "['24px', '24px']"
  },
  {
   "check": "T6 create a team: it appears in the table with 0 members",

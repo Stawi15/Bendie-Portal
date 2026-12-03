@@ -92,7 +92,7 @@ export function TeamsPageV2({ admin }: { admin: TeamsAdmin }) {
         </DataTable.Empty>
       ) : (
         <>
-          <div className="mb-3">
+          <div className="mb-3 flex">
             <DataTable.Search value={search} onChange={setSearch} placeholder="Search teams…" label="Search teams" />
           </div>
           {shown.length === 0 ? (
