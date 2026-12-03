@@ -16,6 +16,7 @@ import toast from 'react-hot-toast';
 import { friendlyError } from '@/lib/userFacingError';
 import { useShell } from '@/components/shell/ShellContext';
 import { PeopleTabsV2 } from '@/components/org/PeopleTabsV2';
+import { DataTable } from '@/components/data/DataTable';
 
 type PersonCsvRow = {
   rowIndex: number;
@@ -275,37 +276,70 @@ export default function PeoplePage() {
   return (
     <div>
       {shell === 'v2' && <PeopleTabsV2 active="people" />}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-lg">
-        <div>
-          <h1 className="font-headline-lg text-headline-lg text-on-surface">People</h1>
-          <p className="text-body-md font-body-md text-on-surface-variant mt-1">
-            {loading ? 'Loading…' : `${total ?? 0} people, ${elevatedCount ?? 0} organisation admins`}
-          </p>
+      {shell === 'v2' ? (
+        // Feature 047b: the Studio 2.0 header, matching the Teams tab (same actions).
+        <>
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+            <div className="min-w-0">
+              <h1 className="font-headline-md text-headline-md text-on-surface">People</h1>
+              <p className="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                {loading ? 'Loading…' : `${total ?? 0} people, ${elevatedCount ?? 0} organisation admins`}
+              </p>
+            </div>
+            <span className="flex flex-wrap gap-2">
+              <button type="button" className="btn-secondary" onClick={() => setCsvOpen(true)}>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  upload_file
+                </span>
+                Import spreadsheet
+              </button>
+              <button type="button" className="btn-primary" onClick={() => setAddOpen(true)}>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  person_add
+                </span>
+                Add Person
+              </button>
+            </span>
+          </div>
+          <div className="mb-3">
+            <DataTable.Search value={search} onChange={setSearch} placeholder="Search by name or email…" label="Search people" />
+          </div>
+        </>
+      ) : (
+        <>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-lg">
+          <div>
+            <h1 className="font-headline-lg text-headline-lg text-on-surface">People</h1>
+            <p className="text-body-md font-body-md text-on-surface-variant mt-1">
+              {loading ? 'Loading…' : `${total ?? 0} people, ${elevatedCount ?? 0} organisation admins`}
+            </p>
+          </div>
+          <div className="flex gap-2 flex-shrink-0">
+            <button
+              onClick={() => setCsvOpen(true)}
+              className="border border-outline-variant text-on-surface font-label-md text-label-md px-4 py-2.5 rounded-xl hover:bg-surface-container-low transition-all flex items-center gap-2"
+            >
+              <span className="material-symbols-outlined text-[18px]">upload_file</span> Import spreadsheet
+            </button>
+            <button
+              onClick={() => setAddOpen(true)}
+              className="bg-primary text-white font-label-md text-label-md px-6 py-2.5 rounded-xl hover:opacity-90 active:scale-95 transition-all flex items-center gap-2"
+            >
+              <span className="material-symbols-outlined text-[18px]">person_add</span> Add Person
+            </button>
+          </div>
         </div>
-        <div className="flex gap-2 flex-shrink-0">
-          <button
-            onClick={() => setCsvOpen(true)}
-            className="border border-outline-variant text-on-surface font-label-md text-label-md px-4 py-2.5 rounded-xl hover:bg-surface-container-low transition-all flex items-center gap-2"
-          >
-            <span className="material-symbols-outlined text-[18px]">upload_file</span> Import spreadsheet
-          </button>
-          <button
-            onClick={() => setAddOpen(true)}
-            className="bg-primary text-white font-label-md text-label-md px-6 py-2.5 rounded-xl hover:opacity-90 active:scale-95 transition-all flex items-center gap-2"
-          >
-            <span className="material-symbols-outlined text-[18px]">person_add</span> Add Person
-          </button>
-        </div>
-      </div>
 
-      <div className="mb-md max-w-sm">
-        <input
-          className="input"
-          placeholder="Search by name or email..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+        <div className="mb-md max-w-sm">
+          <input
+            className="input"
+            placeholder="Search by name or email..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        </>
+      )}
 
       <OrgPeoplePanel
         people={filtered}
