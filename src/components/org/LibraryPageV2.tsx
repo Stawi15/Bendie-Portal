@@ -80,7 +80,12 @@ export function LibraryPageV2({ lib }: { lib: OrgAssets }) {
                   <button type="button" className={textBtn} onClick={() => handleCopyUrl(a.url)}>
                     Copy link<span className="sr-only"> to {a.name}</span>
                   </button>
-                  <button type="button" className={dangerBtn} onClick={() => handleDelete(a)} disabled={deletingId === a.id}>
+                  <button type="button" className={dangerBtn} onClick={() =>
+                      handleDelete(a, {
+                        title: 'Delete image',
+                        message: `Delete "${a.name}" from the Library? This can't be undone, and any event still using it (App appearance, News, Expo, Event photos) will show a missing image.`,
+                      })
+                    } disabled={deletingId === a.id}>
                     {deletingId === a.id ? 'Deleting…' : 'Delete'}
                     <span className="sr-only"> {a.name}</span>
                   </button>

@@ -233,3 +233,37 @@ export function summarizeChanges(entry: AuditEntry): ChangeRow[] {
     .filter(([field, v]) => !hidden.has(field) && typeof v !== 'object' && v !== headline)
     .map(([field, v]) => ({ field, label: fieldLabel(field), from: '', to: formatValue(v) }));
 }
+
+/**
+ * Feature 047c — Studio 2.0 calls organisation assets "the Library". Only these strings differ;
+ * every other table reads the same in both layouts.
+ */
+const STUDIO2_AREA_LABELS: Record<string, string> = { organization_assets: 'Library' };
+const STUDIO2_ACTION_PHRASES: Partial<Record<string, Partial<Record<AuditAction, string>>>> = {
+  organization_assets: { INSERT: 'added an image to the Library', UPDATE: 'updated a Library image', DELETE: 'removed an image from the Library' },
+};
+
+/** The area name for a table (filters and rows), in the current wording or Studio 2.0's. */
+export function areaLabel(table: string, studio2 = false): string {
+  return (studio2 ? STUDIO2_AREA_LABELS[table] : undefined) ?? TABLE_AREA_LABELS[table] ?? friendlyArea(table);
+}
+
+export type EntryText = { actorName: string; actionLine: string; headline: string | null; area: string };
+
+/**
+ * Feature 047c — what one activity row says ("{actor} {action}", the headline line and the
+ * area), shared by the current and Studio 2.0 Activity pages. Without `studio2` it is exactly
+ * what the current page showed.
+ */
+export function describeEntry(entry: AuditEntry, subjectNames: Record<string, string>, studio2 = false): EntryText {
+  const p = entry.profiles;
+  const actorName = p?.full_name ?? p?.email ?? 'Someone';
+  const subjectName = tableHasSubject(entry.table_name) ? subjectNames[extractSubjectId(entry) ?? ''] : undefined;
+  const studio2Phrase = studio2 ? STUDIO2_ACTION_PHRASES[entry.table_name]?.[entry.action] : undefined;
+  return {
+    actorName,
+    actionLine: studio2Phrase ?? describeAction(entry, subjectName),
+    headline: extractHeadline(entry),
+    area: studio2 ? areaLabel(entry.table_name, true) : friendlyArea(entry.table_name),
+  };
+}

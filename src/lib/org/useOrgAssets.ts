@@ -62,10 +62,11 @@ export function useOrgAssets() {
     }
   };
 
-  const handleDelete = async (asset: OrganizationAsset) => {
+  // 047c: `wording` lets Studio 2.0 use its own names; without it, the prompt is today's.
+  const handleDelete = async (asset: OrganizationAsset, wording?: { title: string; message: string }) => {
     const ok = await confirm({
-      title: 'Delete asset',
-      message: `Delete "${asset.name}"? This cannot be undone, and any Hero & Branding fields currently using this image will break.`,
+      title: wording?.title ?? 'Delete asset',
+      message: wording?.message ?? `Delete "${asset.name}"? This cannot be undone, and any Hero & Branding fields currently using this image will break.`,
       confirmLabel: 'Delete',
       destructive: true,
     });

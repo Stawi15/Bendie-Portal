@@ -9,10 +9,7 @@ import {
   type AuditAction,
   TABLE_AREA_LABELS,
   friendlyArea,
-  describeAction,
-  extractHeadline,
-  extractSubjectId,
-  tableHasSubject,
+  describeEntry,
   summarizeChanges,
 } from '@/lib/activityPresentation';
 
@@ -78,10 +75,8 @@ export default function OrganizationActivityLogPage() {
             {entries.map((entry) => {
               const p = entry.profiles;
               const isExpanded = expandedId === entry.id;
-              const actorName = p?.full_name ?? p?.email ?? 'Someone';
-              const subjectName = tableHasSubject(entry.table_name) ? subjectNames[extractSubjectId(entry) ?? ''] : undefined;
-              const actionLine = describeAction(entry, subjectName);
-              const headline = extractHeadline(entry);
+              // Feature 047c: the row's text comes from describeEntry (shared with Studio 2.0); same strings.
+              const { actorName, actionLine, headline } = describeEntry(entry, subjectNames);
               const changes = isExpanded ? summarizeChanges(entry) : [];
               const showTechnical = technicalOpenId === entry.id;
 

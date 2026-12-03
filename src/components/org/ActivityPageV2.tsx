@@ -3,7 +3,7 @@
 import { DataTable } from '@/components/data/DataTable';
 import { Avatar } from '@/components/portal/Avatar';
 import { formatRelativeTime } from '@/lib/formatRelativeTime';
-import { TABLE_AREA_LABELS, friendlyArea, describeAction, extractHeadline, extractSubjectId, tableHasSubject, summarizeChanges } from '@/lib/activityPresentation';
+import { areaLabel, describeEntry, summarizeChanges } from '@/lib/activityPresentation';
 import type { OrgActivityLog } from '@/lib/org/useOrgActivityLog';
 
 /*
@@ -49,7 +49,7 @@ export function ActivityPageV2({ log }: { log: OrgActivityLog }) {
             setTableFilter(v || 'all');
             setPage(0);
           }}
-          options={tables.map((t) => ({ value: t, label: TABLE_AREA_LABELS[t] ?? friendlyArea(t) }))}
+          options={tables.map((t) => ({ value: t, label: areaLabel(t, true) }))}
         />
         <DataTable.Filter
           label="Action"
@@ -91,9 +91,7 @@ export function ActivityPageV2({ log }: { log: OrgActivityLog }) {
             {entries.map((entry) => {
               const p = entry.profiles;
               const isExpanded = expandedId === entry.id;
-              const actorName = p?.full_name ?? p?.email ?? 'Someone';
-              const subjectName = tableHasSubject(entry.table_name) ? subjectNames[extractSubjectId(entry) ?? ''] : undefined;
-              const headline = extractHeadline(entry);
+              const { actorName, actionLine, headline, area } = describeEntry(entry, subjectNames, true);
               const changes = isExpanded ? summarizeChanges(entry) : [];
               const showTechnical = technicalOpenId === entry.id;
               const detailsId = `activity-${entry.id}`;
@@ -109,11 +107,11 @@ export function ActivityPageV2({ log }: { log: OrgActivityLog }) {
                     <Avatar name={p?.full_name} email={p?.email} avatarUrl={p?.avatar_url} size={32} />
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm text-on-surface">
-                        <span className="font-semibold">{actorName}</span> {describeAction(entry, subjectName)}
+                        <span className="font-semibold">{actorName}</span> {actionLine}
                       </span>
                       {headline && <span className="block text-sm text-on-surface-variant truncate mt-0.5">{headline}</span>}
                       <span className="block text-xs text-on-surface-variant mt-1">
-                        {friendlyArea(entry.table_name)} ·{' '}
+                        {area} ·{' '}
                         <time dateTime={entry.created_at} title={new Date(entry.created_at).toLocaleString()}>
                           {formatRelativeTime(entry.created_at)}
                         </time>
