@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import { ReadinessBadge } from '@/components/readiness/ReadinessBadge';
-import { AREA_LABELS, type ReadinessReport, type RuleResult } from '@/lib/readiness/types';
+import { AREA_LABELS, type RuleResult } from '@/lib/readiness/types';
+import { useEventReadiness } from '@/lib/readiness/useEventReadiness';
 
 /*
  * Feature 034 — an event's readiness report (Studio 2.0 Overview): the headline,
@@ -81,30 +81,8 @@ function Group({ title, eventId, results, collapsed = false, showWhy = true }: {
 }
 
 export function ReadinessPanel({ eventId }: { eventId: string }) {
-  const [report, setReport] = useState<ReadinessReport | null>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
-
-  const load = useCallback(
-    async (signal?: AbortSignal) => {
-      setState('loading');
-      try {
-        const res = await fetch(`/api/events/${eventId}/readiness`, { signal, cache: 'no-store' });
-        if (!res.ok) throw new Error(String(res.status));
-        setReport((await res.json()) as ReadinessReport);
-        setState('ready');
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') return;
-        setState('error');
-      }
-    },
-    [eventId]
-  );
-
-  useEffect(() => {
-    const c = new AbortController();
-    void load(c.signal);
-    return () => c.abort();
-  }, [load]);
+  // Feature 048a: the read lives in useEventReadiness (shared with the guided-build checklist).
+  const { report, state, load } = useEventReadiness(eventId);
 
   if (state === 'loading' && !report)
     return (

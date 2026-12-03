@@ -6,6 +6,8 @@ import { ContextStrip } from '@/components/shell/ContextStrip';
 import { SHELL_ITEM, SHELL_ITEM_ACTIVE, SHELL_ITEM_IDLE } from '@/components/shell/OrgSidebar';
 import { groupSectionsByArea, v2ActiveKey, v2ExtraSection, v2Sections } from '@/lib/eventAreas';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
+import { useGuidedBuild } from '@/lib/guided/useGuidedBuild';
+import { GuidedBackToSteps, GuidedSteps, GuidedSwitch } from '@/components/shell/GuidedBuild';
 
 /*
  * Feature 030 — Studio 2.0 event sidebar (spec US1): six areas, each listing
@@ -59,6 +61,8 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
   // Feature 041: a Studio 2.0-only page (Everyone) opens its own area too.
   const currentArea = activeSection?.area ?? v2ExtraSection(activeSectionKey)?.area ?? null;
 
+  // Feature 048a: Guided build (steps from readiness) can replace the area menu.
+  const guided = useGuidedBuild(ws);
   // The current area starts open; others open on demand (and stay open while you move around).
   const [expanded, setExpanded] = useState<Set<string>>(
     () => new Set(currentArea ? [currentArea] : [])
@@ -82,13 +86,16 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
         <div className="shell-expanded-only px-1">
           <ContextStrip ws={ws} />
         </div>
+        {navSettled && <GuidedSwitch g={guided} />}
       </div>
 
       <nav
         aria-label="Event"
         className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar p-3"
       >
-        {!navSettled ? (
+        {navSettled && guided.showSteps ? (
+          <GuidedSteps g={guided} eventId={eventId} />
+        ) : !navSettled ? (
           // Stable placeholder while availability resolves, never a list that changes under you.
           <div className="space-y-2" aria-busy="true" aria-label="Loading event pages">
             {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -96,59 +103,62 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
             ))}
           </div>
         ) : (
-          <ul className="space-y-0.5">
-            {areas.map((group) => {
-              const open = expanded.has(group.area);
-              const isCurrent = group.area === currentArea;
-              const listId = `shell-area-${group.area}`;
-              return (
-                <li key={group.area}>
-                  <button
-                    type="button"
-                    onClick={() => toggle(group.area)}
-                    aria-expanded={open}
-                    aria-controls={listId}
-                    title={group.label}
-                    className={`${SHELL_ITEM} w-full text-left ${isCurrent ? 'text-on-surface font-semibold' : SHELL_ITEM_IDLE}`}
-                  >
-                    <span
-                      className={`material-symbols-outlined text-[20px] flex-shrink-0 ${isCurrent ? 'text-primary' : ''}`}
-                      aria-hidden="true"
+          <>
+            {guided.on && <GuidedBackToSteps g={guided} />}
+            <ul className="space-y-0.5">
+              {areas.map((group) => {
+                const open = expanded.has(group.area);
+                const isCurrent = group.area === currentArea;
+                const listId = `shell-area-${group.area}`;
+                return (
+                  <li key={group.area}>
+                    <button
+                      type="button"
+                      onClick={() => toggle(group.area)}
+                      aria-expanded={open}
+                      aria-controls={listId}
+                      title={group.label}
+                      className={`${SHELL_ITEM} w-full text-left ${isCurrent ? 'text-on-surface font-semibold' : SHELL_ITEM_IDLE}`}
                     >
-                      {group.icon}
-                    </span>
-                    <span className="shell-label truncate flex-1">{group.label}</span>
-                    {isCurrent && <span className="sr-only">(current area)</span>}
-                    <span
-                      className={`shell-label material-symbols-outlined text-[18px] transition-transform duration-motion-fast ${open ? 'rotate-180' : ''}`}
-                      aria-hidden="true"
-                    >
-                      expand_more
-                    </span>
-                  </button>
-                  {open && (
-                    <ul id={listId} className="shell-expanded-only mt-0.5 mb-1 space-y-0.5">
-                      {group.sections.map((section) => {
-                        const active = section.key === v2ActiveKey(activeSectionKey);
-                        return (
-                          <li key={section.key}>
-                            <Link
-                              href={sectionHref(section)}
-                              aria-current={active ? 'page' : undefined}
-                              className={`${SHELL_ITEM} pl-11 ${active ? SHELL_ITEM_ACTIVE : SHELL_ITEM_IDLE}`}
-                            >
-                              <span className="truncate">{section.label}</span>
-                              {section.product === 'planner' && PLANNER_TAG}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                      <span
+                        className={`material-symbols-outlined text-[20px] flex-shrink-0 ${isCurrent ? 'text-primary' : ''}`}
+                        aria-hidden="true"
+                      >
+                        {group.icon}
+                      </span>
+                      <span className="shell-label truncate flex-1">{group.label}</span>
+                      {isCurrent && <span className="sr-only">(current area)</span>}
+                      <span
+                        className={`shell-label material-symbols-outlined text-[18px] transition-transform duration-motion-fast ${open ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      >
+                        expand_more
+                      </span>
+                    </button>
+                    {open && (
+                      <ul id={listId} className="shell-expanded-only mt-0.5 mb-1 space-y-0.5">
+                        {group.sections.map((section) => {
+                          const active = section.key === v2ActiveKey(activeSectionKey);
+                          return (
+                            <li key={section.key}>
+                              <Link
+                                href={sectionHref(section)}
+                                aria-current={active ? 'page' : undefined}
+                                className={`${SHELL_ITEM} pl-11 ${active ? SHELL_ITEM_ACTIVE : SHELL_ITEM_IDLE}`}
+                              >
+                                <span className="truncate">{section.label}</span>
+                                {section.product === 'planner' && PLANNER_TAG}
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </nav>
 
