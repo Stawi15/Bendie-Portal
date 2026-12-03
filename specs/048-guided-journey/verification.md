@@ -47,3 +47,28 @@ Walk-through rerun, median Studio 2.0 event page (047c → 048a → 048a fixed):
 - event staff: 2.4 s → 2.4 s → **2.1 s**.
 
 The remaining differences are pages captured mid-load.
+
+# Verification: 048b Create sheet
+
+Test environment. **No event was created:** the browser checks answer `POST /api/events/create` themselves, pointing at the existing Summit, because 048b doesn't change the server's create step. The app can't delete events, so a real create would leave a permanent test event.
+
+## Static (2026-12-03)
+- tsc and lint clean; vitest 271/271; `next build` passes (worktree).
+- `CreateEventModal` keeps all of its state and logic. The only logic change is `handleSave`'s optional `{ modulesSkipped }`; the current layout's button now calls `handleSave()` explicitly.
+
+## Browser (`evidence/checks-048b.json`): 17/17
+- **The sheet:** "New event" opens it with name, when and products; location and modules are collapsed; focus starts inside it.
+- **Validation:** an empty name, no product, and an end before the start each show an inline message, and nothing is sent. All problems show at once.
+- **Drafts:** Escape closes and keeps the draft; reopening offers Continue / Discard; Continue restores what was typed; the draft is cleared after creating.
+- **What's sent:** name, dates, time zone, products and a duplicate-protection key, with no modules (every module shown). With More options: the location, both products, the chosen modules, and a fresh key.
+- **After creating:** it lands on the Overview with Guided build on.
+- No page errors. Phone width: the sheet fills the screen, no sideways scroll. The current layout keeps the 4-step dialog.
+
+Found and fixed during checks:
+- The product options' names ran label and description together ("BendieThe attendee…"). Each is now named by its label, with the description linked.
+- With no product chosen, Create showed only the product message. It now shows every problem at once.
+
+Note: the Events page pre-selects its product context (Feature 006 hint, unchanged). The Home passes none.
+
+## Walk-through (~6 min per layout), against 048a
+2 differences per layout, all pages captured mid-load. The provider move (ShellProvider around CreateEventProvider) changed nothing visible.
