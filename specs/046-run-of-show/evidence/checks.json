@@ -1,0 +1,92 @@
+[
+ {
+  "check": "R1 sidebar: Run of show (current); Planner Agenda / Production folded in",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R2 agenda item added through the side panel; labelled Agenda",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R3 one day, time order: Sound check (08:30) before Keynote (09:00)",
+  "ok": true,
+  "detail": "['ZZ046 Sound check', 'ZZ046 Sound check', 'ZZ046 Mic team', 'ZZ046 Mic team', 'ZZ046 Keynote', 'ZZ046 Keynote']"
+ },
+ {
+  "check": "R4 the parallel session is nested under its parent (and the agenda item is not)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R5 notes show 'Internal notes'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R5b editing a parallel session shows its parent (the data-loss fix)",
+  "ok": true,
+  "detail": "ZZ046 Sound check"
+ },
+ {
+  "check": "R6 layer filter: Agenda only",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R6b Production only",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R7 search keeps the parent of a matching track",
+  "ok": true,
+  "detail": "[1, 1, 0]"
+ },
+ {
+  "check": "R8 an entry opens in the side panel with ?entry=",
+  "ok": true,
+  "detail": "http://localhost:3448/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/run-of-show?product=planner&entry=agenda%3A13"
+ },
+ {
+  "check": "R9 a refresh reopens it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R10 closing clears the address",
+  "ok": true,
+  "detail": "http://localhost:3448/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/run-of-show?product=planner"
+ },
+ {
+  "check": "R11 the Production page still opens (shared logic) and the breadcrumb says Run of show",
+  "ok": true,
+  "detail": "dashboard\nOverview\nexpand_more\ntune\nSetup\nexpand_more\ncalendar_month\nProgramme\n(current area)\nexpand_more\nSpeakers\nAgend"
+ },
+ {
+  "check": "C nothing left (API)",
+  "ok": true,
+  "detail": "[200, 200, 0]"
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "V1 current layout: Agenda page adds through its dialog (shared logic)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V2 current layout: and deletes (shared logic)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V3 current layout: Production page loads",
+  "ok": true,
+  "detail": ""
+ }
+]
