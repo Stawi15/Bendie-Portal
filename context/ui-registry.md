@@ -545,6 +545,8 @@ Last updated: 2026-12-03
 
 **Pattern notes:** drag is an enhancement; every move has a button. Keep text on its own line in narrow columns.
 
+**Run of show (046):** day sections (`bg-surface-container-lowest border rounded-ui-lg p-3`, heading `text-sm font-semibold`); rows `flex gap-3 px-3 py-2.5 rounded-ui-md`, time column `w-[92px] tabular-nums`; layer tags Agenda = StatusBadge.Info, Production = `bg-product-planner-bg text-product-planner-fg` pill; parallel tracks nested `ml-6 border-l-2 border-outline-variant pl-3`; "Internal notes" = StatusBadge.Warning `lock`; open row `bg-primary/5 ring-1 ring-primary/30`.
+
 ---
 
 ## Not Yet Captured
