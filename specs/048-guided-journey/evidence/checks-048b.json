@@ -35,6 +35,11 @@
   "detail": ""
  },
  {
+  "check": "C7b focus goes back to the button that opened it",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "check": "C8 reopening offers the draft (Continue / Discard)",
   "ok": true,
   "detail": ""
@@ -47,7 +52,7 @@
  {
   "check": "C10 sends name, dates, time zone, products; no modules (every module shown)",
   "ok": true,
-  "detail": "{'idempotencyKey': 'fe75cf8d-bd77-4431-ae8a-d5ccf1400177', 'organizationId': '5e5e0000-0000-4000-8000-000000000001', 'name': 'ZZ048b Sheet test', 'location': None, 'startsAt': '2027-03-10', 'endsAt': '2027-03-12', 'timeZone': 'Africa/Nairobi', 'products': ['bendie']}"
+  "detail": "{'idempotencyKey': '0b429aff-b2d8-4000-817d-ccc6233618e1', 'organizationId': '5e5e0000-0000-4000-8000-000000000001', 'name': 'ZZ048b Sheet test', 'location': None, 'startsAt': '2027-03-10', 'endsAt': '2027-03-12', 'timeZone': 'Africa/Nairobi', 'products': ['bendie']}"
  },
  {
   "check": "C11 lands on the Overview with Guided build on",
@@ -67,12 +72,22 @@
  {
   "check": "C14 with modules chosen: location, both products and the modules are sent",
   "ok": true,
-  "detail": "{'idempotencyKey': 'c16d2384-f0bf-41b1-86cd-f849adfaefac', 'organizationId': '5e5e0000-0000-4000-8000-000000000001', 'name': 'ZZ048b Modules', 'location': 'Nairobi', 'startsAt': None, 'endsAt': None, 'timeZone': 'Africa/Nairobi', 'products': ['bendie', 'planner'], 'modules': ['facilitators', 'activi"
+  "detail": "{'idempotencyKey': '834638e8-a3c7-4d57-9834-be4b2398b795', 'organizationId': '5e5e0000-0000-4000-8000-000000000001', 'name': 'ZZ048b Modules', 'location': 'Nairobi', 'startsAt': None, 'endsAt': None, 'timeZone': 'Africa/Nairobi', 'products': ['bendie', 'planner'], 'modules': ['facilitators', 'activi"
  },
  {
   "check": "E0 no page errors",
   "ok": true,
   "detail": "[]"
+ },
+ {
+  "check": "E1 real create: lands on the new event's Overview with Guided build on",
+  "ok": true,
+  "detail": "['26902bc5-fc2c-4298-b980-267e6ab8b519', []]"
+ },
+ {
+  "check": "E2 test-only clean-up removed the event it created",
+  "ok": true,
+  "detail": "['26902bc5-fc2c-4298-b980-267e6ab8b519']"
  },
  {
   "check": "P1 phone: the sheet fills the screen, no sideways scroll",

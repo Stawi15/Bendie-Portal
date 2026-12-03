@@ -72,3 +72,23 @@ Note: the Events page pre-selects its product context (Feature 006 hint, unchang
 
 ## Walk-through (~6 min per layout), against 048a
 2 differences per layout, all pages captured mid-load. The provider move (ShellProvider around CreateEventProvider) changed nothing visible.
+
+## 048b review fixes
+1. **One sheet behaviour.** RightPanel.Portal's focus-in, focus-return and Escape handling moved verbatim into `useSheetBehaviour` (`src/components/shell/RightPanel.tsx`); the only change is `ref` added to its effect dependencies. The create sheet uses it, so it now also:
+   - returns focus to the button that opened it;
+   - leaves Escape to any dialog open above it.
+2. **End-to-end create with a test-only clean-up.** `docs/bendie-revamp/tools/cleanup_test_event.py` deletes events a check created. It refuses unless:
+   - the environment is the test project;
+   - the name starts with "ZZ" and the event was created in the last 24 h;
+   - the event uses Bendie only.
+   - **Found on the way:** deleting an event directly fails (23503). The content-audit trigger logs each cascaded child row against the event being deleted. The tool therefore deletes the event's own rows first, then the event, and checks it's gone. This is probably also why the app has no event delete.
+   - The first attempt left "ZZ048b E2E create" behind. The fixed tool removed it, along with its members, products and audit rows.
+
+Rerun: 20/20. New checks:
+- C7b: focus goes back to "New event";
+- E1: a real Bendie-only create lands on the new event's Overview with Guided build on;
+- E2: the clean-up removes it.
+
+Afterwards the test database had no ZZ events and no orphaned audit rows.
+
+Walk-through rerun: current layout, no differences; Studio 2.0, one page captured mid-load.
