@@ -15,3 +15,9 @@ Constitution v2.0.0: ✅ brownfield (v1 untouched; shared logic lifted verbatim)
 - `src/components/org/TeamsPageV2.tsx`: DataTable; reuses CreateTeamModal and TeamMembersModal.
 - `people/page.tsx`: renders the tabs in v2 above today's content. `teams/page.tsx`: v2 → TeamsPageV2.
 - `OrgSidebar.tsx` (v2 only): drop the Teams child; People is active on `/portal/teams`.
+
+## 047c
+- `src/lib/org/useOrgAssets.ts` and `src/lib/org/useOrgActivityLog.ts`: the pages' state and reads, lifted verbatim. The one addition to each is `loadFailed`, so Studio 2.0 can show an error; the current pages ignore it.
+- `src/lib/org/format.ts`: `formatSize`, moved verbatim.
+- `src/components/org/LibraryPageV2.tsx` uses MediaGrid (037). `src/components/org/ActivityPageV2.tsx` uses DataTable.Filter, Loading, Error and Empty.
+- The routes switch on `useShell().shell`.
