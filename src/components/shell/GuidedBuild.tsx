@@ -8,7 +8,8 @@ import type { GuidedBuild } from '@/lib/guided/useGuidedBuild';
  * Feature 048a — Guided build in the Studio 2.0 event sidebar (doc 19; developer decision
  * 2026-12-03: in the sidebar, not a third column). The switch sits in the sidebar header; when
  * on, the steps replace the area menu. Each step opens the real page and nothing is blocked.
- * "All pages" turns guided build off. Steps come from the event's readiness (lib/guided/steps).
+ * "All pages" shows the normal menu for now (with a way back) without changing the setting.
+ * Steps come from the event's readiness (lib/guided/steps).
  */
 
 export function GuidedSwitch({ g }: { g: GuidedBuild }) {
@@ -37,7 +38,7 @@ export function GuidedSwitch({ g }: { g: GuidedBuild }) {
 export function GuidedSteps({ g, eventId }: { g: GuidedBuild; eventId: string }) {
   const done = g.steps.filter((s) => s.done).length;
   const allPages = (
-    <button type="button" onClick={() => g.setOn(false)} title="All pages" className={`${SHELL_ITEM} w-full text-left ${SHELL_ITEM_IDLE}`}>
+    <button type="button" onClick={() => g.setPeek(true)} title="All pages" className={`${SHELL_ITEM} w-full text-left ${SHELL_ITEM_IDLE}`}>
       <span className="material-symbols-outlined text-[20px] flex-shrink-0" aria-hidden="true">
         menu
       </span>
@@ -119,5 +120,17 @@ export function GuidedSteps({ g, eventId }: { g: GuidedBuild; eventId: string })
       </ol>
       {allPages}
     </div>
+  );
+}
+
+/** Shown above the normal menu while guided build is on but "All pages" is open. */
+export function GuidedBackToSteps({ g }: { g: GuidedBuild }) {
+  return (
+    <button type="button" onClick={() => g.setPeek(false)} title="Guided build steps" className={`${SHELL_ITEM} w-full text-left mb-1 text-primary hover:bg-primary/5`}>
+      <span className="material-symbols-outlined text-[20px] flex-shrink-0" aria-hidden="true">
+        checklist
+      </span>
+      <span className="shell-label truncate">Guided build steps</span>
+    </button>
   );
 }
