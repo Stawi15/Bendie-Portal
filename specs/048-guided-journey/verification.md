@@ -28,3 +28,22 @@ Test environment only; no data was changed. The switch is stored in the browser.
   - 30 pages gained the walk-through's `error_text` flag. It matches the blocking step's icon, whose name is "error" in the icon font, so the flag is test noise.
   - Event details (the first event page after sign-in) was captured mid-load at 17 s.
 - **Timing (median event page):** platform admin 3.7 s → 4.2 s, org admin 4.9 s → 5.2 s, event staff unchanged. The extra time is the readiness read on each page change. For a Planner event it includes the slow Planner reads (see the review).
+
+## 048a review fixes
+1. **Speed:**
+   - The checklist refreshes 1.5 s after a page change, so the page's own data loads first. It skips the refresh if the checklist refreshed less than 5 s ago.
+   - A pending refresh survives effect re-runs.
+   - The creator's default is kept in the browser session, so later page loads don't read readiness just to decide it.
+   - Switching on makes one read instead of two.
+2. **"All pages"** shows the normal menu without changing the setting. "Guided build steps" goes back to the checklist.
+
+Rerun: 22/22 (new checks: G16, no readiness read on reload for the creator's default; G9/G9b, All pages and back).
+- **Test-script note:** with Playwright's synchronous API, request events are delivered only during a Playwright call. G7 now waits with `wait_for_timeout`.
+- **Measured:** the refresh fires about 1.5–2 s after the page change.
+
+Walk-through rerun, median Studio 2.0 event page (047c → 048a → 048a fixed):
+- platform admin: 3.7 s → 4.2 s → **3.2 s**;
+- org admin: 4.9 s → 5.2 s → **4.8 s**;
+- event staff: 2.4 s → 2.4 s → **2.1 s**.
+
+The remaining differences are pages captured mid-load.

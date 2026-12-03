@@ -5,6 +5,11 @@
   "detail": "['ready_with_warnings', 'false']"
  },
  {
+  "check": "G16 creator's default is remembered for the session (no readiness read on reload)",
+  "ok": true,
+  "detail": "[2, 2]"
+ },
+ {
   "check": "G2 on: steps replace the area menu, with progress and All pages",
   "ok": true,
   "detail": ""
@@ -30,9 +35,9 @@
   "detail": "['App appearance', '/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero', 'http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero']"
  },
  {
-  "check": "G7 moving to another page refreshes the checklist",
+  "check": "G7 moving to another page refreshes the checklist (after the page's own load)",
   "ok": true,
-  "detail": "[2, 3]"
+  "detail": "[3, 4]"
  },
  {
   "check": "G8 choice remembered after reload (on)",
@@ -40,7 +45,12 @@
   "detail": ""
  },
  {
-  "check": "G9 All pages turns it off and brings the menu back",
+  "check": "G9 All pages shows the menu and keeps the setting on, with a way back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "G9b Guided build steps returns to the checklist",
   "ok": true,
   "detail": ""
  },
