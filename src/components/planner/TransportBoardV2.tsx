@@ -186,19 +186,31 @@ export function PlannerTransportBoardV2({ movements, canManage, busyId, onEditMo
                                     setDragging(null);
                                     setOverVehicle(null);
                                   }}
-                                  className={`flex items-center gap-1 rounded-ui-sm bg-surface-container-lowest border px-2 py-1 text-xs ${hit ? 'border-primary ring-1 ring-primary/30' : 'border-outline-variant'} ${
+                                  className={`flex flex-col rounded-ui-sm bg-surface-container-lowest border px-2 py-1 text-xs ${hit ? 'border-primary ring-1 ring-primary/30' : 'border-outline-variant'} ${
                                     canDrag ? 'cursor-grab active:cursor-grabbing' : ''
                                   } ${moving === a.id ? 'opacity-50' : ''}`}
                                 >
-                                  {canDrag && (
-                                    <span className="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">
-                                      drag_indicator
+                                  {/* Two lines, so the name never gets squeezed out by the badge and actions in a narrow column. */}
+                                  <span className="flex items-center gap-1 min-w-0">
+                                    {canDrag && (
+                                      <span className="material-symbols-outlined text-[16px] text-on-surface-variant flex-shrink-0" aria-hidden="true">
+                                        drag_indicator
+                                      </span>
+                                    )}
+                                    <span className="min-w-0 flex-1 truncate font-medium text-on-surface" title={a.passengerName}>
+                                      {a.passengerName}
                                     </span>
-                                  )}
-                                  <span className="min-w-0 flex-1 truncate text-on-surface">{a.passengerName}</span>
-                                  {a.boarded && <StatusBadge.Done icon="check">Boarded</StatusBadge.Done>}
+                                    {a.boarded && (
+                                      <span className="inline-flex items-center gap-0.5 text-[11px] text-status-done-fg flex-shrink-0">
+                                        <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                                          check_circle
+                                        </span>
+                                        Boarded
+                                      </span>
+                                    )}
+                                  </span>
                                   {canManage && (
-                                    <span className="flex">
+                                    <span className="flex justify-end -mr-1">
                                       <button type="button" className="h-7 px-1.5 rounded-ui-sm text-[11px] font-medium text-primary hover:bg-primary/5" onClick={() => onMove(a)} disabled={busyId === a.id || moving === a.id}>
                                         Move…<span className="sr-only"> {a.passengerName}</span>
                                       </button>
