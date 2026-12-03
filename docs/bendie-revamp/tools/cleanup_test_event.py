@@ -8,10 +8,13 @@ they made. Guards (it refuses, and deletes nothing, unless all hold):
   - .env.test.local points at the Bendie TEST project (never production);
   - each event's name starts with "ZZ" (test naming) and it was created in the last 24 hours;
   - each event uses Bendie only (no Planner link, so nothing is left in the Planner project).
-Everything tied to an event is removed with it or unlinked by the database (ON DELETE CASCADE /
-SET NULL). Uses the test service-role key from .env.test.local; never prints it.
+Order matters: the content-audit trigger logs changes to an event's rows into
+event_content_audit_log (which references the event). Deleting the event directly cascades to
+those rows, whose audit inserts then fail (23503). So the tool first deletes the event's own rows
+(their audit entries reference an event that still exists), then the event, which cascades to the
+audit rows. Uses the test service-role key from .env.test.local; never prints it.
 """
-import json, re, sys, urllib.request
+import json, re, sys, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -41,6 +44,16 @@ def _req(url, key, method="GET", path=""):
         return json.loads(body)
 
 
+# Tables that reference events.id with ON DELETE CASCADE (from pg_constraint, 2026-12-03), deleted
+# first. event_content_audit_log is left to cascade with the event.
+CHILD_TABLES = [
+    "event_members", "event_products", "event_creation_requests", "event_planner_links", "event_interest_options",
+    "event_push_notifications", "event_user_access_codes", "attendee_travel_details", "emergency_images",
+    "engagement_notification_log", "excursions", "excursion_categories", "expo_spaces", "info_content", "news_items",
+    "planner_permission_audit_log", "event_player_number_counters", "photo_game_entries", "photo_game_prompts", "connect_hands",
+]
+
+
 def delete_test_events(event_ids):
     """Deletes each guarded test event; returns the ids deleted. Raises on a guard failure."""
     url, key = _env()
@@ -62,7 +75,15 @@ def delete_test_events(event_ids):
         products = {p["product_key"] for p in _req(url, key, path=f"event_products?event_id=eq.{eid}&select=product_key")}
         if products - {"bendie"}:
             raise ValueError(f"refusing {eid}: uses {sorted(products)}")
+        for table in CHILD_TABLES:
+            try:
+                _req(url, key, method="DELETE", path=f"{table}?event_id=eq.{eid}")
+            except urllib.error.HTTPError as e:
+                if e.code not in (400, 404):  # a table without event_id / not exposed: nothing of this event's there
+                    raise
         _req(url, key, method="DELETE", path=f"events?id=eq.{eid}")
+        if _req(url, key, path=f"events?id=eq.{eid}&select=id"):
+            raise RuntimeError(f"{eid} still exists after delete")
         deleted.append(eid)
     return deleted
 
