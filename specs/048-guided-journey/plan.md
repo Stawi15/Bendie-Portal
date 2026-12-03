@@ -22,3 +22,9 @@
 - After the read-back, Studio 2.0 stores Guided build "on" for the new event (`guidedStorageKey`).
 - `PRODUCT_OPTIONS` moved to `src/lib/createEventOptions.ts`, so the sheet and the dialog don't import each other.
 - `PortalShell`: ShellProvider now wraps CreateEventProvider.
+
+## 048c
+- `src/lib/export/table.ts`: `safeCell`, `sanitizeTable`, `exportFileName`, `downloadTable`. CSV reuses `downloadCsv`; Excel uses a dynamic `exceljs` import (already a dependency); `downloadBlob` is now exported from csvImport.
+- `src/lib/export/lists.ts`: pure builders `attendeesTable`, `speakersTable`, `sessionsTable` and `travelTable`, plus `loadTravelRows` (the event's travel rows and attendee names). Unit-tested.
+- `src/components/data/ExportButton.tsx`: a disclosure with Excel and CSV.
+- Wired into SpeakersPageV2, AgendaPageV2, and the members and attendee-travel pages (Studio 2.0 only; the current layout's markup is unchanged).

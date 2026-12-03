@@ -8,3 +8,7 @@
 - [X] T005 Provider order fix; `handleSave` option; product options shared
 - [X] T006 `CreateEventSheetV2`; land with Guided build on
 - [X] T007 Browser checks, walk-through
+## 048c Export
+- [X] T008 Export library + tests
+- [X] T009 ExportButton on Speakers, Agenda, Attendees, Travel (v2)
+- [X] T010 Browser checks, walk-through

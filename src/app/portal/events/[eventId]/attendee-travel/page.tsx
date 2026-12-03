@@ -9,6 +9,9 @@ import { useConfirm } from '@/contexts/ConfirmContext';
 import { useEvent } from '@/contexts/EventContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { SectionHeader } from '@/components/portal/SectionHeader';
+import { useShell } from '@/components/shell/ShellContext';
+import { ExportButton } from '@/components/data/ExportButton';
+import { loadTravelRows, travelTable } from '@/lib/export/lists';
 import { FormModal } from '@/components/portal/FormModal';
 import { isProductAvailableForEvent } from '@/lib/eventAuth';
 import { markTravelJourneyStarted, consumeTravelJourneyReturnFlag } from '@/lib/travelReturnContext';
@@ -62,6 +65,7 @@ export default function AttendeeTravelPage() {
   const router = useRouter();
   const confirm = useConfirm();
   const { currentEvent } = useEvent();
+  const { shell } = useShell();
   // The pull endpoint (/api/admin/planner-pull-travel) only authorises platform admins;
   // others are told who can do it instead of being offered a button that always fails.
   const { isGlobalAdmin } = useAuth();
@@ -217,9 +221,24 @@ export default function AttendeeTravelPage() {
 
   return (
     <div>
-      <div className="mb-4">
-        <SectionHeader sectionKey="attendee-travel" desc="Flight and ground-transfer details, organiser-entered per attendee" />
-      </div>
+      {shell === 'v2' ? (
+        // Feature 048c: Studio 2.0 adds a read-only export of every attendee's travel.
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <SectionHeader sectionKey="attendee-travel" desc="Flight and ground-transfer details, organiser-entered per attendee" />
+          <ExportButton
+            list="Travel"
+            eventName={currentEvent?.name}
+            getTable={async () => {
+              const { rows, names } = await loadTravelRows(supabase, eventId);
+              return travelTable(rows, names);
+            }}
+          />
+        </div>
+      ) : (
+        <div className="mb-4">
+          <SectionHeader sectionKey="attendee-travel" desc="Flight and ground-transfer details, organiser-entered per attendee" />
+        </div>
+      )}
 
       {/* Part B — Both-Product Travel Journey guidance (Feature 016). Never
           rendered for a Bendie-only or Planner-only event — `isBothProduct`
