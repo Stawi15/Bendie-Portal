@@ -10,10 +10,18 @@ type HomeEvent = { id: string; name: string; status: string | null; starts_at: s
 export type ProductFilter = 'all' | 'bendie' | 'planner';
 export type EventProducts = Record<string, { bendie: boolean; planner: boolean }>;
 
-const isCurrent = (e: HomeEvent, now: Date) => {
+/**
+ * Current = not completed or archived, and not already over by its dates. A draft keeps
+ * the lifecycle "draft" whatever its dates, so a finished draft would otherwise stay
+ * current forever, and a future draft would never be "coming up".
+ */
+export function isCurrentEvent(e: HomeEvent, now = new Date()): boolean {
   const l = deriveEventLifecycle({ status: e.status ?? 'draft', starts_at: e.starts_at, ends_at: e.ends_at } as never, now);
-  return l !== 'completed' && l !== 'archived';
-};
+  if (l === 'completed' || l === 'archived') return false;
+  const end = e.ends_at ?? e.starts_at;
+  return !end || new Date(end).getTime() >= now.getTime();
+}
+const isCurrent = isCurrentEvent;
 const startMs = (e: HomeEvent) => (e.starts_at ? new Date(e.starts_at).getTime() : Number.POSITIVE_INFINITY);
 
 export function matchesProduct(eventId: string, products: EventProducts, filter: ProductFilter): boolean {
@@ -32,13 +40,10 @@ export function needsAttention<E extends HomeEvent>(events: E[], summaries: Reco
     .sort((a, b) => b.blocking - a.blocking || startMs(a.event) - startMs(b.event));
 }
 
-/** Upcoming and active events by start date (undated last). */
+/** Current events (including drafts) by start date, undated last. */
 export function comingUp<E extends HomeEvent>(events: E[], limit = 5, now = new Date()): E[] {
   return events
-    .filter((e) => {
-      const l = deriveEventLifecycle({ status: e.status ?? 'draft', starts_at: e.starts_at, ends_at: e.ends_at } as never, now);
-      return l === 'upcoming' || l === 'active';
-    })
+    .filter((e) => isCurrent(e, now))
     .sort((a, b) => startMs(a) - startMs(b))
     .slice(0, limit);
 }

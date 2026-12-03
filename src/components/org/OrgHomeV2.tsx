@@ -11,7 +11,7 @@ import { useOrgEvents } from '@/lib/useOrgEvents';
 import { useOrgPeople } from '@/lib/useOrgPeople';
 import { useReadinessSummary } from '@/lib/useReadinessSummary';
 import { useOrgActivity } from '@/lib/org/useOrgActivity';
-import { comingUp, matchesProduct, needsAttention, type EventProducts, type ProductFilter } from '@/lib/org/home';
+import { comingUp, isCurrentEvent, matchesProduct, needsAttention, type EventProducts, type ProductFilter } from '@/lib/org/home';
 import { deriveEventLifecycle } from '@/lib/eventLifecycle';
 import { DataTable } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
@@ -80,7 +80,7 @@ export function OrgHomeV2({ initialProduct = 'all' }: { initialProduct?: Product
 
   const shown = useMemo(() => events.filter((e) => matchesProduct(e.id, products, filter)), [events, products, filter]);
   const currentIds = useMemo(
-    () => events.filter((e) => !['completed', 'archived'].includes(deriveEventLifecycle(e))).map((e) => e.id),
+    () => events.filter((e) => isCurrentEvent(e)).map((e) => e.id),
     [events]
   );
   const summaries = useReadinessSummary(currentIds);
@@ -90,7 +90,8 @@ export function OrgHomeV2({ initialProduct = 'all' }: { initialProduct?: Product
 
   const both = entitlement.status === 'ready' && entitlement.available.bendie && entitlement.available.planner;
   const activeCount = shown.filter((e) => deriveEventLifecycle(e) === 'active').length;
-  const upcomingCount = shown.filter((e) => deriveEventLifecycle(e) === 'upcoming').length;
+  // Drafts with future dates count too (organisers plan them before publishing).
+  const upcomingCount = shown.filter((e) => isCurrentEvent(e) && deriveEventLifecycle(e) !== 'active').length;
   const greetingName = (profile?.full_name ?? profile?.email ?? '').split(' ')[0] || 'there';
   const hour = new Date().getHours();
   const timeOfDay = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';

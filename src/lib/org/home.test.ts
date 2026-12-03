@@ -23,6 +23,11 @@ describe('org home (047a)', () => {
     expect(comingUp(events, 5, now).map((e) => e.id)).toEqual(['live', 'soon', 'later']);
     expect(comingUp(events, 1, now).map((e) => e.id)).toEqual(['live']);
   });
+  it('drafts count by their dates: a finished draft is not current, a future draft is coming up', () => {
+    const drafts = [ev('oldDraft', 'draft', '2026-11-26T08:00:00Z', '2026-11-28T18:00:00Z'), ev('newDraft', 'draft', '2027-03-10T08:00:00Z', '2027-03-11T18:00:00Z')];
+    expect(comingUp(drafts, 5, now).map((e) => e.id)).toEqual(['newDraft']);
+    expect(needsAttention(drafts, { oldDraft: s('oldDraft', 1, 0), newDraft: s('newDraft', 0, 1) }, now).map((r) => r.event.id)).toEqual(['newDraft']);
+  });
   it('product filter', () => {
     const products = { soon: { bendie: true, planner: false } };
     expect(matchesProduct('soon', products, 'bendie')).toBe(true);
