@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useProductEntitlement } from '@/contexts/AvailableProductsContext';
 import { resolveDefaultProduct } from '@/lib/productNavigation';
 import { PortalLoadingSkeleton, PortalEntitlementError } from '@/components/portal/PortalLoadingSkeleton';
+import { useShell } from '@/components/shell/ShellContext';
+import { OrgHomeV2 } from '@/components/org/OrgHomeV2';
 
 /**
  * Feature 006 (FR-055/FR-056): the legacy, pre-Feature-006 organization
@@ -21,13 +23,18 @@ import { PortalLoadingSkeleton, PortalEntitlementError } from '@/components/port
 export default function PortalRootPage() {
   const router = useRouter();
   const entitlement = useProductEntitlement();
+  // Feature 047a: Studio 2.0 has one Home (no per-product redirect).
+  const { shell } = useShell();
+  const hasProduct = entitlement.status === 'ready' && !!resolveDefaultProduct(entitlement.available);
 
   useEffect(() => {
     if (entitlement.status !== 'ready') return;
+    if (shell === 'v2' && hasProduct) return;
     const resolved = resolveDefaultProduct(entitlement.available);
     router.replace(resolved ? `/portal/${resolved}` : '/portal/no-product');
-  }, [entitlement, router]);
+  }, [entitlement, router, shell, hasProduct]);
 
   if (entitlement.status === 'error') return <PortalEntitlementError />;
+  if (shell === 'v2' && hasProduct) return <OrgHomeV2 />;
   return <PortalLoadingSkeleton />;
 }

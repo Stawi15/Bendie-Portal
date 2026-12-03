@@ -4,25 +4,22 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { supabase } from '@/lib/supabaseClient';
-import { emailsForUnnamed } from '@/lib/profileContacts';
 import { useOrgEvents } from '@/lib/useOrgEvents';
 import { useOrgPeople } from '@/lib/useOrgPeople';
-import { formatAuditAction } from '@/lib/portalLabels';
 import { deriveEventLifecycle } from '@/lib/eventLifecycle';
-import { formatRelativeTime } from '@/lib/formatRelativeTime';
 import { MetricCard } from '@/components/portal/MetricCard';
 import { EventsOverviewPanel } from '@/components/portal/EventsOverviewPanel';
 import { OrgPeoplePanel } from '@/components/portal/OrgPeoplePanel';
 import { NextMilestoneCard } from '@/components/portal/NextMilestoneCard';
 import { NeedsAttentionCard, type AttentionItem } from '@/components/portal/NeedsAttentionCard';
-import { RecentActivityCard, type ActivityEntry } from '@/components/portal/RecentActivityCard';
+import { RecentActivityCard } from '@/components/portal/RecentActivityCard';
+import { useOrgActivity } from '@/lib/org/useOrgActivity';
 import { QuickActionsCard } from '@/components/portal/QuickActionsCard';
 import { useCreateEvent } from '@/contexts/CreateEventContext';
 import { AddPersonModal } from '@/components/portal/AddPersonModal';
 import type { ProductKey } from '@/lib/productNavigation';
 
 
-const ACTIVITY_DOT_CLASSES = ['bg-primary', 'bg-secondary', 'bg-surface-container-high'];
 
 /**
  * Product-filtered organization home (Feature 006), reused by
@@ -50,8 +47,6 @@ export function OrganizationHome({ product }: { product: ProductKey }) {
   const [attentionItems, setAttentionItems] = useState<AttentionItem[]>([]);
   const [attentionLoading, setAttentionLoading] = useState(true);
 
-  const [activityEntries, setActivityEntries] = useState<ActivityEntry[]>([]);
-  const [activityLoading, setActivityLoading] = useState(true);
 
   // Feature 016 (create-path pass): the canonical creation flow + permission check live in CreateEventProvider.
   const { canCreateEvent, openCreateEvent, subscribeEventCreated } = useCreateEvent();
@@ -206,64 +201,8 @@ export function OrganizationHome({ product }: { product: ProductKey }) {
     };
   }, [events, eventsLoading, product]);
 
-  // Recent activity across this product's events.
-  useEffect(() => {
-    if (eventsLoading) return;
-    const eventIds = events.map((e) => e.id);
-    if (eventIds.length === 0) {
-      setActivityEntries([]);
-      setActivityLoading(false);
-      return;
-    }
-    let cancelled = false;
-
-    (async () => {
-      setActivityLoading(true);
-      const { data, error } = await supabase
-        .from('event_content_audit_log')
-        .select('id, table_name, action, created_at, actor_user_id, profiles:actor_user_id(full_name)')
-        .in('event_id', eventIds)
-        .order('created_at', { ascending: false })
-        .limit(5);
-
-      if (cancelled) return;
-      if (error) {
-        // Audit log table may not exist yet in every environment — fail quiet.
-        if (error.code !== 'PGRST116' && error.code !== 'PGRST205') console.error(error);
-        setActivityEntries([]);
-        setActivityLoading(false);
-        return;
-      }
-
-      type LogRow = {
-        id: string;
-        table_name: string;
-        action: 'INSERT' | 'UPDATE' | 'DELETE';
-        created_at: string;
-        actor_user_id: string | null;
-        profiles: { full_name: string | null } | null;
-      };
-      const logRows = (data as unknown as LogRow[]) ?? [];
-      // Feature 027 (C1): an unnamed actor's email via get_profile_contact (Bendie's rule applies).
-      const actorEmails = await emailsForUnnamed(supabase, logRows.map((r) => ({ id: r.actor_user_id, fullName: r.profiles?.full_name })));
-      if (cancelled) return;
-
-      setActivityEntries(
-        logRows.map((row, i) => ({
-          id: row.id,
-          actorName: row.profiles?.full_name ?? (row.actor_user_id ? actorEmails.get(row.actor_user_id) : undefined) ?? 'Someone',
-          description: formatAuditAction(row.table_name, row.action),
-          timestamp: formatRelativeTime(row.created_at),
-          dotClass: ACTIVITY_DOT_CLASSES[i % ACTIVITY_DOT_CLASSES.length],
-        }))
-      );
-      setActivityLoading(false);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [events, eventsLoading]);
+  // Recent activity across this product's events (Feature 047: shared with the Studio 2.0 Home).
+  const { activityEntries, activityLoading } = useOrgActivity(events, eventsLoading);
 
   // Navigation pass (016 continuation 4) — same canonical `deriveEventLifecycle`
   // helper `EventsOverviewPanel`'s tabs now use, replacing this file's own
