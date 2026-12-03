@@ -6,6 +6,7 @@ import { ModulePicker } from '@/components/portal/ModulePicker';
 import { PRODUCT_OPTIONS, type ProductChoice } from '@/lib/createEventOptions';
 import { formatRelativeTime } from '@/lib/formatRelativeTime';
 import { focusFirstIn, trapTab } from '@/components/shell/focusTrap';
+import { useSheetBehaviour } from '@/components/shell/RightPanel';
 import type { ModuleProduct } from '@/lib/eventModules';
 
 /*
@@ -13,7 +14,8 @@ import type { ModuleProduct } from '@/lib/eventModules';
  * (name; dates and time zone; products when the organisation has both). Location and modules are
  * optional and collapsed; unopened modules mean "every module shown" (today's "Skip for now"),
  * so readiness adapts later. All state and the create call are CreateEventModal's (drafts on
- * this device, entitlements, idempotency, read-back); this is only its Studio 2.0 view.
+ * this device, entitlements, idempotency, read-back); this is only its Studio 2.0 view. Focus and
+ * Escape come from useSheetBehaviour, shared with the shell's side panel.
  */
 
 type Form = { name: string; location: string; starts_at: string; ends_at: string; timezone: string };
@@ -55,9 +57,12 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
     if (m.modules.length) setModulesOpen(true);
   }, [m.form.location, m.modules.length]);
 
+  // After "Continue" on a draft, the buttons that had focus are gone: start at the first field.
+  const hadDraft = useRef(!!m.pendingDraft);
   useEffect(() => {
-    focusFirstIn(sheetRef.current);
-  }, [m.pendingDraft === null]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (hadDraft.current && !m.pendingDraft) focusFirstIn(sheetRef.current);
+    hadDraft.current = !!m.pendingDraft;
+  }, [m.pendingDraft]);
 
   // Show every problem at once: the product here, the fields from handleSave's own checks
   // (it sends nothing while a product is missing).
@@ -70,21 +75,18 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
     if (!m.saving) m.handleClose();
   };
 
+  // 048b review: the same focus and Escape behaviour as the shell's side panel (useSheetBehaviour).
+  useSheetBehaviour(true, sheetRef, close);
+
   return (
     <div className="fixed inset-0 z-50" role="presentation">
-      <div className="absolute inset-0 bg-on-surface/40" onClick={close} aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/40" onClick={close} aria-hidden="true" />
       <div
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ces-title"
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.stopPropagation();
-            close();
-          }
-          trapTab(e, sheetRef.current);
-        }}
+        onKeyDown={(e) => trapTab(e, sheetRef.current)}
         className="absolute inset-y-0 right-0 w-full sm:w-[480px] flex flex-col bg-surface-container-lowest shadow-elev-3 motion-safe:animate-[shell-sheet-in_300ms_cubic-bezier(0.32,0.72,0,1)]"
       >
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-outline-variant">
