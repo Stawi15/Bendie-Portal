@@ -9,6 +9,6 @@
 - [X] T006 `PeopleTabsV2`, `TeamsPageV2`, routes, sidebar
 - [X] T007 Browser checks, walk-through
 ## 047c Library + Activity
-- [ ] T008 `useOrgAssets`, `useOrgActivityLog` lifted from the pages
-- [ ] T009 `LibraryPageV2`, `ActivityPageV2`, routes
-- [ ] T010 Browser checks, walk-through
+- [X] T008 `useOrgAssets`, `useOrgActivityLog` lifted from the pages
+- [X] T009 `LibraryPageV2`, `ActivityPageV2`, routes
+- [X] T010 Browser checks, walk-through

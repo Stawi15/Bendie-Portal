@@ -72,3 +72,42 @@ Test-script notes:
 3. **Search fields on both tabs keep the standard 18 rem width.** They had stretched across the page; found from the screenshot.
 
 Rerun: 15/15 (two new checks: People uses the shared search field, and the People and Teams headings match). People search filters, and there's no sideways scrolling at phone width (`evidence/people.png`). The test database has no ZZ047 teams afterwards.
+
+# Verification: 047c Library and Activity
+
+Test environment only. One test image (`zz047c-test.png`) was uploaded and deleted through the app. Afterwards the test database had no organisation assets and no `org-assets` storage files (checked).
+
+## Static (2026-12-03)
+- tsc clean; vitest 260/260; `next build` passes (worktree).
+- Lint: two warnings that moved with the code (the `<img>` in the current Assets page; the `fetchAssets` effect dependency).
+- **The lifts are verbatim:** `useOrgAssets` and `useOrgActivityLog` match the pages' original lines. The only additions are `loadFailed` (state plus one line setting it). `formatSize` was moved unchanged.
+
+## Browser (`evidence/checks-047c.json`): 23/23
+- **Library (platform admin):**
+  - heading, with Library active in the sidebar;
+  - empty state;
+  - upload shows the image in the grid;
+  - Copy link copies the image's URL;
+  - opening an image shows it in a new tab;
+  - search, including "No images match";
+  - delete with confirmation;
+  - a failed read (faked 500) shows an error, and Retry recovers.
+- **Activity:**
+  - entries, including the upload and delete just made;
+  - a row expands (`aria-expanded`);
+  - the Action filter shows only removals, and Reset clears it;
+  - a failed read shows an error, and Retry recovers;
+  - technical details are platform-admin only.
+- No page errors; no sideways scrolling at phone width on either page; the current layout's Assets and Activity Log pages are unchanged.
+
+## Found during checks: existing access rules (not changed; for the developer)
+On the test database, `organization_assets` and the `org-assets` storage bucket let only **platform admins** see, add or delete images. `organization_audit_log` is readable only by platform admins. So for an **org admin**, in both layouts:
+- the Library is always empty;
+- Upload fails (storage 400);
+- Activity says "No activity yet", even after they change teams.
+
+These rules aren't in the repo's migrations, so their intent is unclear.
+
+## Walk-through (~6 min per layout), against 047b
+- **v2:** only the intended change. `/portal/assets` → "Library" and `/portal/activity-log` → "Activity" for each role.
+- **v1:** one difference, the intermittent "TypeError: Failed to fetch" on `/portal` (org admin this time), on a page 047c doesn't touch. It has now appeared in two runs in a row (event staff in 047b) and needs a closer look.
