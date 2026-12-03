@@ -10,12 +10,32 @@
   "detail": "['studio-test-summit-2027-speakers-2026-12-03.csv', 9, ['Name', 'Email', 'Job title', 'Organisation', 'Role', 'Group', 'Expertise', 'LinkedIn', 'Bio', 'App profile']]"
  },
  {
+  "check": "X9 CSV starts with a UTF-8 byte-order mark (Excel on Windows shows accents)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "X10 filtered list: Export offers Shown (default) / All; Shown exports only the rows on screen",
+  "ok": true,
+  "detail": "['Shown (1)', 2]"
+ },
+ {
+  "check": "X11 choosing All exports every speaker",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "check": "X3 the choices close with Escape and focus returns to Export",
   "ok": true,
   "detail": ""
  },
  {
-  "check": "X4 Agenda to CSV: every session, local 'YYYY-MM-DD HH:MM' times, in start order",
+  "check": "X4b Agenda opens on one day: the default 'Shown' exports that day's sessions",
+  "ok": true,
+  "detail": "['Shown (6)', 7]"
+ },
+ {
+  "check": "X4 Agenda to CSV with All: every session, local 'YYYY-MM-DD HH:MM' times, in start order",
   "ok": true,
   "detail": "[11, ['2027-03-10 08:00', '2027-03-10 09:00', '2027-03-10 10:15']]"
  },

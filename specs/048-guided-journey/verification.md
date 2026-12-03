@@ -119,3 +119,15 @@ Expected counts come from the test database: Summit 8 speakers, 10 sessions, 32 
 ## Walk-through (~6 min per layout), against 048b
 - **Studio 2.0:** no differences.
 - **Current layout:** one page captured mid-load.
+
+## 048c review fixes
+2. **Export what's on screen.** When the list is filtered (search, filters, or the Agenda's day chips), the Export choices start with "Shown (N)" (the default) or "All (M)". Without a filter it's the whole list, as before. Travel has no list filter, so it stays whole-list. This is on Speakers, Agenda and Attendees.
+3. **CSV byte-order mark.** Exported CSVs start with a UTF-8 byte-order mark (`toCsv`), so Excel on Windows shows accented names correctly. Other CSV downloads in the app are unchanged. Unit test: vitest 277.
+
+Rerun: 16/16. New checks:
+- X9: the file starts with EF BB BF;
+- X10: a speaker search offers Shown/All, and Shown exports only the matching rows;
+- X11: All exports every speaker;
+- X4b: the Agenda opens on one day and the default "Shown" exports that day's 6 sessions, while All gives all 10.
+
+Afterwards the test database had 0 travel rows and no ZZ events. Not re-walked: the change is confined to the Export choices, which the walk-through doesn't open.
