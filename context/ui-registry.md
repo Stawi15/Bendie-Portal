@@ -546,6 +546,7 @@ Last updated: 2026-12-03
 **Pattern notes:** drag is an enhancement; every move has a button. Keep text on its own line in narrow columns.
 
 **Run of show (046):** day sections (`bg-surface-container-lowest border rounded-ui-lg p-3`, heading `text-sm font-semibold`); rows `flex gap-3 px-3 py-2.5 rounded-ui-md`, time column `w-[92px] tabular-nums`; layer tags Agenda = StatusBadge.Info, Production = `bg-product-planner-bg text-product-planner-fg` pill; parallel tracks nested `ml-6 border-l-2 border-outline-variant pl-3`; "Internal notes" = StatusBadge.Warning `lock`; open row `bg-primary/5 ring-1 ring-primary/30`.
+**Org Home (047a):** metric tiles `bg-surface-container-lowest border border-outline-variant rounded-ui-lg px-4 py-3`, icon `text-[22px] text-primary`, value `text-xl font-semibold tabular-nums`; sections same card with `h2 text-sm font-semibold px-4 pt-3 pb-2`; rows `border-t border-outline-variant px-4 py-2.5 hover:bg-surface-container-low/60`; product tags = `product-*-bg/fg` pills `text-[11px]`; readiness = StatusBadge (Blocking / Warning / Done); product filter = FilterTabs.
 
 ---
 

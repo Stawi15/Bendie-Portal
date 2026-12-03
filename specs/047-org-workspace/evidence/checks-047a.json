@@ -1,0 +1,52 @@
+[
+ {
+  "check": "H1 /portal shows the one Home (no product redirect)",
+  "ok": true,
+  "detail": "http://localhost:3450/portal"
+ },
+ {
+  "check": "H2 Needs attention agrees with the readiness API for the Summit",
+  "ok": true,
+  "detail": "[{'eventId': '5e5e0000-0000-4000-8000-0000000000e1', 'headline': 'ready_with_warnings', 'blocking': 0, 'warnings': 1}, 'Needs attention\\nStudio Test Summit 2027\\nMar 10, 2027\\nBendie\\nwarning\\n1 warning']"
+ },
+ {
+  "check": "H3 Coming up lists the (draft) Summit; the finished tester event is in neither list",
+  "ok": true,
+  "detail": "['Coming up\\nAll events\\nStudio Test Summit 2027\\nMar 10, 2027\\nBendie\\nwarning\\nWarnings', 'Needs attention\\nStudio Test Summit 2027\\nMar 10, 2027\\nBendie\\nwarning\\n1 warning']"
+ },
+ {
+  "check": "H4 product filter: Bendie Planner hides the Bendie-only Summit",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H5 a row opens the event",
+  "ok": true,
+  "detail": "['/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard', 'http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard']"
+ },
+ {
+  "check": "H6 /portal/planner shows the Home with Planner preselected",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "P1 phone: no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "R1 event staff: Home loads (same reads, same rules)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "V1 current layout: /portal still redirects to a product home",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/bendie"
+ }
+]
