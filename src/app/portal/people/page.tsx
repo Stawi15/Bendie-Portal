@@ -14,6 +14,8 @@ import { supabase } from '@/lib/supabaseClient';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import toast from 'react-hot-toast';
 import { friendlyError } from '@/lib/userFacingError';
+import { useShell } from '@/components/shell/ShellContext';
+import { PeopleTabsV2 } from '@/components/org/PeopleTabsV2';
 
 type PersonCsvRow = {
   rowIndex: number;
@@ -43,6 +45,8 @@ export default function PeoplePage() {
   const { people, total, elevatedCount, loading, refetch } = useOrgPeople(organizationId, orgLoading);
   const { events } = useOrgEvents(organizationId, orgLoading);
   const confirm = useConfirm();
+  // Feature 047b: in Studio 2.0, People and Teams are tabs of one area.
+  const { shell } = useShell();
   const [addOpen, setAddOpen] = useState(false);
   const [csvOpen, setCsvOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -270,6 +274,7 @@ export default function PeoplePage() {
 
   return (
     <div>
+      {shell === 'v2' && <PeopleTabsV2 active="people" />}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-lg">
         <div>
           <h1 className="font-headline-lg text-headline-lg text-on-surface">People</h1>

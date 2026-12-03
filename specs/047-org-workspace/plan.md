@@ -8,3 +8,10 @@
 | 047b / 047c | People + Teams tab; Library + Activity |
 
 Constitution v2.0.0: ✅ brownfield (v1 untouched; shared logic lifted verbatim) · ✅ no DB/API change · ✅ readiness from the server · ✅ tokens.
+
+## 047b
+- `src/components/org/PeopleTabsV2.tsx`: link tabs (`nav`, `aria-current="page"`), styled like FilterTabs.
+- `src/lib/org/useTeamsAdmin.ts`: "can manage teams" check and delete, lifted verbatim from `teams/page.tsx` and used by both layouts.
+- `src/components/org/TeamsPageV2.tsx`: DataTable; reuses CreateTeamModal and TeamMembersModal.
+- `people/page.tsx`: renders the tabs in v2 above today's content. `teams/page.tsx`: v2 → TeamsPageV2.
+- `OrgSidebar.tsx` (v2 only): drop the Teams child; People is active on `/portal/teams`.
