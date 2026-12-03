@@ -111,3 +111,21 @@ These rules aren't in the repo's migrations, so their intent is unclear.
 ## Walk-through (~6 min per layout), against 047b
 - **v2:** only the intended change. `/portal/assets` → "Library" and `/portal/activity-log` → "Activity" for each role.
 - **v1:** one difference, the intermittent "TypeError: Failed to fetch" on `/portal` (org admin this time), on a page 047c doesn't touch. It has now appeared in two runs in a row (event staff in 047b) and needs a closer look.
+
+## 047c review fixes
+1. **Studio 2.0 says "Library" everywhere:** Activity rows ("added an image to the Library"), the Area filter, and the Library's delete prompt. The prompt now names App appearance, News, Expo and Event photos instead of "Hero & Branding". The current layout's wording is unchanged (unit tests pin it).
+2. **One shared row description:** both Activity pages build a row's text with `describeEntry` in `src/lib/activityPresentation.ts` (3 new unit tests; vitest 263/263).
+4. **The intermittent "TypeError: Failed to fetch" on `/portal` came from the test, not the app.**
+   - After sign-in, the page the app lands on checks the user with Supabase (`GET auth/v1/user`). The walk-through's `login()` returned as soon as the address contained `/portal`, and the next `goto` cancelled that check.
+   - Supabase's auth library logs a cancelled request itself (`console.error`). The walk-through clears its error list at the start of each visit, so the error was counted against the next page (`/portal`).
+   - Measured: 18 of 36 sign-ins reproduced it, and in all 18 the cancelled `auth/v1/user` was the cause, logged on the page being left.
+   - `login()` now waits for the landing page to settle: 0 of 36.
+   - In the app itself, moving between pages doesn't cancel requests this way.
+
+Rerun: 25/25 (two new checks: the Library wording in Activity and the Area filter, and the delete prompt's names). The test database has no assets or storage files left.
+
+Walk-through rerun (fixed tool): **no "Failed to fetch" in either layout** (0 of 252 visits each). The other differences:
+- the greeting's time of day;
+- one page captured mid-load in the current layout (Tester › Files for the org admin, which 047c doesn't touch).
+
+Still open for the developer (finding 3): Library and Activity are platform-admin only in the database.

@@ -17,12 +17,12 @@
  {
   "check": "L4 Copy link puts the image URL on the clipboard",
   "ok": true,
-  "detail": "https://baqivpboykobrqlxxoph.supabase.co/storage/v1/object/public/org-assets/5e5e0000-0000-4000-8000-000000000001/3dad52"
+  "detail": "https://baqivpboykobrqlxxoph.supabase.co/storage/v1/object/public/org-assets/5e5e0000-0000-4000-8000-000000000001/3f7da7"
  },
  {
   "check": "L5 opening an image shows it in a new tab",
   "ok": true,
-  "detail": "https://baqivpboykobrqlxxoph.supabase.co/storage/v1/object/public/org-assets/5e5e0000-0000-4000-8000-000000000001/3dad52"
+  "detail": "https://baqivpboykobrqlxxoph.supabase.co/storage/v1/object/public/org-assets/5e5e0000-0000-4000-8000-000000000001/3f7da7"
  },
  {
   "check": "L6 search with no match shows 'No images match'",
@@ -33,6 +33,11 @@
   "check": "L7 search by name finds it",
   "ok": true,
   "detail": ""
+ },
+ {
+  "check": "L8a delete prompt uses today's names (Library, App appearance), not Hero & Branding",
+  "ok": true,
+  "detail": "Delete image\n\nDelete \"zz047c-test.png\" from the Library? This can't be undone, and any event still using it (App appearance, News, Expo, Event photos) will show a missing image.\n\nCancel\nDelete"
  },
  {
   "check": "L8 delete (with confirmation) removes it",
@@ -55,9 +60,14 @@
   "detail": ""
  },
  {
-  "check": "A2 the upload and delete just made are logged",
+  "check": "A2 the upload and delete just made are logged, in Library wording",
   "ok": true,
-  "detail": "T\nTest Stawi Admin removed an asset\nzz047c-test.png\nAssets \u00b7 Just now\nexpand_more\nT\nTest Stawi Admin uploaded an asset\nzz047c-test.png\nAssets \u00b7 Just now\nexpand_more\nT\nTest Stawi Admin removed an asset\nzz047c-test.png\nAssets \u00b7 2m ago\nexpand_more\nT\nTest Stawi Admin uploaded an asset\nzz047c-test.png\nAs"
+  "detail": "T\nTest Stawi Admin removed an image from the Library\nzz047c-test.png\nLibrary \u00b7 Just now\nexpand_more\nT\nTest Stawi Admin added an image to the Library\nzz047c-test.png\nLibrary \u00b7 Just now\nexpand_more\nT\nTest Stawi Admin removed an image from the Library\nzz047c-test.png\nLibrary \u00b7 38m ago\nexpand_more\nT\nTes"
+ },
+ {
+  "check": "A2b the Area filter offers 'Library'",
+  "ok": true,
+  "detail": ""
  },
  {
   "check": "A3 a row expands (aria-expanded) to show details",
@@ -67,7 +77,7 @@
  {
   "check": "A4 Action filter: only removals, with Reset",
   "ok": true,
-  "detail": "Studio Test Org\nchevron_right\nActivity\nActivity\n\nWho changed what across the organisation (Teams and the Library). Each event's own changes are on its Activity page.\n\nrefresh\nRefresh\nArea\nAll areas\nAs"
+  "detail": "Studio Test Org\nchevron_right\nActivity\nActivity\n\nWho changed what across the organisation (Teams and the Library). Each event's own changes are on its Activity page.\n\nrefresh\nRefresh\nArea\nAll areas\nLi"
  },
  {
   "check": "A5 Reset clears the filters",
