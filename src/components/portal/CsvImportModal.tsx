@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useContext, useState, useRef } from 'react';
 import toast from 'react-hot-toast';
 import {
   type ColumnSpec,
@@ -25,6 +25,9 @@ import {
 import { knownErrorMessage } from '@/lib/userFacingError';
 import { DismissibleTip } from '@/components/portal/DismissibleTip';
 import { useConfirm } from '@/contexts/ConfirmContext';
+import { OrganizationContext } from '@/contexts/OrganizationContext';
+import { useShell } from '@/components/shell/ShellContext';
+import { readDocument, useDocumentImportAvailable, type DocumentReadResult } from '@/lib/ai/useDocumentImport';
 
 // `notice` (Feature 017): an optional note on a row that WAS imported, e.g. a value the importer had to limit.
 type ImportOutcome = { rowIndex: number; success: boolean; error?: string; notice?: string };
@@ -104,7 +107,10 @@ function readableImportError(message: string | undefined): string {
   return message;
 }
 /** Feature 016 Data Entry UX pass — the two ways a batch of rows can enter this same modal. Both converge on the identical `ParsedCsv` shape immediately, so every downstream step (`parseRow`, preview, `runWithConcurrency` import) is 100% shared, never duplicated per source. */
-type SourceMode = 'file' | 'paste';
+type SourceMode = 'file' | 'paste' | 'document';
+
+/** Feature 055 — `people.csv` → "people" (the items an import window adds, in plain words). */
+const itemWords = (templateFilename: string) => fileStem(templateFilename).replace(/[-_]+/g, ' ').replace(/\btemplate\b/gi, '').replace(/\s+/g, ' ').trim() || 'items';
 
 export function CsvImportModal<T>({
   open,
@@ -144,6 +150,16 @@ export function CsvImportModal<T>({
   const [importMode, setImportMode] = useState<ImportMode>('add');
   const [replaceOutcome, setReplaceOutcome] = useState<ReplaceOutcome>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // Feature 055 — "Read a document" (Studio 2.0 with the organisation's Copilot on).
+  const { shell } = useShell();
+  const organizationId = useContext(OrganizationContext)?.organizationId ?? null;
+  const documentAvailable = useDocumentImportAvailable(organizationId, open && shell === 'v2');
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docText, setDocText] = useState('');
+  const [docReading, setDocReading] = useState(false);
+  const [docError, setDocError] = useState<string | null>(null);
+  const [docResult, setDocResult] = useState<DocumentReadResult | null>(null);
+  const docInputRef = useRef<HTMLInputElement>(null);
 
   if (!open) return null;
 
@@ -168,6 +184,12 @@ export function CsvImportModal<T>({
     setImportMode('add');
     setReplaceOutcome(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    setDocFile(null);
+    setDocText('');
+    setDocReading(false);
+    setDocError(null);
+    setDocResult(null);
+    if (docInputRef.current) docInputRef.current.value = '';
   };
 
   const handleClose = () => {
@@ -250,6 +272,36 @@ export function CsvImportModal<T>({
     }
   };
 
+  /**
+   * Feature 055 — the document's rows arrive in the template's own columns, so they go straight
+   * to the same preview, checks and import as any other source (no matching step).
+   */
+  const handleReadDocument = async () => {
+    if (!organizationId || docReading || (!docFile && !docText.trim())) return;
+    setDocReading(true);
+    setDocError(null);
+    const eventId = window.location.pathname.match(/\/portal\/events\/([0-9a-f-]{36})/i)?.[1] ?? null;
+    const out = await readDocument(
+      organizationId,
+      docFile ? { file: docFile } : { text: docText },
+      { columns, example: sampleRows[0], itemLabel: itemWords(templateFilename), screen: itemWords(templateFilename), eventId }
+    );
+    setDocReading(false);
+    if (!out.ok) {
+      setDocError(out.message);
+      return;
+    }
+    const r = out.result;
+    setSheets([]);
+    setSourceHeaders(r.headers);
+    setSourceRows(r.rows);
+    setSourceRowNumbers(r.rows.map((_, i) => i + 1));
+    setMappings(columns.map((c) => ({ targetKey: c.key, sourceHeader: r.headers.includes(c.key) ? c.key : null, confidence: 'exact' as const })));
+    setUsedMapping(false);
+    setDocResult(r);
+    applyParsedRows(r.headers, r.rows);
+  };
+
   // Feature 023 — matching step.
   const updateMapping = (targetKey: string, sourceHeader: string | null) => {
     setMappings((current) =>
@@ -272,7 +324,7 @@ export function CsvImportModal<T>({
     else resetToPick();
   };
 
-  const columnLabel = (key: string) => (usedMapping ? (columns.find((c) => c.key === key)?.label ?? key) : key);
+  const columnLabel = (key: string) => (usedMapping || docResult ? (columns.find((c) => c.key === key)?.label ?? key) : key);
 
   const rowLabel = (rowIndex: number) => {
     const value = firstValue(results.find((r) => r.rowIndex === rowIndex)?.raw);
@@ -435,6 +487,16 @@ export function CsvImportModal<T>({
               >
                 Paste from spreadsheet
               </button>
+              {documentAvailable && (
+                <button
+                  type="button"
+                  onClick={() => setSourceMode('document')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1 ${sourceMode === 'document' ? 'bg-white text-primary shadow-sm' : 'text-on-surface-variant'}`}
+                >
+                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">auto_awesome</span>
+                  Read a document
+                </button>
+              )}
             </div>
 
             <div>
@@ -481,7 +543,58 @@ export function CsvImportModal<T>({
               <span className="material-symbols-outlined text-[18px]">download</span> Download example spreadsheet (CSV)
             </button>
 
-            {sourceMode === 'file' ? (
+            {sourceMode === 'document' ? (
+              <div className="space-y-3">
+                <p className="text-sm text-on-surface-variant">
+                  Copilot reads a PDF, Word (.docx) or text file, or pasted text, and fills in the columns above. You check every row in the preview before anything is imported.
+                </p>
+                <p className="text-xs text-on-surface-variant inline-flex items-start gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">info</span>
+                  <span>The document&apos;s text is sent to the AI provider. Spreadsheets never are: use “Upload file” for those.</span>
+                </p>
+                <input
+                  ref={docInputRef}
+                  type="file"
+                  accept=".pdf,.docx,.txt"
+                  aria-label="Document to read"
+                  disabled={docReading}
+                  onChange={(e) => {
+                    setDocFile(e.target.files?.[0] ?? null);
+                    setDocError(null);
+                  }}
+                  className="block w-full text-sm text-on-surface-variant border border-outline-variant rounded-xl p-3 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary/10 file:text-primary file:text-sm file:font-medium disabled:opacity-60"
+                />
+                {!docFile && (
+                  <textarea
+                    className="input h-32 resize-none text-xs"
+                    aria-label="Or paste the document's text"
+                    placeholder="…or paste the document's text here (for example a programme or a speaker list)"
+                    value={docText}
+                    disabled={docReading}
+                    onChange={(e) => {
+                      setDocText(e.target.value);
+                      setDocError(null);
+                    }}
+                  />
+                )}
+                {docError && (
+                  <p role="alert" className="rounded-ui-md border border-status-warning-border bg-status-warning-bg text-status-warning-fg text-sm p-3">
+                    {docError}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  <button type="button" className="btn-primary text-xs py-1.5" onClick={() => void handleReadDocument()} disabled={docReading || (!docFile && !docText.trim())}>
+                    Read document
+                  </button>
+                  {docReading && (
+                    <p className="text-xs text-on-surface-variant inline-flex items-center gap-1" role="status">
+                      <span className="material-symbols-outlined text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
+                      Copilot is reading the document… this can take up to a minute.
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : sourceMode === 'file' ? (
               <div className="space-y-2">
                 <input
                   ref={fileInputRef}
@@ -672,13 +785,33 @@ export function CsvImportModal<T>({
                 </span>
               )}
             </div>
+            {docResult && (
+              <div className="rounded-xl border border-outline-variant bg-surface-container-low p-3 text-xs text-on-surface space-y-1" role="status">
+                <p className="font-medium inline-flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
+                  Copilot read {results.length} row{results.length === 1 ? '' : 's'} from “{docResult.documentName}”.
+                </p>
+                <p className="text-on-surface-variant">
+                  Each row shows where it came from. Values marked <span className="font-medium">Check</span> weren&apos;t found word for word in the document (often a reformatted date or time): check them before importing.
+                </p>
+                {docResult.truncated && <p className="text-on-surface-variant">The document is long, so only its first part was read. Import the rest separately.</p>}
+                {docResult.cutRows && <p className="text-on-surface-variant">Only the first 500 rows are shown.</p>}
+                {docResult.notImported.length > 0 && (
+                  <p className="text-on-surface-variant">Not imported (no place for it here): {docResult.notImported.join('; ')}.</p>
+                )}
+              </div>
+            )}
             {invalidRows.length > 0 && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 max-h-40 overflow-y-auto">
                 <p className="text-xs font-semibold text-amber-900 mb-1">
-                  These rows won&apos;t be imported. Fix them in your spreadsheet — you can import them afterwards on their own.
+                  {docResult
+                    ? 'These rows won’t be imported. Download the corrected CSV to fix and import them, or add them by hand.'
+                    : 'These rows won’t be imported. Fix them in your spreadsheet — you can import them afterwards on their own.'}
                 </p>
                 <p className="text-[11px] text-amber-900/80 mb-1">
-                  {sourceRowNumbers
+                  {docResult
+                    ? 'Rows are numbered in the order Copilot found them in the document, and each row is also shown with its first value.'
+                    : sourceRowNumbers
                     ? 'Row numbers match your worksheet, and each row is also shown with its first value.'
                     : 'Row numbers count your header as row 1 and skip blank lines, so each row is also shown with its first value.'}
                 </p>
@@ -741,6 +874,7 @@ export function CsvImportModal<T>({
                         {columnLabel(h)}
                       </th>
                     ))}
+                    {docResult && <th className="text-left px-3 py-2 font-semibold text-on-surface-variant whitespace-nowrap">From the document</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant/30">
@@ -758,11 +892,27 @@ export function CsvImportModal<T>({
                           </span>
                         )}
                       </td>
-                      {rawColumns.map((h) => (
-                        <td key={h} className="px-3 py-2 whitespace-nowrap text-on-surface">
-                          {r.raw[h] ?? ''}
+                      {rawColumns.map((h) => {
+                        const check = !!docResult?.unverified[r.rowIndex]?.includes(h);
+                        return (
+                          <td key={h} className="px-3 py-2 whitespace-nowrap text-on-surface">
+                            {r.raw[h] ?? ''}
+                            {check && (
+                              <span
+                                className="ml-1.5 inline-flex items-center rounded-full border border-status-warning-border bg-status-warning-bg px-1.5 text-[10px] font-medium text-status-warning-fg"
+                                title="Not found word for word in the document. Check this value."
+                              >
+                                Check
+                              </span>
+                            )}
+                          </td>
+                        );
+                      })}
+                      {docResult && (
+                        <td className="px-3 py-2 text-on-surface-variant max-w-[260px] truncate" title={docResult.sources[r.rowIndex] || undefined}>
+                          {docResult.sources[r.rowIndex] ? `“${docResult.sources[r.rowIndex]}”` : '—'}
                         </td>
-                      ))}
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -774,7 +924,7 @@ export function CsvImportModal<T>({
 
             <div className="flex flex-wrap gap-3 pt-2">
               <button className="btn-secondary" onClick={resetToPick}>
-                {sourceMode === 'paste' ? 'Start over' : 'Choose a different file'}
+                {sourceMode === 'paste' ? 'Start over' : sourceMode === 'document' ? 'Read a different document' : 'Choose a different file'}
               </button>
               {usedMapping && (
                 <button className="btn-secondary" onClick={() => setStep('map')} disabled={importing || preparing}>

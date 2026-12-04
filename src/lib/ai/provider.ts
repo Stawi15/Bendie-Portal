@@ -33,15 +33,15 @@ export class ProviderError extends Error {
 }
 
 export type Chain = {
-  chat: (messages: ChatMessage[], tools: ToolDef[], opts?: { requireTool?: boolean }) => Promise<ChatResult>;
+  chat: (messages: ChatMessage[], tools: ToolDef[], opts?: { requireTool?: boolean; maxTokens?: number }) => Promise<ChatResult>;
 };
 
 const TIMEOUT_MS = 20_000;
 /** Whole question, all providers and rounds (doc 34). */
 const DEADLINE_MS = 60_000;
 
-export function createChain({ lastResortAllowed }: { lastResortAllowed: boolean }): Chain {
-  const providers = usableProviders(aiConfig().providers, lastResortAllowed);
+export function createChain({ lastResortAllowed, prefer }: { lastResortAllowed: boolean; prefer?: ProviderId[] }): Chain {
+  const providers = usableProviders(aiConfig().providers, lastResortAllowed, prefer);
   let current = 0;
   const deadline = Date.now() + DEADLINE_MS;
 
@@ -90,7 +90,7 @@ export function createChain({ lastResortAllowed }: { lastResortAllowed: boolean 
       const failures: CallFailure[] = [];
       for (; current < providers.length; current++) {
         const p = providers[current];
-        const body = requestBody(p, messages, tools, !!opts.requireTool);
+        const body = requestBody(p, messages, tools, !!opts.requireTool, opts.maxTokens);
         for (let attempt = 0; attempt < 2; attempt++) {
           if (Date.now() >= deadline) throw new ProviderError('unavailable', 'Out of time');
           const out = await callOnce(current, body);

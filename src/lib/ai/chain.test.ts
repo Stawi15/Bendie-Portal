@@ -27,6 +27,9 @@ describe('054 provider chain', () => {
   it('skips keyless providers and the last resort unless allowed', () => {
     expect(usableProviders(P, false).map((p) => p.id)).toEqual(['groq']);
     expect(usableProviders(P, true).map((p) => p.id)).toEqual(['groq', 'openai']);
+    const all: ProviderSettings[] = P.map((p) => ({ ...p, apiKey: 'k' }));
+    expect(usableProviders(all, true, ['gemini']).map((p) => p.id)).toEqual(['gemini', 'groq', 'openai']);
+    expect(usableProviders(all, true, ['openai']).map((p) => p.id)).toEqual(['groq', 'gemini', 'openai']);
   });
 
   it('builds an OpenAI body without temperature or max_tokens', () => {
