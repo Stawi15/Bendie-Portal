@@ -17,6 +17,10 @@ tsc and lint clean; vitest 323 (+4 in `eventBrief.test.ts`, +1 date ranges in `d
 1. **"10–11 March 2027"** didn't count as backing 10 March. The date check now understands day ranges ("10–11 March", "March 10 to 11", "10th and 11th March"); unit-tested, shared with 055.
 2. **The product a page pre-selects** (opening New event from Bendie Events picks Bendie) blocked the brief's "Both". Only a product the organiser clicked is now protected; other fields are still never overwritten once typed in.
 
+## Review fix (developer: "fix any fixes necessary")
+- Finding 3, session counts varied (lunch counted or not): the instructions now say sessions means every programme item with its own time, including breaks and meals. Three reads of the same brief: 3 speakers, 3 sessions, 2 FAQs, 2 sponsors each time.
+- Not changed: one-click import from the brief on each page (would change every import page: scope), the brief kept only in the tab (by design, nothing stored on the server), the real-data gate.
+
 ## Also
 - The gate and limit check of the organisation-level AI routes is now shared (`src/lib/ai/orgGate.ts`), used by 055's import route and 056's brief route.
 - `productsFor` moved to `src/lib/createEventOptions.ts` (shared by the create window and the sheet).
