@@ -5,6 +5,7 @@ import { DataTable } from '@/components/data/DataTable';
 import { MediaGrid } from '@/components/data/MediaGrid';
 import { formatSize } from '@/lib/org/format';
 import type { OrgAssets } from '@/lib/org/useOrgAssets';
+import { useAuth } from '@/contexts/AuthContext';
 
 /*
  * Feature 047c — the organisation Library (Studio 2.0; doc 17 "Library"). Today's shared
@@ -18,6 +19,10 @@ const dangerBtn = 'h-8 px-2 rounded-ui-sm text-xs font-medium text-error hover:b
 
 export function LibraryPageV2({ lib }: { lib: OrgAssets }) {
   const { organizationId, orgLoading, fileInputRef, assets, loading, uploading, deletingId, loadFailed, fetchAssets, handleFiles, handleDelete, handleCopyUrl } = lib;
+  // Feature 050 (047c review decision): the Library's rules let only Stawi (platform admins) see,
+  // add or delete images. Others get an honest note instead of an empty page and a failing Upload.
+  const { isGlobalAdmin } = useAuth();
+  const managedByStawi = !isGlobalAdmin;
   const [search, setSearch] = useState('');
   const q = search.trim().toLowerCase();
   const shown = useMemo(() => (q ? assets.filter((a) => a.name.toLowerCase().includes(q)) : assets), [assets, q]);
@@ -32,15 +37,21 @@ export function LibraryPageV2({ lib }: { lib: OrgAssets }) {
           </p>
         </div>
         <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => handleFiles(e.target.files)} aria-hidden="true" tabIndex={-1} />
-        <button type="button" className="btn-primary" onClick={() => fileInputRef.current?.click()} disabled={uploading || !organizationId}>
+{!managedByStawi && (
+                <button type="button" className="btn-primary" onClick={() => fileInputRef.current?.click()} disabled={uploading || !organizationId}>
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             upload
           </span>
           {uploading ? 'Uploading…' : 'Upload images'}
         </button>
+        )}
       </div>
 
-      {loading || orgLoading ? (
+      {managedByStawi ? (
+        <DataTable.Empty icon="inventory_2" title="The Library is managed by Stawi for now">
+          <p className="text-sm text-on-surface-variant mt-1 max-w-md mx-auto">Shared organisation images are added by the Stawi team. To use your own images, add them directly where you edit your event (App appearance, News, Expo, Event photos).</p>
+        </DataTable.Empty>
+      ) : loading || orgLoading ? (
         <ul className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3" aria-busy="true" aria-label="Loading the library">
           {[1, 2, 3, 4].map((i) => (
             <li key={i} className="aspect-[4/3] rounded-ui-lg bg-surface-container-low animate-pulse" />
