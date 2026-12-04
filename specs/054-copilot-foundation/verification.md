@@ -3,7 +3,7 @@
 Test environment, synthetic data only (2026-12-04). Migration `ai_copilot_foundation.sql` applied to TEST by the developer.
 
 ## Static
-tsc and lint clean; vitest 307 (+7 in `chain.test.ts`, +1 prompt rule in `ai.test.ts`); `next build` passes.
+tsc and lint clean; vitest 309 (+7 in `chain.test.ts`, +1 prompt rule in `ai.test.ts`, +2 icon-font order in `layout.test.ts`); `next build` passes.
 
 ## Providers, checked live (2026-12-04)
 | Provider | Model | Tool call | Note |
@@ -45,8 +45,12 @@ Usage records hold no text: the table has no column for it (organisation, event,
 
 The first browser run failed B1/B2 because the evaluation was running on Gemini at the same time and used its free allowance; the logs showed the chain itself working (Groq 400 → Gemini → Gemini 429 → OpenAI no credit). Provider error codes are now logged (code only, never content).
 
-## Walk-through (both layouts)
-See the report below.
+## Walk-through (both layouts), against the icon-fix runs
+- **Current layout:** 252 pages, all 200; console errors 69 (was 70); two event-staff Activities pages caught at a different moment of loading.
+- **Studio 2.0:** the first run lost the org admin's test session for its last six Planner pages (they ended at sign-in); a rerun on the final build was clean: 252 pages, all 200, 70 console errors as before, one Planner page caught mid-load (the same page has flipped between runs before).
+
+## Icon font (found during 054, fixed on `redesign` too)
+The 053 icon fix put the icon font's `@import` at the top of `globals.css`. On the dev server next/font's rules came first, so the browser dropped the import and there were no icons (the production build happened to keep it first). The import now lives in `src/app/icon-font.css`, the first import of `src/app/layout.tsx`; checked on a dev server, a production build and the developer's dev server; `layout.test.ts` guards the order.
 
 ## Notes for the developer
 - **Studio Test Org's Copilot is now the database switch** (on). `AI_ALLOWED_ORGS` is no longer read and can be removed from `.env` files.
