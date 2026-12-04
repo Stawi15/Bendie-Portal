@@ -8,6 +8,7 @@ import { useShell } from '@/components/shell/ShellContext';
 import { useStudio2Access } from '@/lib/studio2Access';
 import { mustLeaveStudio2 } from '@/lib/studio2Rules';
 import { supabase } from '@/lib/supabaseClient';
+import { OrgSwitch } from '@/components/form/OrgSwitch';
 
 /*
  * Feature 049a — the Studio 2.0 pilot in the app (developer decisions 2026-12-04: a
@@ -127,21 +128,7 @@ export function Studio2PilotCard({ organizationId, organizationName }: { organiz
           </button>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={state.enabled}
-            aria-label="Studio 2.0 for this organisation"
-            disabled={saving}
-            onClick={() => void set(!state.enabled)}
-            className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full transition-colors duration-motion-fast disabled:opacity-50 ${state.enabled ? 'bg-primary' : 'bg-outline-variant'}`}
-          >
-            <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-surface-container-lowest shadow-elev-1 transition-transform duration-motion-fast ${state.enabled ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
-          </button>
-          <span className="text-sm font-medium text-on-surface">{state.enabled ? 'On' : 'Off'}</span>
-          {state.changedAt && <span className="text-xs text-on-surface-variant">Changed {new Date(state.changedAt).toLocaleString('en-ZA', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>}
-        </div>
+        <OrgSwitch label="Studio 2.0 for this organisation" enabled={state.enabled} saving={saving} changedAt={state.changedAt} onChange={(on) => void set(on)} />
       )}
     </section>
   );

@@ -1,10 +1,15 @@
 import 'server-only';
 import { aiConfig } from './config';
+import { requestBody, retrySameProvider, shouldFallBack, usableProviders, type CallFailure, type ProviderId } from './chain';
 
 /**
- * Feature 036 — the provider adapter: the only code that knows how to call the model.
- * OpenAI-compatible chat completions with tools; 20 s timeout; one retry on a timeout or
- * 5xx, and on a 429 after the provider's retry-after (max 10 s). Returns the assistant message and token usage. Never logs content.
+ * Feature 036 — the provider adapter: the only code that calls a model. OpenAI-compatible chat
+ * completions with tools; 20 s timeout. Never logs content.
+ *
+ * Feature 054 — a chain: Groq → Gemini → OpenAI (last resort, only when allowed by its daily
+ * allowance). A provider gets one quick retry for a timeout or server error; on a limit (429),
+ * other errors or a malformed answer the next provider is tried, and later rounds of the same
+ * question stay on it. Keyless providers are skipped. The whole question has 60 s.
  */
 
 import type { ToolDef } from './prompt';
@@ -14,74 +19,93 @@ export type ChatMessage =
   | { role: 'system' | 'user'; content: string }
   | { role: 'assistant'; content: string | null; tool_calls?: ToolCall[] }
   | { role: 'tool'; tool_call_id: string; content: string };
-export type ChatResult = { message: { content: string | null; tool_calls?: ToolCall[] }; usage: { prompt: number; completion: number } };
+export type ChatResult = {
+  message: { content: string | null; tool_calls?: ToolCall[] };
+  usage: { prompt: number; completion: number };
+  provider: ProviderId;
+  model: string;
+};
 
 export class ProviderError extends Error {
-  constructor(public kind: 'unavailable' | 'rate_limited' | 'config' | 'bad_response', message: string) {
+  constructor(public kind: 'unavailable' | 'rate_limited' | 'config' | 'bad_response' | 'limit', message: string) {
     super(message);
   }
 }
 
-async function once(body: unknown, signal: AbortSignal): Promise<Response> {
-  const c = aiConfig();
-  return fetch(`${c.baseUrl}/chat/completions`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${c.apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal,
-    cache: 'no-store',
-  });
-}
+export type Chain = {
+  chat: (messages: ChatMessage[], tools: ToolDef[], opts?: { requireTool?: boolean }) => Promise<ChatResult>;
+};
 
-export async function chat(
-  messages: ChatMessage[],
-  tools: ToolDef[],
-  opts: { model?: 'standard' | 'fast'; requireTool?: boolean } = {}
-): Promise<ChatResult> {
-  const c = aiConfig();
-  if (!c.apiKey) throw new ProviderError('config', 'No model key configured');
-  const body = {
-    model: opts.model === 'fast' ? c.modelFast : c.modelStandard,
-    messages,
-    tools: tools.length ? tools : undefined,
-    tool_choice: tools.length ? (opts.requireTool ? 'required' : 'auto') : undefined,
-    temperature: 0.2,
-    max_tokens: 900,
-  };
-  for (let attempt = 0; attempt < 2; attempt++) {
+const TIMEOUT_MS = 20_000;
+/** Whole question, all providers and rounds (doc 34). */
+const DEADLINE_MS = 60_000;
+
+export function createChain({ lastResortAllowed }: { lastResortAllowed: boolean }): Chain {
+  const providers = usableProviders(aiConfig().providers, lastResortAllowed);
+  let current = 0;
+  const deadline = Date.now() + DEADLINE_MS;
+
+  async function callOnce(i: number, body: Record<string, unknown>): Promise<ChatResult | CallFailure> {
+    const p = providers[i];
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20_000);
+    const timer = setTimeout(() => controller.abort(), Math.max(1, Math.min(TIMEOUT_MS, deadline - Date.now())));
     try {
-      const res = await once(body, controller.signal);
-      if (res.status === 429) {
-        // Free-tier limits are per minute: wait as long as the provider asks (max 10 s), once.
-        if (attempt === 0) {
-          const wait = Math.min(10, Number(res.headers.get('retry-after')) || 3);
-          console.info(JSON.stringify({ copilotProvider: { rateLimited: true, waitSeconds: wait } }));
-          await new Promise((r) => setTimeout(r, wait * 1000));
-          continue;
-        }
-        throw new ProviderError('rate_limited', 'Provider status 429');
+      const res = await fetch(`${p.baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${p.apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        // The provider's error code only (e.g. "tool_use_failed"), never message content.
+        const err = (await res.json().catch(() => null)) as { error?: { code?: unknown; type?: unknown } } | { error?: { code?: unknown; status?: unknown } }[] | null;
+        const e = Array.isArray(err) ? err[0]?.error : err?.error;
+        const code = e && typeof e === 'object' ? String((e as Record<string, unknown>).code ?? (e as Record<string, unknown>).type ?? (e as Record<string, unknown>).status ?? '') : '';
+        return { status: res.status, code: code.replace(/[^a-z0-9_.-]/gi, '').slice(0, 40) || undefined };
       }
-      if (res.status >= 500) {
-        if (attempt === 0) continue;
-        throw new ProviderError('unavailable', `Provider status ${res.status}`);
-      }
-      if (!res.ok) throw new ProviderError('bad_response', `Provider status ${res.status}`);
-      const json = (await res.json()) as {
+      const json = (await res.json().catch(() => null)) as {
         choices?: { message?: ChatResult['message'] }[];
         usage?: { prompt_tokens?: number; completion_tokens?: number };
+      } | null;
+      const message = json?.choices?.[0]?.message;
+      if (!message || (message.content == null && !message.tool_calls?.length)) return { error: 'malformed' };
+      return {
+        message,
+        usage: { prompt: json?.usage?.prompt_tokens ?? 0, completion: json?.usage?.completion_tokens ?? 0 },
+        provider: p.id,
+        model: p.model,
       };
-      const message = json.choices?.[0]?.message;
-      if (!message) throw new ProviderError('bad_response', 'No message');
-      return { message, usage: { prompt: json.usage?.prompt_tokens ?? 0, completion: json.usage?.completion_tokens ?? 0 } };
     } catch (err) {
-      if (err instanceof ProviderError) throw err;
-      if (attempt === 0) continue; // timeout or network: one retry
-      throw new ProviderError('unavailable', (err as Error).name === 'AbortError' ? 'Timed out' : 'Network error');
+      return { error: (err as Error).name === 'AbortError' ? 'timeout' : 'network' };
     } finally {
       clearTimeout(timer);
     }
   }
-  throw new ProviderError('unavailable', 'Unavailable');
+
+  return {
+    async chat(messages, tools, opts = {}) {
+      if (!providers.length) throw new ProviderError('config', 'No provider configured');
+      let lastFailure: CallFailure | null = null;
+      const failures: CallFailure[] = [];
+      for (; current < providers.length; current++) {
+        const p = providers[current];
+        const body = requestBody(p, messages, tools, !!opts.requireTool);
+        for (let attempt = 0; attempt < 2; attempt++) {
+          if (Date.now() >= deadline) throw new ProviderError('unavailable', 'Out of time');
+          const out = await callOnce(current, body);
+          if ('message' in out) return out;
+          lastFailure = out;
+          failures.push(out);
+          console.info(JSON.stringify({ copilotProvider: { provider: p.id, failure: 'status' in out ? out.status : out.error, code: 'code' in out ? out.code : undefined, attempt } }));
+          if (attempt === 0 && retrySameProvider(out)) continue;
+          break;
+        }
+        if (lastFailure && !shouldFallBack(lastFailure)) break;
+      }
+      // "Busy" only when every provider said so; otherwise (errors, no credit after a 429 elsewhere) "unavailable".
+      const busy = failures.length > 0 && failures.every((f) => 'status' in f && f.status === 429);
+      throw new ProviderError(busy ? 'rate_limited' : 'unavailable', 'All providers failed');
+    },
+  };
 }

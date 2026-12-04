@@ -1,6 +1,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { chat, ProviderError, type ChatMessage } from './provider';
+import { ProviderError, type Chain, type ChatMessage } from './provider';
+import type { ProviderId } from './chain';
 import { SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
 import { createToolRunner } from './tools';
 import { splitDraft, trimHistory, type CopilotLink, type CopilotMessage, type CopilotReply } from './shared';
@@ -11,7 +12,12 @@ import { CHANGE_REQUEST, DRAFT_REQUEST, SMALL_TALK, draftNeedsData } from './sha
  * Feature 036 — one Copilot turn: system prompt + recent history → the model, which may
  * call read tools (run as the signed-in person) for up to MAX_ROUNDS rounds. Links come
  * only from tool results. Logs tools, latency and tokens — never message text or data.
+ *
+ * Feature 054: the model is reached through a provider chain (provider.ts); `meta` says which
+ * provider/model answered and the tokens used, for the usage record. `meta` is also filled when
+ * the turn fails (via the `onMeta` callback in `finally`).
  */
+export type AnswerMeta = { provider: ProviderId | null; model: string | null; usage: { prompt: number; completion: number }; ms: number; tools: { name: string; ok: boolean }[] };
 const MAX_ROUNDS = 4;
 /** Requests to change something (the Copilot is read-only and points to the page instead). */
 
@@ -19,8 +25,13 @@ export async function answer(
   client: SupabaseClient,
   eventId: string,
   history: CopilotMessage[],
-  page: string | null
+  page: string | null,
+  chain: Chain,
+  onMeta?: (meta: AnswerMeta) => void
 ): Promise<CopilotReply> {
+  const chat = chain.chat;
+  let provider: ProviderId | null = null;
+  let model: string | null = null;
   const started = Date.now();
   const { run, planner } = createToolRunner(client, eventId);
   const messages: ChatMessage[] = [
@@ -51,6 +62,8 @@ export async function answer(
       }
       usage.prompt += res.usage.prompt;
       usage.completion += res.usage.completion;
+      provider = res.provider;
+      model = res.model;
       const calls = res.message.tool_calls ?? [];
       if (!calls.length) {
         const text = (res.message.content ?? '').trim() || 'I couldn’t find an answer to that.';
@@ -76,9 +89,11 @@ export async function answer(
     }
     return { reply: 'I couldn’t finish that. Try asking in a simpler way.', isDraft: false, tools, links: [] };
   } finally {
+    const ms = Date.now() - started;
     console.info(
-      JSON.stringify({ copilot: { eventId, tools: tools.map((t) => `${t.name}:${t.ok ? 'ok' : 'fail'}`), ms: Date.now() - started, tokens: usage } })
+      JSON.stringify({ copilot: { eventId, provider, tools: tools.map((t) => `${t.name}:${t.ok ? 'ok' : 'fail'}`), ms, tokens: usage } })
     );
+    onMeta?.({ provider, model, usage, ms, tools });
   }
 }
 
