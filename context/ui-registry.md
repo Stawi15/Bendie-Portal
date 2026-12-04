@@ -490,7 +490,8 @@ Last updated: 2026-12-02
 | Mark tile | `w-11 h-11 rounded-ui-md bg-white shadow-elev-1` holding `/brand/icon-192.png` |
 | Card | `bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-1 p-6 sm:p-8` |
 | Fields and buttons | `label`, `input`, `btn-primary w-full justify-center` |
-| Product chip (v2 header) | `rounded-full px-2.5 py-0.5 text-xs font-semibold`, `bg-product-{bendie,planner}-bg text-product-{…}-fg` + a dot; hidden on organisation pages |
+| Product switch (v2 top bar, 051) | `HeaderProductSwitcher` reused with `selected` (the page's product: Planner pages → Planner, attendee-app pages → Bendie, event-wide pages → neither) and `onSwitch`; replaces the read-only product chip; not on the Home (its All/Bendie/Planner filter is the one control); phones use its built-in "Switch product" icon menu in the top bar; the org sidebar no longer has a copy |
+| Product not set up (051) | Non-modal dialog under the switch (`absolute top-full mt-2 sm:w-80`; phones `fixed inset-x-4 top-[72px]`), `bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-2 p-4`; `info` icon `text-status-info-fg`; title "{Product} isn’t set up for {event}", one sentence on what it adds and who can add it; btn-secondary "Stay here" + btn-primary "Go to {Product} events"; Escape/outside click close, focus moves in and returns |
 | Product bar (v2 header) | `absolute inset-x-0 -bottom-px h-0.5`, `bg-product-{…}-dot`, `transition-colors duration-motion-base ease-motion-standard` |
 
 **Pattern notes:** `brand-navy` / `brand-orange` are only for brand surfaces (sign-in panel, marks). Product colours stay markers, never actions.
