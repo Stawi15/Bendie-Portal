@@ -36,3 +36,8 @@ Test-script notes:
 - Closing the account menu by clicking at a fixed point could land on a sidebar link; it now clicks the menu's backdrop.
 
 **Pilot stage 1:** Studio Test Org is left **on** in the test project (`enabled = true`).
+
+## Walk-through (~6 min per layout), against 048d
+- **Current layout:** two pages with an existing 406 console message; no other differences.
+- **Studio 2.0, first run:** the greeting's time of day, plus 4 single-page timeouts (one per role, on different pages). The server log showed 6 "fetch failed": the server lost its connection to the test database. Opening those pages directly as each role loaded them normally in 1.5–2.5 s.
+- **Studio 2.0, rerun:** no differences apart from the greeting, and no new "fetch failed". So the timeouts were a network blip, not 049a.
