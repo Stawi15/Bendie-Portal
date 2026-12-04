@@ -4,7 +4,7 @@
  * session replay. Layout and organisation tags are kept current by <SentryTags />.
  */
 import * as Sentry from '@sentry/nextjs';
-import { scrubBreadcrumb, scrubEvent } from '@/lib/sentryScrub';
+import { layoutFromCookie, pageTag, scrubBreadcrumb, scrubEvent } from '@/lib/sentryScrub';
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 const environment = process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || 'production';
@@ -30,6 +30,8 @@ if (dsn) {
     // Speed for every page load in test; a sample in production.
     tracesSampleRate: environment === 'production' ? 0.2 : 1.0,
     integrations: [Sentry.browserTracingIntegration()],
+    // Known before the first page load is recorded: layout (cookie) and page (address without ids).
+    initialScope: { tags: { studio_layout: layoutFromCookie(document.cookie), studio_page: pageTag(window.location.pathname) } },
     beforeSend: (event) => scrubEvent(event as unknown as Record<string, unknown>) as unknown as typeof event,
     beforeSendTransaction: (event) => scrubEvent(event as unknown as Record<string, unknown>) as unknown as typeof event,
     beforeBreadcrumb: (crumb) => scrubBreadcrumb(crumb as unknown as Record<string, unknown>) as unknown as typeof crumb,

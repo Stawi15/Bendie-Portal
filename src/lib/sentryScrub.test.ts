@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scrubBreadcrumb, scrubEvent, scrubText, studioTags } from './sentryScrub';
+import { layoutFromCookie, pageTag, scrubBreadcrumb, scrubEvent, scrubText, studioTags } from './sentryScrub';
 
 describe('Sentry privacy (049c)', () => {
   it('replaces email-like text', () => {
@@ -28,5 +28,14 @@ describe('Sentry privacy (049c)', () => {
     expect(scrubBreadcrumb({ message: 'clicked a@b.co', data: { to: '/x?m=a@b.co' } })).toEqual({ message: 'clicked [email]', data: { to: '/x?m=[email]' } });
     expect(studioTags('v2', 'org-1')).toEqual({ studio_layout: 'v2', studio_org: 'org-1' });
     expect(studioTags('weird', null)).toEqual({ studio_layout: 'v1', studio_org: 'none' });
+  });
+
+  it('names pages without ids and reads the layout from the cookie', () => {
+    expect(pageTag('/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda')).toBe('/portal/events/:id/agenda');
+    expect(pageTag('/portal/people/')).toBe('/portal/people');
+    expect(pageTag('/x/123/y')).toBe('/x/:n/y');
+    expect(layoutFromCookie('a=1; studio_shell=v2; b=2')).toBe('v2');
+    expect(layoutFromCookie('studio_shell=v1')).toBe('v1');
+    expect(layoutFromCookie('')).toBe('v1');
   });
 });

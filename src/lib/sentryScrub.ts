@@ -47,3 +47,13 @@ export const studioTags = (shell: string, organizationId: string | null | undefi
   studio_layout: shell === 'v2' ? 'v2' : 'v1',
   studio_org: organizationId ?? 'none',
 });
+
+/** A page name without ids, e.g. /portal/events/<uuid>/agenda → /portal/events/:id/agenda. */
+export const pageTag = (pathname: string) =>
+  pathname
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ':id')
+    .replace(/\/\d+(?=\/|$)/g, '/:n')
+    .replace(/\/+$/, '') || '/';
+
+/** The layout from a document.cookie string (studio_shell=v1|v2), for the very first page load. */
+export const layoutFromCookie = (cookie: string) => (/(?:^|;\s*)studio_shell=v2(?:;|$)/.test(cookie) ? 'v2' : 'v1');
