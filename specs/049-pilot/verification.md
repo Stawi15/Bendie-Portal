@@ -62,3 +62,31 @@ Test-script notes:
 - **Planner Participants:** 11.6 s vs 13.7 s to load. That's the known Planner slowness (047a) in both layouts.
 
 Times from one laptop compare the two layouts; they aren't absolute targets. Time to find a feature, and how sure people felt about what to do next, are for the organiser sessions (049d).
+
+# Verification: 049c Errors and speed (Sentry)
+
+**Project:** `bendie-studio` (stawi-experiences, EU region `de.sentry.io`), created 2026-12-04 at the developer's request. The DSN and `NEXT_PUBLIC_SENTRY_ENVIRONMENT=test` are in `.env.test.local`, which git ignores.
+
+## Static
+- `@sentry/nextjs` ^11.23.0 added. npm skipped install scripts for the existing `fsevents` / `unrs-resolver`, its new default; no change for them.
+- tsc and lint clean; vitest 289 (+4 in `src/lib/sentryScrub.test.ts`); `next build` passes. No `withSentryConfig` wrapper; source maps are deferred.
+- **Found while building:** Sentry 11 no longer has `sendDefaultPii`. Its new `dataCollection` collects user info, cookies, headers, bodies, query values and AI content **by default**. Every category is now set off explicitly, with our own scrubbing (`scrubEvent`, `scrubBreadcrumb`) as a second layer.
+
+## End to end (test environment → Sentry)
+A test error was thrown in each layout on two pages ("…for jane.doe@example.com"), then read back from Sentry:
+- **Arrived** in `bendie-studio`, environment `test`.
+- **Tags:** `studio_layout` v1 / v2 correct; `studio_org` is Studio Test Org's ID; `studio_page` follows navigation (`/portal/bendie/events`, then `/portal/people`).
+- **Privacy:** the message reads "…for [email]"; `user.email` and `user.ip` are empty.
+- **Page speed:** page loads arrive, with LCP and CLS as `ui.webvital.*` records.
+
+**Fixed during the check:**
+- The layout and page tags were set only after hydration, which is too late for the first page load. They're now set at startup (`initialScope`, from the cookie and the address).
+- Later updates went to a lower-priority scope, so the first value stuck. Updates now go to the same scope.
+
+**Note:** page loads are named "Pageload", not by route (route names need the `withSentryConfig` build wrapper). Compare pages with the `studio_page` tag instead.
+
+## Walk-through with Sentry on (~6 min per layout), against 049a
+- **Current layout:** one existing 406 console message on Expo.
+- **Studio 2.0:** two pages captured mid-load.
+
+Nothing else changed. The walk-through itself sent several hundred page loads to Sentry, because test samples 100% of them.
