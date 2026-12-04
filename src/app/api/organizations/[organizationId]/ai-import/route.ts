@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getCallerClient } from '@/lib/readiness/server';
-import { aiConfig, copilotConfigured } from '@/lib/ai/config';
 import { createChain, ProviderError, type ChatResult } from '@/lib/ai/provider';
-import { orgCopilotOn, orgUsage, recordUse } from '@/lib/ai/usage';
+import { recordUse } from '@/lib/ai/usage';
+import { fail, limitCheck, noStore, orgGate } from '@/lib/ai/orgGate';
 import {
   MAX_TEXT_CHARS,
   capText,
@@ -26,29 +25,9 @@ import { documentText, DocumentTextError } from '@/lib/ai/documentText';
  */
 export const maxDuration = 90;
 
-const noStore = { headers: { 'Cache-Control': 'no-store' } };
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status, ...noStore });
-
-async function gate(organizationId: string) {
-  const client = await getCallerClient();
-  const {
-    data: { user },
-  } = await client.auth.getUser();
-  if (!user) return { error: fail('not_authenticated', 401) };
-  let enabled = false;
-  if (copilotConfigured()) {
-    try {
-      enabled = await orgCopilotOn(client, organizationId);
-    } catch {
-      enabled = false;
-    }
-  }
-  return { client, enabled };
-}
-
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ organizationId: string }> }) {
   const { organizationId } = await params;
-  const g = await gate(organizationId);
+  const g = await orgGate(organizationId);
   if ('error' in g) return g.error;
   return NextResponse.json({ enabled: g.enabled }, noStore);
 }
@@ -69,7 +48,7 @@ function parseColumns(raw: FormDataEntryValue | null): ImportColumn[] | null {
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ organizationId: string }> }) {
   const { organizationId } = await params;
-  const g = await gate(organizationId);
+  const g = await orgGate(organizationId);
   if ('error' in g) return g.error;
   if (!g.enabled) return fail('copilot_off', 403);
 
@@ -111,21 +90,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   // Limits first (fail closed), as for the Copilot.
-  const cfg = aiConfig();
   const rawEventId = String(form.get('eventId') ?? '');
   const eventId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawEventId) ? rawEventId : null;
   const base = { organization_id: organizationId, event_id: eventId, page: `import:${screen}`.slice(0, 60) };
-  let lastResortAllowed = false;
-  try {
-    const usage = await orgUsage(g.client, organizationId);
-    if (usage.tokens >= cfg.monthlyTokenLimit) {
-      await recordUse(g.client, { ...base, tools: [], provider: null, model: null, tokens_in: 0, tokens_out: 0, ms: 0, outcome: 'limit' });
-      return fail('copilot_limit', 429);
-    }
-    lastResortAllowed = usage.openaiToday < cfg.lastResortDailyTokens;
-  } catch {
-    return fail('copilot_unavailable', 503);
-  }
+  const limit = await limitCheck(g.client, organizationId, base);
+  if ('error' in limit) return limit.error;
+  const { lastResortAllowed } = limit;
 
   const started = Date.now();
   let res: ChatResult | null = null;

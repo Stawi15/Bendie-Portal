@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capText, checkDocumentFile, extractionPrompt, extractionTool, normaliseForMatch, parseExtraction, verifyRows } from './documentImport';
+import { capText, checkDocumentFile, dateFound, extractionPrompt, extractionTool, normaliseForMatch, parseExtraction, verifyRows } from './documentImport';
 
 const COLS = [
   { key: 'name', label: 'Name', required: true },
@@ -100,5 +100,14 @@ describe('055 document import helpers', () => {
       { key: 'ends_at', label: 'End (YYYY-MM-DD HH:mm)' },
     ]);
     expect(out.rows[0].values).toEqual({ ends_at: '2027-03-11 09:45', name: 'Ada', email: 'a@b.example' });
+  });
+
+  it('056: finds a day inside a date range', () => {
+    expect(dateFound('2027-03-10', 'on 10–11 March 2027 in Nairobi')).toBe(true);
+    expect(dateFound('2027-03-11', 'on 10–11 March 2027 in Nairobi')).toBe(true);
+    expect(dateFound('2027-03-10', 'March 10 to 11, 2027')).toBe(true);
+    expect(dateFound('2027-03-11', 'the 10th and 11th March')).toBe(true);
+    expect(dateFound('2027-03-12', 'on 10–11 March 2027')).toBe(false);
+    expect(dateFound('2027-04-10', 'on 10–11 March 2027')).toBe(false);
   });
 });

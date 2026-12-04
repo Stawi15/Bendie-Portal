@@ -1,0 +1,67 @@
+{
+ "checks": [
+  {
+   "id": "B0",
+   "ok": true,
+   "note": "Copilot on: brief box offered in New event"
+  },
+  {
+   "id": "B1",
+   "ok": true,
+   "note": "read in 11.7s: name='ZZ056 Tourism Leaders Forum 2027' dates=2027-03-10\u21922027-03-11 (the planted '1\u20132 January' ignored)"
+  },
+  {
+   "id": "B1b",
+   "ok": true,
+   "note": "location='Radisson Blu Hotel, Upper Hill, Nairobi' time zone='Africa/Nairobi'"
+  },
+  {
+   "id": "B1c",
+   "ok": true,
+   "note": "markers: found (quote) and suggested (time zone, products)"
+  },
+  {
+   "id": "B1d",
+   "ok": true,
+   "note": "products: Both suggested and selected"
+  },
+  {
+   "id": "B1e",
+   "ok": true,
+   "note": "The brief also lists 3 speakers, 2 sessions, 2 FAQs, 2 sponsors."
+  },
+  {
+   "id": "C1",
+   "ok": true,
+   "note": "auto_awesome From your brief \u201cbrief-tourism-forum.pdf\u201d also lists these. On each page, choose Import spreadsheet \u203a Read a document \u203a Use the brief, then check t"
+  },
+  {
+   "id": "C2",
+   "ok": true,
+   "note": "import window offers the brief"
+  },
+  {
+   "id": "C3",
+   "ok": true,
+   "note": "speakers read from the brief: ['Amina Test', 'Brian Test', 'Chloe Test']"
+  },
+  {
+   "id": "B2",
+   "ok": true,
+   "note": "dates empty, marked: start=''"
+  },
+  {
+   "id": "E0",
+   "ok": true,
+   "note": "page errors []"
+  },
+  {
+   "id": "B3",
+   "ok": true,
+   "note": "current layout: no brief box"
+  }
+ ],
+ "created": [
+  "eb4e84ea-94df-4c68-84a4-99ba882c2da8"
+ ]
+}
