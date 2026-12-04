@@ -86,7 +86,7 @@ export function ProductSwitchV2() {
   );
 }
 
-/** The "not set up for this event" explanation, attached under the switch. */
+/** The "not set up for this event" explanation: under the switch; across the screen (16 px gutters) on phones. */
 function ProductNotice({ notice, onClose, onGo }: { notice: Notice; onClose: () => void; onGo: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -119,7 +119,7 @@ function ProductNotice({ notice, onClose, onGo }: { notice: Notice; onClose: () 
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}
-      className="absolute left-0 top-full mt-2 z-40 w-80 max-w-[calc(100vw-32px)] p-4 bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-2"
+      className="fixed inset-x-4 top-[72px] z-40 p-4 bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-2 sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-80"
     >
       <p id={titleId} className="flex items-start gap-2 text-sm font-semibold text-on-surface">
         <span className="material-symbols-outlined text-[18px] text-status-info-fg flex-shrink-0" aria-hidden="true">
