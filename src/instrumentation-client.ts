@@ -7,6 +7,10 @@ import * as Sentry from '@sentry/nextjs';
 import { layoutFromCookie, pageTag, scrubBreadcrumb, scrubEvent } from '@/lib/sentryScrub';
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+const sampleRate = (v: string | undefined) => {
+  const n = Number(v);
+  return v !== undefined && v !== '' && Number.isFinite(n) && n >= 0 && n <= 1 ? n : 0.2;
+};
 const environment = process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || 'production';
 
 if (dsn) {
@@ -27,8 +31,9 @@ if (dsn) {
       queues: false,
       stackFrameVariables: false,
     },
-    // Speed for every page load in test; a sample in production.
-    tracesSampleRate: environment === 'production' ? 0.2 : 1.0,
+    // 049c review: one page load in five everywhere (test matched production, so automated runs
+    // don't use up the Sentry quota); NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE (0–1) overrides it.
+    tracesSampleRate: sampleRate(process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE),
     integrations: [Sentry.browserTracingIntegration()],
     // Known before the first page load is recorded: layout (cookie) and page (address without ids).
     initialScope: { tags: { studio_layout: layoutFromCookie(document.cookie), studio_page: pageTag(window.location.pathname) } },
