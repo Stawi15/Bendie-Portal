@@ -847,7 +847,7 @@ export async function deleteVehicle(plannerEventId: number, vehicleId: number): 
       .from('passenger_vehicle_assignments')
       .select('assignment_id', { count: 'exact', head: true })
       .eq('vehicle_id', vehicleId)
-      .not('passenger_id', 'is', null);
+      .eq('is_active', true); // on board now, the same rule as the board's occupancy
     if (activeError) throw activeError;
     throw new PlannerLogisticsValidationError(vehicleDeleteBlockedMessage(active ?? 0));
   }
