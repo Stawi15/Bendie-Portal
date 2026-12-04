@@ -10,22 +10,12 @@
   "detail": ""
  },
  {
-  "check": "H3 product chip + 'Draft' badge; the long sentence isn't shown until asked",
+  "check": "H3 product chip + the visibility sentence always shown (no badge, no \u24d8)",
   "ok": true,
-  "detail": "Event in Studio Test Org:\nStudio Test Summit 2027\n\nAttendee app\nedit_note\nDraft\ninfo"
+  "detail": "Event in Studio Test Org:\nStudio Test Summit 2027\n\nAttendee app\n\nDraft \u00b7 not public. Event members see changes in the attendee app immediately."
  },
  {
   "check": "H4 org admin (owner): no role line on every page",
-  "ok": true,
-  "detail": ""
- },
- {
-  "check": "H5 \u24d8 opens the details: visibility, role, Modules & visibility link",
-  "ok": true,
-  "detail": ""
- },
- {
-  "check": "H6 \u24d8 closes it again",
   "ok": true,
   "detail": ""
  },
@@ -50,9 +40,9 @@
   "detail": ""
  },
  {
-  "check": "H8 both-product event: details include 'Bendie Planner ignores status'",
+  "check": "H8 both-product event: 'Bendie Planner ignores status' is shown",
   "ok": true,
-  "detail": ""
+  "detail": "1"
  },
  {
   "check": "E0 no page errors",
@@ -62,7 +52,7 @@
  {
   "check": "R1 event staff: 'Your role: Event staff' shows on the page",
   "ok": true,
-  "detail": "Event in Studio Test Org:\nStudio Test Summit 2027\n\nAttendee app\nedit_note\nDraft\ninfo\n\nYour role: Event staff"
+  "detail": "Event in Studio Test Org:\nStudio Test Summit 2027\n\nAttendee app\n\nDraft \u00b7 not public. Event members see changes in the attendee app immediately.\n\nYour role: Event staff"
  },
  {
   "check": "P1 phone drawer: header fits, no sideways scroll",
