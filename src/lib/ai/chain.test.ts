@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { dayStartUtc, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
+
+const P: ProviderSettings[] = [
+  { id: 'groq', baseUrl: 'g', apiKey: 'k1', model: 'q' },
+  { id: 'gemini', baseUrl: 'm', apiKey: '', model: 'f' },
+  { id: 'openai', baseUrl: 'o', apiKey: 'k3', model: 'mini', lastResort: true },
+];
+
+describe('054 provider chain', () => {
+  it('falls back on limits, errors, timeouts and malformed answers', () => {
+    expect(shouldFallBack({ status: 429 })).toBe(true);
+    expect(shouldFallBack({ status: 503 })).toBe(true);
+    expect(shouldFallBack({ status: 401 })).toBe(true);
+    expect(shouldFallBack({ error: 'timeout' })).toBe(true);
+    expect(shouldFallBack({ error: 'malformed' })).toBe(true);
+  });
+
+  it('retries the same provider only for timeouts, network and server errors', () => {
+    expect(retrySameProvider({ status: 502 })).toBe(true);
+    expect(retrySameProvider({ error: 'timeout' })).toBe(true);
+    expect(retrySameProvider({ status: 429 })).toBe(false);
+    expect(retrySameProvider({ status: 400 })).toBe(false);
+    expect(retrySameProvider({ error: 'malformed' })).toBe(false);
+  });
+
+  it('skips keyless providers and the last resort unless allowed', () => {
+    expect(usableProviders(P, false).map((p) => p.id)).toEqual(['groq']);
+    expect(usableProviders(P, true).map((p) => p.id)).toEqual(['groq', 'openai']);
+  });
+
+  it('builds an OpenAI body without temperature or max_tokens', () => {
+    const o = requestBody({ id: 'openai', model: 'mini' }, [], [{}], true);
+    expect(o).toMatchObject({ model: 'mini', max_completion_tokens: 900, tool_choice: 'required' });
+    expect(o).not.toHaveProperty('temperature');
+    expect(o).not.toHaveProperty('max_tokens');
+    const g = requestBody({ id: 'gemini', model: 'f' }, [], [], false);
+    expect(g).toMatchObject({ temperature: 0.2, max_tokens: 900 });
+    expect(g.tools).toBeUndefined();
+    expect(g.tool_choice).toBeUndefined();
+  });
+
+  it('counts UTC months and days', () => {
+    const now = new Date('2026-12-31T23:30:00-03:00'); // 2027-01-01 02:30 UTC
+    expect(monthStartUtc(now).toISOString()).toBe('2027-01-01T00:00:00.000Z');
+    expect(dayStartUtc(now).toISOString()).toBe('2027-01-01T00:00:00.000Z');
+  });
+
+  it('parses usage defensively and computes the share used', () => {
+    expect(parseUsage({ tokens: '1200', questions: 3, refused: 1, by_provider: { groq: 2, gemini: 1, x: 9 }, openai_today: 0 })).toEqual({
+      tokens: 1200, questions: 3, refused: 1, byProvider: { groq: 2, gemini: 1 }, openaiToday: 0,
+    });
+    expect(parseUsage(null)).toEqual({ tokens: 0, questions: 0, refused: 0, byProvider: {}, openaiToday: 0 });
+    expect(usedShare(4_000_000, 5_000_000)).toBe(0.8);
+    expect(usedShare(1, 0)).toBe(1);
+  });
+});

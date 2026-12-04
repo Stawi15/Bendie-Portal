@@ -1,0 +1,119 @@
+/**
+ * Feature 054 — pure parts of the Copilot provider chain (no network, no settings), so they can
+ * be unit tested. The chain itself is in provider.ts; the order and models come from config.ts.
+ */
+
+export type ProviderId = 'groq' | 'gemini' | 'openai';
+
+export type ProviderSettings = {
+  id: ProviderId;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  /** Used only when every earlier provider failed in this question, within a daily allowance. */
+  lastResort?: boolean;
+};
+
+/**
+ * Providers in their fixed order from settings (names only here; keys stay server-side).
+ * Shared by config.ts (process.env) and the evaluation (.env.test.local).
+ */
+export function providersFromEnv(env: Record<string, string | undefined>): ProviderSettings[] {
+  const trim = (u: string) => u.replace(/\/$/, '');
+  return [
+    {
+      id: 'groq',
+      apiKey: env.QWEN_API_KEY ?? '',
+      baseUrl: trim(env.QWEN_BASE_URL || 'https://api.groq.com/openai/v1'),
+      model: env.QWEN_MODEL_STANDARD || 'qwen/qwen3.8-27b',
+    },
+    {
+      id: 'gemini',
+      apiKey: env.GEMINI_API_KEY ?? '',
+      baseUrl: trim(env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai'),
+      model: env.GEMINI_MODEL || 'gemini-3.5-flash',
+    },
+    {
+      id: 'openai',
+      apiKey: env.OPEN_API_KEY ?? '',
+      baseUrl: trim(env.OPENAI_BASE_URL || 'https://api.openai.com/v1'),
+      model: env.AI_FALLBACK_MODEL || 'gpt-5.4-mini',
+      lastResort: true,
+    },
+  ];
+}
+
+/** What went wrong with one provider call. */
+export type CallFailure = { status: number } | { error: 'timeout' | 'network' | 'malformed' };
+
+/**
+ * Move on to the next provider? Busy/limit (429), server errors, timeouts, network errors and
+ * malformed answers: yes. Other 4xx (a bad request or a bad key) also move on: that provider
+ * can't answer this question, and the next one might.
+ */
+export function shouldFallBack(f: CallFailure): boolean {
+  if ('error' in f) return true;
+  return f.status === 429 || f.status >= 400;
+}
+
+/** A quick retry on the same provider first? Only for a timeout or a server error (as in 036). */
+export function retrySameProvider(f: CallFailure): boolean {
+  if ('error' in f) return f.error === 'timeout' || f.error === 'network';
+  return f.status >= 500;
+}
+
+/** Providers this question may use, in order: keyless ones dropped; the last resort only if allowed. */
+export function usableProviders(all: ProviderSettings[], lastResortAllowed: boolean): ProviderSettings[] {
+  return all.filter((p) => p.apiKey && (!p.lastResort || lastResortAllowed));
+}
+
+/**
+ * The request body for one provider. OpenAI's current models reject `max_tokens` and a
+ * non-default `temperature`, so they get `max_completion_tokens` and no temperature.
+ */
+export function requestBody(
+  p: Pick<ProviderSettings, 'id' | 'model'>,
+  messages: unknown[],
+  tools: unknown[],
+  requireTool: boolean,
+  maxTokens = 900
+): Record<string, unknown> {
+  const body: Record<string, unknown> = {
+    model: p.model,
+    messages,
+    tools: tools.length ? tools : undefined,
+    tool_choice: tools.length ? (requireTool ? 'required' : 'auto') : undefined,
+  };
+  if (p.id === 'openai') body.max_completion_tokens = maxTokens;
+  else {
+    body.temperature = 0.2;
+    body.max_tokens = maxTokens;
+  }
+  return body;
+}
+
+/** Calendar month and day starts in UTC (limits count UTC months and days). */
+export function monthStartUtc(now = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+export function dayStartUtc(now = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
+export type OrgUsage = { tokens: number; questions: number; refused: number; byProvider: Partial<Record<ProviderId, number>>; openaiToday: number };
+
+/** Parse the ai_org_usage() result defensively (unknown → 0). */
+export function parseUsage(raw: unknown): OrgUsage {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v) || 0);
+  const bp = (o.by_provider && typeof o.by_provider === 'object' ? o.by_provider : {}) as Record<string, unknown>;
+  const byProvider: OrgUsage['byProvider'] = {};
+  for (const id of ['groq', 'gemini', 'openai'] as const) if (bp[id] != null) byProvider[id] = n(bp[id]);
+  return { tokens: n(o.tokens), questions: n(o.questions), refused: n(o.refused), byProvider, openaiToday: n(o.openai_today) };
+}
+
+/** Share of the monthly limit used, 0–1+ (a limit of 0 or less means "always over"). */
+export function usedShare(tokens: number, limit: number): number {
+  return limit > 0 ? tokens / limit : 1;
+}
+export const WARN_SHARE = 0.8;

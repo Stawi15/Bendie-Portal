@@ -1,21 +1,29 @@
 import 'server-only';
+import { providersFromEnv } from './chain';
 
 /**
- * Feature 036 — Copilot settings (server only; never NEXT_PUBLIC_). The prototype is
- * off unless AI_ENABLED=true and the event's organisation is in AI_ALLOWED_ORGS.
- * The provider is any OpenAI-compatible endpoint (prototype: Groq serving Qwen).
+ * Feature 036 — Copilot settings (server only; never NEXT_PUBLIC_).
+ *
+ * Feature 054: providers in a fixed order (Groq → Gemini → OpenAI as the last resort), each
+ * skipped when it has no key. Which organisations have the Copilot is now a database switch
+ * (organization_ai); AI_ENABLED stays as the global kill switch. AI_ALLOWED_ORGS is retired.
  */
+const num = (v: string | undefined, d: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 && v !== undefined && v !== '' ? n : d;
+};
+
 export const aiConfig = () => ({
   enabled: process.env.AI_ENABLED === 'true',
-  allowedOrgs: (process.env.AI_ALLOWED_ORGS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
-  apiKey: process.env.QWEN_API_KEY ?? '',
-  baseUrl: (process.env.QWEN_BASE_URL ?? 'https://api.groq.com/openai/v1').replace(/\/$/, ''),
-  modelStandard: process.env.QWEN_MODEL_STANDARD ?? 'qwen/qwen3.8-27b',
-  modelFast: process.env.QWEN_MODEL_FAST ?? process.env.QWEN_MODEL_STANDARD ?? 'qwen/qwen3.8-27b',
+  /** Tokens per organisation per UTC month (doc 34 default). */
+  monthlyTokenLimit: num(process.env.AI_MONTHLY_TOKEN_LIMIT, 5_000_000),
+  /** Tokens per UTC day for the last-resort provider, across all organisations. */
+  lastResortDailyTokens: num(process.env.AI_LAST_RESORT_DAILY_TOKENS, 300_000),
+  providers: providersFromEnv(process.env),
 });
 
-/** Kill switch + organisation allow-list + a key present. */
-export function isCopilotEnabledFor(organizationId: string | null | undefined): boolean {
+/** Global switch on and at least one provider has a key (the organisation switch is checked separately). */
+export function copilotConfigured(): boolean {
   const c = aiConfig();
-  return c.enabled && !!c.apiKey && !!organizationId && c.allowedOrgs.includes(organizationId);
+  return c.enabled && c.providers.some((p) => !!p.apiKey);
 }

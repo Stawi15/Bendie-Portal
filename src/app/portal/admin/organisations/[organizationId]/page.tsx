@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabaseClient';
 import { emailsForUnnamed } from '@/lib/profileContacts';
 import { useAuth } from '@/contexts/AuthContext';
 import { Studio2PilotCard } from '@/components/shell/Studio2Pilot';
+import { CopilotOrgCard } from '@/components/copilot/CopilotOrgCard';
 import { ProductsCard, type AdminEventItem, type AdminPlannerLink, type AdminProductRow } from '@/components/portal/admin/ProductsCard';
 import { OrganisationHistory, type HistoryEntry } from '@/components/portal/admin/OrganisationHistory';
 import { PRODUCT_KEYS, PRODUCT_LABEL } from '@/lib/orgProductsAdmin';
@@ -175,8 +176,10 @@ export default function OrganisationAdminDetailPage() {
       </div>
 
       {/* Feature 049a: the Studio 2.0 pilot switch for this organisation. */}
-      <div className="mt-4">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2 items-start">
         <Studio2PilotCard organizationId={org.id} organizationName={org.name} />
+        {/* Feature 054: the Copilot switch and this month's use. */}
+        <CopilotOrgCard organizationId={org.id} organizationName={org.name} />
       </div>
 
       <div className="mt-4">

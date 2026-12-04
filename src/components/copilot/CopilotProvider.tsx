@@ -18,7 +18,7 @@ type Ctx = {
   setOpen: (open: boolean) => void;
   messages: ShownMessage[];
   pending: boolean;
-  failed: false | 'busy' | 'unavailable';
+  failed: false | 'busy' | 'limit' | 'unavailable';
   send: (text: string) => Promise<void>;
   retry: () => Promise<void>;
   clear: () => void;
@@ -53,7 +53,7 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ShownMessage[]>([]);
   const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState<false | 'busy' | 'unavailable'>(false);
+  const [failed, setFailed] = useState<false | 'busy' | 'limit' | 'unavailable'>(false);
   const inflight = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -84,7 +84,9 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
           signal: controller.signal,
         });
         if (res.status === 429) {
-          setFailed('busy');
+          // 054: the organisation's monthly limit is a different message from "busy".
+          const j = (await res.json().catch(() => null)) as { error?: string } | null;
+          setFailed(j?.error === 'copilot_limit' ? 'limit' : 'busy');
           return;
         }
         if (!res.ok) throw new Error(String(res.status));
