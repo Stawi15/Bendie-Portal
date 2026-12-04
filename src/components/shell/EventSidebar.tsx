@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ContextStrip } from '@/components/shell/ContextStrip';
+import { useOrganization } from '@/contexts/OrganizationContext';
 import { SHELL_ITEM, SHELL_ITEM_ACTIVE, SHELL_ITEM_IDLE } from '@/components/shell/OrgSidebar';
 import { groupSectionsByArea, v2ActiveKey, v2ExtraSection, v2Sections } from '@/lib/eventAreas';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
@@ -27,12 +28,15 @@ const PLANNER_TAG = (
 );
 
 function BackToOrganisation() {
+  // Feature 053: names the organisation you go back to (the context strip no longer repeats it).
+  const { organization } = useOrganization();
+  const name = organization?.name ?? 'Organisation';
   return (
-    <Link href="/portal/events" className={`${SHELL_ITEM} ${SHELL_ITEM_IDLE}`} title="Organisation">
+    <Link href="/portal/events" className={`${SHELL_ITEM} ${SHELL_ITEM_IDLE}`} title={`Back to ${name}`}>
       <span className="material-symbols-outlined text-[20px] flex-shrink-0" aria-hidden="true">
         arrow_back
       </span>
-      <span className="shell-label truncate">Organisation</span>
+      <span className="shell-label truncate">{name}</span>
     </Link>
   );
 }
@@ -112,7 +116,7 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
       <div className="flex-shrink-0 p-3 space-y-3 border-b border-outline-variant">
         <BackToOrganisation />
         <div className="shell-expanded-only px-1">
-          <ContextStrip ws={ws} />
+          <ContextStrip ws={ws} modulesHref={moduleProducts.length > 0 ? `/portal/events/${eventId}/modules` : undefined} />
         </div>
         {navSettled && <GuidedSwitch g={guided} />}
       </div>
@@ -145,7 +149,6 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
                       onClick={() => toggle(group.area)}
                       aria-expanded={open}
                       aria-controls={listId}
-                      title={group.label}
                       className={`${SHELL_ITEM} w-full text-left ${isCurrent ? 'text-on-surface font-semibold' : SHELL_ITEM_IDLE}`}
                     >
                       <span
