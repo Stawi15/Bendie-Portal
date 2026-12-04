@@ -1,0 +1,92 @@
+[
+ {
+  "check": "B1 both-product event: no product switch in the top bar",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B2 the event shows both products as labelled chips",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B3 'Planner' tags on menu items (both-product event)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B4 no 'not set up' note when the event has both",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B5 (Stawi admin) the footer no longer has a 'Bendie Planner' item",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B6 (Stawi admin) 'Planner link & sync' is under Setup, with a link icon",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B7 it opens the link & sync page; breadcrumb says Planner link & sync",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/bendie-planner?product=bendie"
+ },
+ {
+  "check": "B7b (org admin) the page isn't offered to non-Stawi admins, as before",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "B8 Planner page: the header line is orange (page's product)",
+  "ok": true,
+  "detail": "tion-motion-base ease-motion-standard bg-product-planner-dot"
+ },
+ {
+  "check": "S1 Bendie-only event: no switch; a quiet note says Planner isn't set up and who can add it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S2 no 'Planner' tags in a one-product event",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "O1 organisation Events page: the switch is still in the top bar",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "O2 Home: no switch (its own filter)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[[], []]"
+ },
+ {
+  "check": "K1 (Stawi admin) the palette lists 'Planner link & sync'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P1 phone: no switch in the top bar on an event page",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P2 phone: the menu drawer shows the note; no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout unchanged (its product switch and 'Bendie Planner' tab still there)",
+  "ok": true,
+  "detail": ""
+ }
+]
