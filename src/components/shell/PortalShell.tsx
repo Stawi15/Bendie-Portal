@@ -17,6 +17,8 @@ import { OrgBreadcrumbs } from '@/components/shell/Breadcrumbs';
 import { OrgSidebar } from '@/components/shell/OrgSidebar';
 import { ShellProvider, ShellQueryOverride } from '@/components/shell/ShellContext';
 import type { Shell } from '@/lib/shellLayout';
+import { Studio2AccessProvider } from '@/lib/studio2Access';
+import { Studio2Guard, Studio2Invite } from '@/components/shell/Studio2Pilot';
 
 /** Same toast settings in both layouts. */
 const TOASTER = (
@@ -67,6 +69,8 @@ export function PortalShell({
 
   return (
     <OrganizationProvider>
+      {/* Feature 049a: who may use Studio 2.0 during the pilot (one read, shared). */}
+      <Studio2AccessProvider>
       <ProductProvider>
         <AvailableProductsProvider>
           <EventProvider>
@@ -81,6 +85,7 @@ export function PortalShell({
                   <Suspense fallback={null}>
                     <ShellQueryOverride />
                   </Suspense>
+                  <Studio2Guard />
                   {initialShell === 'v2' ? (
                     <>
                       <AppShell>
@@ -110,6 +115,7 @@ export function PortalShell({
                           <TopHeader onOpenNav={() => setNavOpen(true)} />
                         </Suspense>
                         <main className="flex-1 min-w-0 overflow-y-auto custom-scrollbar p-4 sm:p-gutter">
+                          <Studio2Invite />
                           {children}
                         </main>
                       </div>
@@ -124,6 +130,7 @@ export function PortalShell({
           </EventProvider>
         </AvailableProductsProvider>
       </ProductProvider>
+      </Studio2AccessProvider>
     </OrganizationProvider>
   );
 }
