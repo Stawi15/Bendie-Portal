@@ -137,7 +137,7 @@ function ProductNotice({ notice, onClose, onGo }: { notice: Notice; onClose: () 
           Stay here
         </button>
         <button type="button" className="btn-primary" onClick={onGo}>
-          Go to {label} events
+          Go to {notice.product === 'planner' ? 'Planner' : 'Bendie'} events
         </button>
       </div>
     </div>

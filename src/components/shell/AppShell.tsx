@@ -52,7 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </a>
           <header
             data-shell-chrome
-            className="flex-shrink-0 h-16 flex items-center gap-3 px-3 sm:px-4 bg-surface-container-lowest border-b border-outline-variant relative z-30"
+            className="flex-shrink-0 h-16 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 bg-surface-container-lowest border-b border-outline-variant relative z-30 max-sm:[&_a[href='/portal/settings']]:hidden"
           >
             <button
               ref={menuButtonRef}
@@ -73,7 +73,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <img src="/brand/icon-192.png" alt="" className="w-8 h-8 object-contain" />
               <span className="hidden lg:inline text-on-surface font-bold">Bendie Studio</span>
             </Link>
-            {/* Feature 051: the product switch lives here on every page (replaces the read-only chip). */}
+            {/* Feature 051: the product switch lives here on every page (replaces the read-only chip).
+                On phones the header's Settings icon is hidden (Settings is in the menu drawer's footer)
+                so the switch and search don't crowd each other (051 review #2). */}
             <ProductSwitchV2 />
             <div className="flex-1 min-w-0" />
             <HeaderActions m={m} search={<PaletteTrigger />} />
