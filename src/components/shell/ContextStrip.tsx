@@ -83,8 +83,8 @@ export function ContextStrip({
       )}
       {/* 053 (developer request): the role for everyone, as a label like the product chips but
           neutral grey with a person icon, so it can't be mistaken for a product or a Planner tag. */}
-      <p className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-container-low px-2 py-0.5 font-medium text-on-surface-variant">
-        <span className="material-symbols-outlined text-[14px] leading-none" aria-hidden="true">
+      <p className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-container-low px-2 py-px font-medium text-on-surface-variant">
+        <span className="material-symbols-outlined text-[13px] leading-none" aria-hidden="true">
           person
         </span>
         <span className="sr-only">Your role: </span>
