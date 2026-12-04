@@ -2,15 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { HeaderOrgSwitcher, HeaderProductSwitcher } from '@/components/header/HeaderParts';
+import { HeaderOrgSwitcher } from '@/components/header/HeaderParts';
 import { useShellHeaderModel } from '@/components/shell/AppShell';
 import { HELP_HREF, isOrgNavActive } from '@/lib/orgNav';
 
 /*
  * Feature 030 — Studio 2.0 organisation sidebar (IA doc 17): Home, Events,
  * People (Teams is a tab of it, 047b), Library, Activity; Settings and Help in the footer. The
- * organisation and product switchers (same components and behaviour as the
- * current header) sit in its header. Same routes and active rules as v1.
+ * organisation switcher sits in its header; the product switch is in the top bar (051). Same routes and active rules as v1.
  */
 
 type Item = { label: string; href: string; icon: string; children?: Item[]; /** Other pages this item is active on. */ also?: string[] };
@@ -58,7 +57,7 @@ export function OrgSidebar() {
       {/* The header's vertical separator (a direct child) has no meaning in a stacked sidebar. */}
       <div className="shell-expanded-only flex-shrink-0 p-3 space-y-2 border-b border-outline-variant [&>*]:max-w-full [&>.w-px]:!hidden">
         <HeaderOrgSwitcher m={m} />
-        <HeaderProductSwitcher m={m} />
+        {/* Feature 051: the product switch is in the top bar now (one control). */}
       </div>
       <nav
         aria-label="Organisation"
