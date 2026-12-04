@@ -12,13 +12,14 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: 'Bendie Studio',
   description: 'Manage your organisation’s events, attendee app and event operations',
-  // Feature 040: the 2026 Bendie mark.
+  // Feature 040: the 2026 Bendie mark. Tab icons are transparent (no white square); the home-screen
+  // icon keeps a white background because iOS fills transparency with black.
   icons: {
     icon: [
       { url: '/brand/icon-32.png', sizes: '32x32', type: 'image/png' },
       { url: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
-    apple: '/brand/icon-192.png',
+    apple: { url: '/brand/apple-icon-180.png', sizes: '180x180' },
   },
 };
 
