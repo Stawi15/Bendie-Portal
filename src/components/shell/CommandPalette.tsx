@@ -249,7 +249,8 @@ function CommandPalette({ m, eventSource, recent, remember, onClose }: { m: Head
   }, [base, query, eventSource, records]);
 
   const selectable = items.map((it, i) => (it.note ? -1 : i)).filter((i) => i >= 0);
-  useEffect(() => setActive(selectable[0] ?? 0), [query]); // eslint-disable-line react-hooks/exhaustive-deps
+  // -1 = nothing to choose (e.g. only explanations): no highlight, Enter does nothing.
+  useEffect(() => setActive(selectable[0] ?? -1), [query, selectable.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = async (it: PaletteItem) => {
     if (it.note) return;
@@ -301,7 +302,7 @@ function CommandPalette({ m, eventSource, recent, remember, onClose }: { m: Head
             aria-expanded="true"
             aria-controls={listId}
             aria-autocomplete="list"
-            aria-activedescendant={items[active] && !showShortcuts ? `${listId}-${active}` : undefined}
+            aria-activedescendant={active >= 0 && items[active] && !items[active].note && !showShortcuts ? `${listId}-${active}` : undefined}
             aria-label="Search pages, events, people and sessions"
             placeholder={eventSource ? `Search ${eventSource.eventName}, events and pages…` : 'Search pages and events…'}
             className="flex-1 h-12 bg-transparent outline-none text-sm text-on-surface placeholder:text-on-surface-variant"
@@ -317,7 +318,7 @@ function CommandPalette({ m, eventSource, recent, remember, onClose }: { m: Head
               } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
                 move(-1);
-              } else if (e.key === 'Enter' && items[active]) {
+              } else if (e.key === 'Enter' && active >= 0 && items[active]) {
                 e.preventDefault();
                 void choose(items[active]);
               }
