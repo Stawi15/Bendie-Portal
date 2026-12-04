@@ -194,7 +194,7 @@ function useRecordSearch(src: EventSource | null, query: string) {
             label: r.profiles?.full_name ?? 'Unnamed attendee',
             hint: `Attendee · ${r.role}`,
             icon: 'badge',
-            href: `${base}/members`,
+            href: `${base}/members?member=${r.user_id}`,
           })),
         ];
         setState({ q, items, status: 'idle' });
