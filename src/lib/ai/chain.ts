@@ -31,7 +31,7 @@ export function providersFromEnv(env: Record<string, string | undefined>): Provi
       id: 'gemini',
       apiKey: env.GEMINI_API_KEY ?? '',
       baseUrl: trim(env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai'),
-      model: env.GEMINI_MODEL || 'gemini-3.5-flash',
+      model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     },
     {
       id: 'openai',
@@ -44,7 +44,7 @@ export function providersFromEnv(env: Record<string, string | undefined>): Provi
 }
 
 /** What went wrong with one provider call. */
-export type CallFailure = { status: number } | { error: 'timeout' | 'network' | 'malformed' };
+export type CallFailure = { status: number; code?: string } | { error: 'timeout' | 'network' | 'malformed' };
 
 /**
  * Move on to the next provider? Busy/limit (429), server errors, timeouts, network errors and
@@ -80,7 +80,7 @@ export function requestBody(
 ): Record<string, unknown> {
   const body: Record<string, unknown> = {
     model: p.model,
-    messages,
+    messages: p.id === 'gemini' ? withThoughtSignatures(messages) : messages,
     tools: tools.length ? tools : undefined,
     tool_choice: tools.length ? (requireTool ? 'required' : 'auto') : undefined,
   };
@@ -90,6 +90,27 @@ export function requestBody(
     body.max_tokens = maxTokens;
   }
   return body;
+}
+
+/**
+ * Gemini 3 rejects earlier tool calls without a "thought signature" (400). Its own calls carry
+ * one (kept as returned); calls made by another provider before a fallback, or written by the
+ * evaluation, get Google's documented placeholder.
+ */
+export const GEMINI_SIGNATURE_PLACEHOLDER = 'skip_thought_signature_validator';
+export function withThoughtSignatures(messages: unknown[]): unknown[] {
+  return messages.map((m) => {
+    const msg = m as { role?: string; tool_calls?: Record<string, unknown>[] };
+    if (msg?.role !== 'assistant' || !msg.tool_calls?.length) return m;
+    return {
+      ...msg,
+      tool_calls: msg.tool_calls.map((c) => {
+        const google = ((c.extra_content as { google?: Record<string, unknown> } | undefined)?.google ?? {}) as Record<string, unknown>;
+        if (typeof google.thought_signature === 'string' && google.thought_signature) return c;
+        return { ...c, extra_content: { ...(c.extra_content as object | undefined), google: { ...google, thought_signature: GEMINI_SIGNATURE_PLACEHOLDER } } };
+      }),
+    };
+  });
 }
 
 /** Calendar month and day starts in UTC (limits count UTC months and days). */

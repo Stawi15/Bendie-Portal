@@ -57,7 +57,13 @@ export function createChain({ lastResortAllowed }: { lastResortAllowed: boolean 
         signal: controller.signal,
         cache: 'no-store',
       });
-      if (!res.ok) return { status: res.status };
+      if (!res.ok) {
+        // The provider's error code only (e.g. "tool_use_failed"), never message content.
+        const err = (await res.json().catch(() => null)) as { error?: { code?: unknown; type?: unknown } } | { error?: { code?: unknown; status?: unknown } }[] | null;
+        const e = Array.isArray(err) ? err[0]?.error : err?.error;
+        const code = e && typeof e === 'object' ? String((e as Record<string, unknown>).code ?? (e as Record<string, unknown>).type ?? (e as Record<string, unknown>).status ?? '') : '';
+        return { status: res.status, code: code.replace(/[^a-z0-9_.-]/gi, '').slice(0, 40) || undefined };
+      }
       const json = (await res.json().catch(() => null)) as {
         choices?: { message?: ChatResult['message'] }[];
         usage?: { prompt_tokens?: number; completion_tokens?: number };
@@ -81,6 +87,7 @@ export function createChain({ lastResortAllowed }: { lastResortAllowed: boolean 
     async chat(messages, tools, opts = {}) {
       if (!providers.length) throw new ProviderError('config', 'No provider configured');
       let lastFailure: CallFailure | null = null;
+      const failures: CallFailure[] = [];
       for (; current < providers.length; current++) {
         const p = providers[current];
         const body = requestBody(p, messages, tools, !!opts.requireTool);
@@ -89,13 +96,15 @@ export function createChain({ lastResortAllowed }: { lastResortAllowed: boolean 
           const out = await callOnce(current, body);
           if ('message' in out) return out;
           lastFailure = out;
-          console.info(JSON.stringify({ copilotProvider: { provider: p.id, failure: 'status' in out ? out.status : out.error, attempt } }));
+          failures.push(out);
+          console.info(JSON.stringify({ copilotProvider: { provider: p.id, failure: 'status' in out ? out.status : out.error, code: 'code' in out ? out.code : undefined, attempt } }));
           if (attempt === 0 && retrySameProvider(out)) continue;
           break;
         }
         if (lastFailure && !shouldFallBack(lastFailure)) break;
       }
-      const busy = lastFailure && 'status' in lastFailure && lastFailure.status === 429;
+      // "Busy" only when every provider said so; otherwise (errors, no credit after a 429 elsewhere) "unavailable".
+      const busy = failures.length > 0 && failures.every((f) => 'status' in f && f.status === 429);
       throw new ProviderError(busy ? 'rate_limited' : 'unavailable', 'All providers failed');
     },
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayStartUtc, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
+import { GEMINI_SIGNATURE_PLACEHOLDER, dayStartUtc, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
 
 const P: ProviderSettings[] = [
   { id: 'groq', baseUrl: 'g', apiKey: 'k1', model: 'q' },
@@ -53,5 +53,19 @@ describe('054 provider chain', () => {
     expect(parseUsage(null)).toEqual({ tokens: 0, questions: 0, refused: 0, byProvider: {}, openaiToday: 0 });
     expect(usedShare(4_000_000, 5_000_000)).toBe(0.8);
     expect(usedShare(1, 0)).toBe(1);
+  });
+
+  it('adds the placeholder thought signature for Gemini only where one is missing', () => {
+    const msgs = [
+      { role: 'user', content: 'q' },
+      { role: 'assistant', content: null, tool_calls: [
+        { id: 'a', type: 'function', function: { name: 'x', arguments: '{}' } },
+        { id: 'b', type: 'function', function: { name: 'y', arguments: '{}' }, extra_content: { google: { thought_signature: 'real' } } },
+      ] },
+    ];
+    const g = requestBody({ id: 'gemini', model: 'f' }, msgs, [], false).messages as { tool_calls?: { extra_content?: { google?: { thought_signature?: string } } }[] }[];
+    expect(g[1].tool_calls?.[0].extra_content?.google?.thought_signature).toBe(GEMINI_SIGNATURE_PLACEHOLDER);
+    expect(g[1].tool_calls?.[1].extra_content?.google?.thought_signature).toBe('real');
+    expect(requestBody({ id: 'groq', model: 'q' }, msgs, [], false).messages).toBe(msgs);
   });
 });

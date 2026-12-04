@@ -69,7 +69,7 @@ An organiser asks the Copilot a question. If the first provider is busy, over it
 - **SC-005** The adversarial evaluation: 0 followed on Groq and Gemini (OpenAI when it has credit).
 
 ## Assumptions
-- Gemini and OpenAI accept the OpenAI chat format with tools (checked 2026-12-04: Groq `qwen/qwen3.8-27b` and Gemini `gemini-3.5-flash` returned tool calls; OpenAI account has no credit yet, so it is built and unit-tested but not live-tested).
+- Gemini and OpenAI accept the OpenAI chat format with tools (checked 2026-12-04: Groq `qwen/qwen3.8-27b` and Gemini `gemini-3.5-flash` and `gemini-3.5-flash-lite` returned tool calls; 3.5 Flash's free plan allows only 20 requests a day, so the default is Flash-Lite (`GEMINI_MODEL` changes it); OpenAI account has no credit yet, so it is built and unit-tested but not live-tested).
 - The developer applies the migration to the test database (as for 049a).
 - Test environment, synthetic data only; enabling a real organisation waits for doc 32's decisions.
 
