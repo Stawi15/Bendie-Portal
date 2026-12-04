@@ -13,6 +13,6 @@
 - [X] T009 ExportButton on Speakers, Agenda, Attendees, Travel (v2)
 - [X] T010 Browser checks, walk-through
 ## 048d Command palette
-- [ ] T011 Palette items + tests
-- [ ] T012 Palette, provider, header trigger, event source
-- [ ] T013 Browser checks, walk-through
+- [X] T011 Palette items + tests
+- [X] T012 Palette, provider, header trigger, event source
+- [X] T013 Browser checks, walk-through
