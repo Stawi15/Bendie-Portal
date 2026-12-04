@@ -1,5 +1,6 @@
 'use client';
 
+import { useStudio2Access } from '@/lib/studio2Access';
 import {
   createContext,
   useCallback,
@@ -98,8 +99,11 @@ export function ShellQueryOverride() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const requested = searchParams.get('shell');
+  // Feature 049a: ?shell=v2 works only for people allowed to use Studio 2.0 (pilot); wait for the answer.
+  const access = useStudio2Access();
   useEffect(() => {
     if (!isShell(requested)) return;
+    if (requested === 'v2' && !(access.status === 'ready' && access.allowed)) return;
     let current: Shell | null = null;
     try {
       current = readShellCookie(document.cookie);
@@ -108,6 +112,6 @@ export function ShellQueryOverride() {
     }
     if (current === requested) return;
     if (writeShellCookie(requested)) router.refresh();
-  }, [requested, router]);
+  }, [requested, router, access.status, access.allowed]);
   return null;
 }
