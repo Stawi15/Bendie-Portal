@@ -90,3 +90,19 @@ A test error was thrown in each layout on two pages ("…for jane.doe@example.co
 - **Studio 2.0:** two pages captured mid-load.
 
 Nothing else changed. The walk-through itself sent several hundred page loads to Sentry, because test samples 100% of them.
+
+## 049b/c review fixes
+2. **Extra background work in Studio 2.0.** A request trace on one page showed what Studio 2.0 adds: link prefetching (pages linked from the sidebar and breadcrumbs, loaded ahead of time), a Copilot availability check (≈0.4 s on the server), a repeated org-admin check, each with a sign-in lookup, and two readiness reads on the Overview (≈0.8 s each) when the guided build is deciding its default. Now:
+   - readiness reads started within 2 s share one request (panel + guided build);
+   - Copilot availability is reused for 10 min per event;
+   - org-admin answers are shared for 30 s per organisation ("no" and failures aren't kept).
+
+   **Result:** 4 page changes inside an event made **0** repeated Copilot, readiness, org-admin or sign-in requests. A fresh page load starts from scratch, so the remaining gap there is prefetching plus one Copilot check, and neither holds up the visible page. LCP was already under target.
+3. **Accessibility.** axe now finds **no serious or critical issues** on Attendees (was 44) or Home (was 1). The changes:
+   - the role drop-down on each row is named "Role for <name>", and the filter is named "Filter by role";
+   - secondary text (emails, "Already a speaker", the footer) uses full-strength colour;
+   - the shared `.hint` style is full-strength in both layouts (it was 3.98:1 against a 4.5:1 minimum);
+   - the Home people table can be scrolled with the keyboard.
+4. **Sentry sampling.** Page-speed sampling is 20% in every environment, overridable with `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE`. Automated test runs no longer send every page load.
+
+Static: tsc clean; vitest 289/289; `next build` passes.
