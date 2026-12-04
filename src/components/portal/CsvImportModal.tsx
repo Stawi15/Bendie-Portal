@@ -68,8 +68,8 @@ type CsvImportModalProps<T> = {
   previewWarnings?: (validData: T[]) => string[];
   /** Feature 021 — grouped import used instead of the per-row loop; returns one outcome per row it handled. */
   importAll?: (validData: T[]) => Promise<{ rowIndex: number; error?: string; notice?: string }[]>;
-  /** Feature 057a — offer "Draft with Copilot" (Studio 2.0, Copilot on). Agenda only for now. */
-  copilotDraft?: { kind: 'agenda'; eventId: string };
+  /** Feature 057 — offer "Draft with Copilot" (Studio 2.0, Copilot on): the agenda (057a) or the Planner run of show (057b). */
+  copilotDraft?: { kind: 'agenda' | 'production'; eventId: string };
 };
 
 /** Feature 023 adds `sheet` (choose a worksheet) and `map` (match your columns) between pick and preview. */
@@ -111,6 +111,32 @@ function readableImportError(message: string | undefined): string {
 }
 /** Feature 016 Data Entry UX pass — the two ways a batch of rows can enter this same modal. Both converge on the identical `ParsedCsv` shape immediately, so every downstream step (`parseRow`, preview, `runWithConcurrency` import) is 100% shared, never duplicated per source. */
 type SourceMode = 'file' | 'paste' | 'document' | 'draft';
+/** Feature 057 — the draft tab's words for each kind. */
+const DRAFT_TEXT = {
+  agenda: {
+    intro: 'Describe the programme you want. Copilot drafts it on the event’s days with your existing speakers and rooms, checks it for clashes and gaps, and shows it below for you to check before anything is imported.',
+    notice: 'Your instructions, the event’s days, speakers, rooms and sessions are sent to the AI provider.',
+    aria: 'What should the agenda look like?',
+    placeholder: 'e.g. Day two: a 9:00 keynote, three parallel workshops after a coffee break, lunch at 12:30, a closing panel at 14:00.',
+    what: 'the agenda',
+    internal: null as string | null,
+  },
+  production: {
+    intro: 'Describe what the run of show needs. Copilot drafts a production row for each session in the Bendie Planner programme (with mics, slides, screen and stage notes), checks it, and shows it below for you to check before anything is imported.',
+    notice: 'Your instructions, the event’s Planner programme and production rows are sent to the AI provider.',
+    aria: 'What should the run of show include?',
+    placeholder: 'e.g. A 20-minute soundcheck before each keynote, handheld mics for panels, slides on the main screen for every talk, a 10-minute changeover between sessions in Hall A.',
+    what: 'the run of show',
+    internal: 'Internal: these rows stay in Bendie Planner; attendees never see them.' as string | null,
+  },
+};
+const DRAFT_ERRORS: Record<string, string> = {
+  needs_event_dates: 'Set the event’s dates first (Event details), then draft the agenda.',
+  needs_programme: 'Add the programme in Bendie Planner’s Agenda first, then draft the run of show.',
+  planner_unavailable: 'Bendie Planner isn’t ready for this event yet. Try again once it’s set up.',
+  forbidden: 'You can’t manage production for this event, so Copilot can’t draft it.',
+};
+
 /** 055 document results; 057a drafts reuse the same path with `origin: 'draft'` and the checker's warnings. */
 type CopilotRows = DocumentReadResult & { origin?: 'document' | 'draft'; warnings?: string[]; droppedExisting?: number };
 
@@ -336,14 +362,14 @@ export function CsvImportModal<T>({
       });
       const json = (await res.json().catch(() => null)) as (CopilotRows & { error?: string }) | null;
       if (!res.ok || !json || json.error) {
+        const what = DRAFT_TEXT[copilotDraft.kind].what;
         setDocError(
-          json?.error === 'needs_event_dates'
-            ? 'Set the event’s dates first (Event details), then draft the agenda.'
-            : json?.error === 'nothing_found'
-              ? 'Copilot couldn’t draft sessions from that. Add more detail (days, times, what kind of sessions) and try again.'
+          (json?.error && DRAFT_ERRORS[json.error]) ||
+            (json?.error === 'nothing_found'
+              ? `Copilot couldn’t draft ${what} from that. Add more detail and try again.`
               : json?.error === 'copilot_unavailable' || json?.error === 'copilot_busy' || !json?.error
-                ? 'Copilot couldn’t draft the agenda right now (the AI providers are busy). Try again in a minute.'
-                : documentReadError(json?.error, itemWords(templateFilename))
+                ? `Copilot couldn’t draft ${what} right now (the AI providers are busy). Try again in a minute.`
+                : documentReadError(json?.error, itemWords(templateFilename)))
         );
         return;
       }
@@ -357,7 +383,7 @@ export function CsvImportModal<T>({
         origin: 'draft',
       });
     } catch {
-      setDocError('Copilot couldn’t draft the agenda right now. Check your connection and try again.');
+      setDocError(`Copilot couldn’t draft ${DRAFT_TEXT[copilotDraft.kind].what} right now. Check your connection and try again.`);
     } finally {
       setDocReading(false);
     }
@@ -616,17 +642,15 @@ export function CsvImportModal<T>({
 
             {sourceMode === 'draft' && copilotDraft ? (
               <div className="space-y-3">
-                <p className="text-sm text-on-surface-variant">
-                  Describe the programme you want. Copilot drafts it on the event&apos;s days with your existing speakers and rooms, checks it for clashes and gaps, and shows it below for you to check before anything is imported.
-                </p>
+                <p className="text-sm text-on-surface-variant">{DRAFT_TEXT[copilotDraft.kind].intro}</p>
                 <p className="text-xs text-on-surface-variant inline-flex items-start gap-1.5">
                   <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">info</span>
-                  <span>Your instructions, the event&apos;s days, speakers, rooms and sessions are sent to the AI provider.</span>
+                  <span>{DRAFT_TEXT[copilotDraft.kind].notice}</span>
                 </p>
                 <textarea
                   className="input h-32 resize-none text-sm"
-                  aria-label="What should the agenda look like?"
-                  placeholder="e.g. Day two: a 9:00 keynote, three parallel workshops after a coffee break, lunch at 12:30, a closing panel at 14:00."
+                  aria-label={DRAFT_TEXT[copilotDraft.kind].aria}
+                  placeholder={DRAFT_TEXT[copilotDraft.kind].placeholder}
                   value={draftText}
                   maxLength={4000}
                   disabled={docReading}
@@ -635,7 +659,7 @@ export function CsvImportModal<T>({
                     setDocError(null);
                   }}
                 />
-                {readBrief(copilotDraft.eventId) && (
+                {copilotDraft.kind === 'agenda' && readBrief(copilotDraft.eventId) && (
                   <label className="flex items-start gap-2 text-xs text-on-surface cursor-pointer">
                     <input type="checkbox" className="mt-0.5 accent-primary" checked={draftBrief} onChange={(e) => setDraftBrief(e.target.checked)} disabled={docReading} />
                     <span>Also use the brief from creating this event (“{readBrief(copilotDraft.eventId)?.documentName}”)</span>
@@ -930,7 +954,10 @@ export function CsvImportModal<T>({
                 </p>
                 <p className="text-on-surface-variant">
                   {docResult.origin === 'draft' ? (
-                    'This is a proposal: check every row (times, rooms and speakers) before importing. Nothing is saved until you import.'
+                    <>
+                      This is a proposal: check every row before importing. Nothing is saved until you import.
+                      {copilotDraft && DRAFT_TEXT[copilotDraft.kind].internal && <span className="block mt-0.5">{DRAFT_TEXT[copilotDraft.kind].internal}</span>}
+                    </>
                   ) : (
                     <>
                       Each row shows where it came from. Values marked <span className="font-medium">Check</span> weren&apos;t found word for word in the document (often a reformatted date or time): check them before importing.

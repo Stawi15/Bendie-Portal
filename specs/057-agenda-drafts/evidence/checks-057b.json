@@ -1,0 +1,57 @@
+[
+ {
+  "id": "R0",
+  "ok": true,
+  "note": "Planner production import offers 'Draft with Copilot'"
+ },
+ {
+  "id": "R2",
+  "ok": true,
+  "note": "Add the programme in Bendie Planner\u2019s Agenda first, then draft the run of show."
+ },
+ {
+  "id": "S0",
+  "ok": true,
+  "note": "test programme added through the app: 5 items"
+ },
+ {
+  "id": "R1",
+  "ok": true,
+  "note": "6 rows in 13.7s; sessions covered 5/5; Soundcheck: Opening keynote | ZZ057 Opening keynote | ZZ057 Panel: Event data | ZZ057 Coffee break | ZZ057 Workshop: Seating | ZZ057 Closing remarks"
+ },
+ {
+  "id": "R1b",
+  "ok": true,
+  "note": "soundcheck row added as asked"
+ },
+ {
+  "id": "R1c",
+  "ok": true,
+  "note": "participants: ['ken test', 'leila test', 'maya test', 'tom test']"
+ },
+ {
+  "id": "R1d",
+  "ok": true,
+  "note": "production import's own checks: 6 of 6 ready; warnings []; repaired True"
+ },
+ {
+  "id": "R1e",
+  "ok": true,
+  "note": "internal note shown"
+ },
+ {
+  "id": "R1f",
+  "ok": true,
+  "note": "technical fields filled: mic 3, screen/presentation 2 (rechecked: the instructions asked for slides on talks and keynotes only, and the programme has two; mics on keynotes, the panel and the talk)"
+ },
+ {
+  "id": "E0",
+  "ok": true,
+  "note": "page errors []"
+ },
+ {
+  "id": "S1",
+  "ok": true,
+  "note": "test programme removed through the app: 5/5"
+ }
+]
