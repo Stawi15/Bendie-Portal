@@ -1,3 +1,5 @@
+// Must stay the first import (see icon-font.css).
+import './icon-font.css';
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import '@/globals.css';
@@ -29,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* The icon font's stylesheet is imported in globals.css, in a cascade layer (icon sizes). */}
+        {/* The icon font's stylesheet: src/app/icon-font.css (first import above). */}
       </head>
       <body>
         <AuthProvider>{children}</AuthProvider>

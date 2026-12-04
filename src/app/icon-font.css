@@ -1,0 +1,9 @@
+/* The icon font's own stylesheet sets font-size: 24px on .material-symbols-outlined. Loaded as a
+   <link> after the app's CSS it overrode every icon size class (text-[18px] etc.), so every icon
+   was 24px. In a cascade layer it ranks below all unlayered rules, so size classes win and 24px
+   stays only as the default.
+
+   An @import only works as the first rule of the CSS it ends up in. This file is therefore the
+   FIRST import of src/app/layout.tsx (before next/font, whose rules would otherwise come first
+   and make the browser drop the import: no icon font at all). layout.test.ts guards this. */
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap') layer(icon-font);
