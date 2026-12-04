@@ -70,3 +70,19 @@ An organiser setting up an event turns on Guided build. The sidebar shows the se
   - **Speakers:** profile fields and app-profile status.
   - **Travel:** every attendee's entries.
 - **FR-C6** Exporting shows "Exporting…", then a toast with the row count, or an error toast if it fails. Agenda's Export is available to people who can't edit. The current layout is unchanged.
+
+## 048d Command palette
+
+### Requirements
+- **FR-D1** In Studio 2.0, ⌘K / Ctrl K, or the header's "Search or jump to…" button (which replaces "Search experiences…"), opens a palette. It's deterministic, with no model (doc 18).
+- **FR-D2** **Groups, in order:**
+  - **Recent:** the last 8 pages and records, per person, on this device; shown before you type.
+  - **Go to:** organisation pages, plus this event's pages exactly as the Studio 2.0 sidebar lists them (names, merges, Planner pages).
+  - **Actions:** Add speaker and Add session (opening the real page's new record), and New event when allowed.
+  - **Events:** the organisation's events.
+  - **Records:** this event's speakers, sessions and attendees whose name or title matches, read as the signed-in person.
+  - **Help:** Keyboard shortcuts.
+- **FR-D3** When nothing available matches, a page this event doesn't have is explained ("Bendie Planner isn’t enabled for this event"). It can't be selected (doc 18; doc 10 #5).
+- **FR-D4** **Keyboard:** ↑/↓ move (combobox + listbox, `aria-activedescendant`), Enter opens, Esc closes and focus returns. Every navigation goes through the unsaved-changes guard.
+- **FR-D5** Loading ("Searching this event…") and error states for the record search. It works at phone width. The current layout keeps today's event search.
+- **Out of scope:** the G-then-letter and N/J/K shortcuts (doc 18 lists them as optional); "Ask Copilot…" (comes with Phase 7); a new dependency (no `cmdk`; built with the app's parts).

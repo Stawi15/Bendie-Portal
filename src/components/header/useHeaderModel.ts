@@ -179,6 +179,8 @@ export function useHeaderModel() {
     controlFocus,
     createOrgOpen,
     eventMatches,
+    // Feature 048d: the command palette lists the organisation's events.
+    events,
     eventSearch,
     eventSearchOpen,
     goToEvent,
