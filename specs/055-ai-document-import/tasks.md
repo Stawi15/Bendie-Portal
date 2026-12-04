@@ -9,4 +9,4 @@
 - [X] T007 Import window preview: banner, source column, "Check" chips (FR-006, FR-007, US1)
 - [X] T008 Synthetic test documents (programme PDF, speakers DOCX with a planted instruction, scanned-style PDF)
 - [X] T009 tsc, lint, unit tests, build (worktree)
-- [ ] T010 Browser checks (SC-001–SC-003) and walk-through both layouts (SC-004); verification.md; registry
+- [X] T010 Browser checks (SC-001–SC-003) and walk-through both layouts (SC-004); verification.md; registry

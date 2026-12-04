@@ -20,8 +20,9 @@ tsc and lint clean; vitest 318 (+10 in `documentImport.test.ts`, +1 provider ord
 4. **Dates the model reformats** ("Thursday 11 March 2027, 09:00" → "2027-03-11 09:00") would all have been marked "Check". A date-time now counts as found when the document has the same time and the same day and month; other values must appear in the text (ignoring case, spaces and punctuation).
 5. **The import's name** came from the template file ("speakers template"); the word "template" is dropped.
 
-## Walk-through (both layouts)
-See below.
+## Walk-through (both layouts), against the icon-fix runs
+- **Current layout:** 252 pages, all 200, 70 console errors as before; two addresses caught before/after their `?product=` redirect (timing).
+- **Studio 2.0:** 252 pages, all 200, 70 console errors as before; one Planner page caught mid-load (it has flipped between runs before).
 
 ## Gate before real data (FR-010)
 Test data only. Before any real organisation uses this: paid provider plans that don't use submitted content for training (Gemini's and Groq's free plans may), and doc 32's decisions (region, processing agreement, transfers).
