@@ -14,7 +14,8 @@ export function SentryTags() {
   const pathname = usePathname();
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
-    Sentry.setTags({ ...studioTags(shell, organizationId), studio_page: pageTag(pathname) });
+    // The same scope as instrumentation-client's initialScope, so these updates win over the first values.
+    Sentry.getCurrentScope().setTags({ ...studioTags(shell, organizationId), studio_page: pageTag(pathname) });
   }, [shell, organizationId, pathname]);
   return null;
 }
