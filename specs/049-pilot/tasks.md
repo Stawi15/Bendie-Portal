@@ -7,3 +7,6 @@
 ## 049b Before/after measurements
 - [ ] T005 `baseline.py` (J1, J8, page speed, axe)
 - [ ] T006 First run, report, findings
+## 049c Sentry
+- [ ] T007 Install @sentry/nextjs; client + server init (inert without a DSN); privacy scrubbing
+- [ ] T008 Layout and organisation tags; build; checks

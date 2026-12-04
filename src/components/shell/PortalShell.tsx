@@ -19,6 +19,7 @@ import { ShellProvider, ShellQueryOverride } from '@/components/shell/ShellConte
 import type { Shell } from '@/lib/shellLayout';
 import { Studio2AccessProvider } from '@/lib/studio2Access';
 import { Studio2Guard, Studio2Invite } from '@/components/shell/Studio2Pilot';
+import { SentryTags } from '@/components/shell/SentryTags';
 
 /** Same toast settings in both layouts. */
 const TOASTER = (
@@ -86,6 +87,8 @@ export function PortalShell({
                     <ShellQueryOverride />
                   </Suspense>
                   <Studio2Guard />
+                  {/* Feature 049c: Sentry tags (layout, organisation). */}
+                  <SentryTags />
                   {initialShell === 'v2' ? (
                     <>
                       <AppShell>

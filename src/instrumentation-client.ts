@@ -1,0 +1,39 @@
+/**
+ * Feature 049c — Sentry in the browser: errors and page speed (LCP, INP, CLS via browser
+ * tracing). Inert unless NEXT_PUBLIC_SENTRY_DSN is set. No personal data (sentryScrub), no
+ * session replay. Layout and organisation tags are kept current by <SentryTags />.
+ */
+import * as Sentry from '@sentry/nextjs';
+import { scrubBreadcrumb, scrubEvent } from '@/lib/sentryScrub';
+
+const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+const environment = process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || 'production';
+
+if (dsn) {
+  Sentry.init({
+    dsn,
+    environment,
+    // Sentry 11: collect nothing personal (user info, cookies, headers, bodies, query values, AI/MCP content).
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      stackFrameVariables: false,
+    },
+    // Speed for every page load in test; a sample in production.
+    tracesSampleRate: environment === 'production' ? 0.2 : 1.0,
+    integrations: [Sentry.browserTracingIntegration()],
+    beforeSend: (event) => scrubEvent(event as unknown as Record<string, unknown>) as unknown as typeof event,
+    beforeSendTransaction: (event) => scrubEvent(event as unknown as Record<string, unknown>) as unknown as typeof event,
+    beforeBreadcrumb: (crumb) => scrubBreadcrumb(crumb as unknown as Record<string, unknown>) as unknown as typeof crumb,
+  });
+}
+
+export const onRouterTransitionStart = dsn ? Sentry.captureRouterTransitionStart : () => {};

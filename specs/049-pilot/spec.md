@@ -33,3 +33,15 @@ Parts:
   - the "I knew what to do next" / "I found what I needed" ratings;
   - import and agenda-building times.
 - Times on one laptop compare the two layouts with each other; they aren't absolute targets.
+
+## 049c Errors and speed (Sentry)
+
+- **FR-C1** The app reports errors to Sentry from the browser and the server (including server request errors), plus page-load speed: LCP, INP and CLS via Sentry's browser tracing, sampled.
+- **FR-C2** Each event is tagged `studio_layout` (`v1` / `v2`, kept current when someone switches) and `studio_org` (the organisation's ID), so pilot organisations can be compared across layouts.
+- **FR-C3** **Privacy** (constitution; doc 32 spirit):
+  - Sentry 11's `dataCollection` is set to collect nothing personal: user info, cookies, HTTP headers, bodies, URL query values, GraphQL, gen-AI and MCP content, database query values, queues, and stack-frame variables are all off;
+  - no user identity, no IP address, no cookies or request headers or bodies;
+  - email-like text is replaced in messages and breadcrumbs;
+  - no session replay.
+- **FR-C4** **Inert unless configured:** without `NEXT_PUBLIC_SENTRY_DSN` nothing is initialised or sent. `NEXT_PUBLIC_SENTRY_ENVIRONMENT` labels events (`test` / `production`).
+- **FR-C5** The Sentry project `bendie-studio` (stawi-experiences, EU region) was created at the developer's request on 2026-12-04. The DSN is in `.env.test.local` with environment `test`; the developer adds it in production with environment `production`. Source-map upload needs an auth token and is deferred.
