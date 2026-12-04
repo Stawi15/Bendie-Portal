@@ -26,7 +26,7 @@ export async function orgUsage(client: SupabaseClient, organizationId: string, n
 
 export type UsageRecord = {
   organization_id: string;
-  event_id: string;
+  event_id: string | null;
   page: string | null;
   tools: { name: string; ok: boolean }[];
   provider: ProviderId | null;

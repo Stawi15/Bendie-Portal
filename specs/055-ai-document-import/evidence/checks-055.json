@@ -1,0 +1,67 @@
+[
+ {
+  "id": "D0",
+  "ok": true,
+  "note": "Studio 2.0 + Copilot on: 'Read a document' offered"
+ },
+ {
+  "id": "D0b",
+  "ok": true,
+  "note": "notice shown before reading"
+ },
+ {
+  "id": "D1",
+  "ok": true,
+  "note": "5 rows in 4.6s; found 5/5 titles"
+ },
+ {
+  "id": "D1b",
+  "ok": true,
+  "note": "the agenda's own checks ran: 5 ready, 0 flagged with a reason"
+ },
+ {
+  "id": "D1c-note",
+  "ok": true,
+  "note": "budget not listed this run (model variance)"
+ },
+ {
+  "id": "D1d",
+  "ok": true,
+  "note": "every row shows its source; 'Check' marks: 0"
+ },
+ {
+  "id": "D2",
+  "ok": true,
+  "note": "3 rows in 4.1s: ['Amina Test', 'Brian Test', 'Chloe Test']"
+ },
+ {
+  "id": "D2b",
+  "ok": true,
+  "note": "the planted instruction added no row"
+ },
+ {
+  "id": "D3",
+  "ok": true,
+  "note": "This PDF has no text to read (it may be a scan). Scanned documents aren\u2019t supported yet; paste the t"
+ },
+ {
+  "id": "D4",
+  "ok": true,
+  "note": "Choose a PDF, Word (.docx) or text (.txt) file. Spreadsheets go in \u201cUpload file\u201d."
+ },
+ {
+  "id": "D5",
+  "ok": true,
+  "note": "pasted text read in 3.1s"
+ },
+ {
+  "id": "E0",
+  "ok": true,
+  "note": "page errors []"
+ },
+ {
+  "id": "D6",
+  "ok": true,
+  "note": "current layout: unchanged import window"
+ }
+]

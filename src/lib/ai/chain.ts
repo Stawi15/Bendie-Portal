@@ -62,9 +62,15 @@ export function retrySameProvider(f: CallFailure): boolean {
   return f.status >= 500;
 }
 
-/** Providers this question may use, in order: keyless ones dropped; the last resort only if allowed. */
-export function usableProviders(all: ProviderSettings[], lastResortAllowed: boolean): ProviderSettings[] {
-  return all.filter((p) => p.apiKey && (!p.lastResort || lastResortAllowed));
+/**
+ * Providers this request may use, in order: keyless ones dropped; the last resort only if allowed.
+ * `prefer` moves providers to the front (055: document reading prefers Gemini, because Groq's free
+ * plan allows only 1,000 output tokens a minute); the last resort always stays last.
+ */
+export function usableProviders(all: ProviderSettings[], lastResortAllowed: boolean, prefer: ProviderId[] = []): ProviderSettings[] {
+  const usable = all.filter((p) => p.apiKey && (!p.lastResort || lastResortAllowed));
+  const rank = (p: ProviderSettings) => (p.lastResort ? 1000 : prefer.includes(p.id) ? prefer.indexOf(p.id) : 100 + all.indexOf(p));
+  return [...usable].sort((x, y) => rank(x) - rank(y));
 }
 
 /**
