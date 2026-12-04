@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  PLANNER_SCOPE_NOTE,
+import { PLANNER_SCOPE_NOTE,
   roleLabel,
   visibilityLines,
-  visibilitySentence,
-} from './workspaceContext';
+  visibilitySentence } from './workspaceContext';
 
 describe('visibilitySentence', () => {
   it('describes draft as not public', () => {
@@ -60,3 +58,4 @@ describe('roleLabel', () => {
     );
   });
 });
+

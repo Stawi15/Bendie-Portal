@@ -3,11 +3,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ContextStrip } from '@/components/shell/ContextStrip';
+import { useOrganization } from '@/contexts/OrganizationContext';
 import { SHELL_ITEM, SHELL_ITEM_ACTIVE, SHELL_ITEM_IDLE } from '@/components/shell/OrgSidebar';
 import { groupSectionsByArea, v2ActiveKey, v2ExtraSection, v2Sections } from '@/lib/eventAreas';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
+import { useAuth } from '@/contexts/AuthContext';
 import { useProductEntitlement } from '@/contexts/AvailableProductsContext';
 import { missingEventProduct, showProductTags } from '@/lib/productSwitchV2';
+import { hiddenOptionalModules } from '@/lib/eventModules';
 import { useGuidedBuild } from '@/lib/guided/useGuidedBuild';
 import { GuidedBackToSteps, GuidedSteps, GuidedSwitch } from '@/components/shell/GuidedBuild';
 
@@ -26,12 +29,15 @@ const PLANNER_TAG = (
 );
 
 function BackToOrganisation() {
+  // Feature 053: names the organisation you go back to (the context strip no longer repeats it).
+  const { organization } = useOrganization();
+  const name = organization?.name ?? 'Organisation';
   return (
-    <Link href="/portal/events" className={`${SHELL_ITEM} ${SHELL_ITEM_IDLE}`} title="Organisation">
+    <Link href="/portal/events" className={`${SHELL_ITEM} ${SHELL_ITEM_IDLE}`} title={`Back to ${name}`}>
       <span className="material-symbols-outlined text-[20px] flex-shrink-0" aria-hidden="true">
         arrow_back
       </span>
-      <span className="shell-label truncate">Organisation</span>
+      <span className="shell-label truncate">{name}</span>
     </Link>
   );
 }
@@ -67,6 +73,31 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
   const entitlement = useProductEntitlement();
   const tagProducts = showProductTags(moduleProducts);
   const missing = navSettled ? missingEventProduct(moduleProducts, entitlement.status === 'ready' ? entitlement.available : null) : null;
+  // Feature 053: optional pages this event could turn on (its module choice hides them), offered
+  // at the end of the menu so people who want more know where to find it.
+  const event = ws.currentEvent?.id === eventId ? ws.currentEvent : null;
+  const morePages = navSettled && moduleProducts.length > 0 ? hiddenOptionalModules(moduleProducts, event?.portal_setup_modules ?? null).length : 0;
+  // Feature 053: the note can be dismissed for good (per person, event and product; this browser).
+  const { user } = useAuth();
+  const noteKey = missing && user?.id ? `bendie.missingProductNote.${user.id}.${eventId}.${missing}` : null;
+  const [noteDismissed, setNoteDismissed] = useState(true);
+  useEffect(() => {
+    if (!noteKey) return;
+    try {
+      setNoteDismissed(window.localStorage.getItem(noteKey) === '1');
+    } catch {
+      setNoteDismissed(false);
+    }
+  }, [noteKey]);
+  const dismissNote = () => {
+    setNoteDismissed(true);
+    if (!noteKey) return;
+    try {
+      window.localStorage.setItem(noteKey, '1');
+    } catch {
+      /* dismissed for this visit only */
+    }
+  };
   // Feature 048a: Guided build (steps from readiness) can replace the area menu.
   const guided = useGuidedBuild(ws);
   // The current area starts open; others open on demand (and stay open while you move around).
@@ -123,7 +154,6 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
                       onClick={() => toggle(group.area)}
                       aria-expanded={open}
                       aria-controls={listId}
-                      title={group.label}
                       className={`${SHELL_ITEM} w-full text-left ${isCurrent ? 'text-on-surface font-semibold' : SHELL_ITEM_IDLE}`}
                     >
                       <span
@@ -167,16 +197,38 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
             </ul>
             {/* Feature 052: a product the organisation has but this event doesn't, said where its
                 pages would be (instead of a top-bar switch that could only fail). */}
-            {missing && (
-              <p className="shell-expanded-only mt-3 mx-1 flex items-start gap-2 rounded-ui-md bg-surface-container-low px-3 py-2.5 text-xs text-on-surface-variant">
-                <span className="material-symbols-outlined text-[16px] text-status-info-fg flex-shrink-0" aria-hidden="true">
+            {morePages > 0 && (
+              <Link
+                href={`/portal/events/${eventId}/modules`}
+                className="shell-expanded-only mt-2 mx-1 flex items-center gap-2 h-control px-3 rounded-ui-md text-xs font-medium text-primary hover:bg-primary/5"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  add_circle
+                </span>
+                {morePages} more {morePages === 1 ? 'page' : 'pages'} you can turn on
+              </Link>
+            )}
+            {missing && !noteDismissed && (
+              <div className="shell-expanded-only mt-3 mx-1 flex items-start gap-2 rounded-ui-md bg-surface-container-low pl-3 pr-1 py-2 text-xs text-on-surface-variant">
+                <span className="material-symbols-outlined text-[16px] text-status-info-fg flex-shrink-0 mt-0.5" aria-hidden="true">
                   info
                 </span>
-                <span>
+                <p className="min-w-0 flex-1 py-0.5">
                   <span className="block font-medium text-on-surface">{missing === 'planner' ? 'Bendie Planner' : 'The attendee app'} isn’t set up for this event</span>
                   A Stawi admin can add it from the organisation’s admin page.
-                </span>
-              </p>
+                </p>
+                {/* 053: dismissible, remembered per person, event and product (it's a one-time hint). */}
+                <button
+                  type="button"
+                  onClick={dismissNote}
+                  aria-label="Dismiss this note"
+                  className="h-7 w-7 flex-shrink-0 inline-flex items-center justify-center rounded-ui-sm text-on-surface-variant hover:bg-on-surface/[0.06] hover:text-on-surface"
+                >
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    close
+                  </span>
+                </button>
+              </div>
             )}
           </>
         )}

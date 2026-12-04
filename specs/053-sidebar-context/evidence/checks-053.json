@@ -1,0 +1,82 @@
+[
+ {
+  "check": "H1 back link names the organisation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H2 no separate organisation line in the header",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H3 product chip + the visibility sentence always shown (no badge, no \u24d8)",
+  "ok": true,
+  "detail": "Event in Studio Test Org:\nStudio Test Summit 2027\n\nAttendee app\n\nDraft \u00b7 not public. Event members see changes in the attendee app immediately.\n\nperson\nYour role:\nOrganisation owner"
+ },
+ {
+  "check": "H4 role label for everyone (org admin: Organisation owner), neutral",
+  "ok": true,
+  "detail": "Event in Studio Test Org:\nStudio Test Summit 2027\n\nAttendee app\n\nDraft \u00b7 not public. Event members see changes in the attendee app immediately.\n\nperson\nYour role:\nOrganisation owner"
+ },
+ {
+  "check": "M1 Summit (nothing hidden): no 'more pages' line",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H7 area buttons have no duplicate tooltip",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "N1 the note shows with a dismiss button",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "N2 dismiss hides it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "N3 still hidden after a reload (remembered)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "M2 tester (module choice hides pages): '+ N more pages you can turn on' at the end of the menu",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "check": "M3 it opens Modules & visibility",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/modules"
+ },
+ {
+  "check": "H8 both-product event: 'Bendie Planner ignores status' is shown",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "R1 event staff: their role label reads Event staff",
+  "ok": true,
+  "detail": "Event in Studio Test Org:\nStudio Test Summit 2027\n\nAttendee app\n\nDraft \u00b7 not public. Event members see changes in the attendee app immediately.\n\nperson\nYour role:\nEvent staff"
+ },
+ {
+  "check": "P1 phone drawer: header fits, no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout unchanged (no Studio 2.0 sidebar header)",
+  "ok": true,
+  "detail": ""
+ }
+]

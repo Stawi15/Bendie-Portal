@@ -126,6 +126,15 @@ export function isSectionShownByModules(sectionKey: string, selected: string[] |
   return selected.includes(sectionKey);
 }
 
+/**
+ * Feature 053 — optional pages this event's products offer that its module choice hides
+ * (what "Modules & visibility" could turn on). Empty when nothing was ever chosen (all shown).
+ */
+export function hiddenOptionalModules(products: ModuleProduct[], selected: string[] | null | undefined): string[] {
+  if (selected == null) return [];
+  return optionalModuleKeysForProducts(products).filter((k) => !isSectionShownByModules(k, selected));
+}
+
 export function getModule(key: string): EventModule | undefined {
   return MODULE_BY_KEY.get(key);
 }
