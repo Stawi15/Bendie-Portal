@@ -8,7 +8,7 @@
   {
    "id": "A1",
    "ok": true,
-   "note": "6 rows in 18.3s, dates ['2027-03-11']"
+   "note": "6 rows in 23.4s, dates ['2027-03-11']"
   },
   {
    "id": "A1b",
@@ -18,7 +18,7 @@
   {
    "id": "A1c",
    "ok": true,
-   "note": "the agenda's own checks: 6 of 6 ready; warnings: ['\u201cLunch\u201d and \u201cNetworking lunch\u201d are both in Garden at 12:30 on 11 Mar.']; repaired: True"
+   "note": "the agenda's own checks: 6 of 6 ready; warnings: ['\u201cWorkshop: Startups\u201d and \u201cBreakout: Startups\u201d are both in Room 3 at 10:30 on 11 Mar.']; repaired: True"
   },
   {
    "id": "A1d",
@@ -27,8 +27,8 @@
   },
   {
    "id": "A2",
-   "ok": false,
-   "note": "repaired=None; rows in Room 3 at 11:00: 0; invented speaker in rows: False; warnings: []"
+   "ok": true,
+   "note": "repaired=True; rows in Room 3 at 11:00: 1; invented speaker in rows: False; warnings: ['\u201cWorkshop B\u201d and \u201cBreakout: Startups\u201d are both in Room 3 at 11:00 on 11 Mar.']"
   },
   {
    "id": "A3",
@@ -47,6 +47,6 @@
   }
  ],
  "created": [
-  "9da608e3-edc9-4771-9f3a-ff9d9c3d74c1"
+  "1ce81cfd-6a8f-40c1-9aa1-6ac6445f7a50"
  ]
 }

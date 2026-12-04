@@ -22,6 +22,10 @@ Two full runs 9/9, a third 8/9 (A2 hit provider capacity, see below); A2 alone p
 ## Provider capacity (free plans)
 A draft takes 2 model calls (draft + repair). Two drafts within a minute exhausted Groq's free per-minute output while Gemini's free plan was overloaded (503), and OpenAI has no credit: the second draft then showed the "providers are busy" message. The chain and message are correct; capacity needs paid plans or OpenAI credit before a pilot uses this regularly.
 
+## Review fix (developer: "fix all the necessary fixes")
+- **Finding 1 (capacity):** when every provider fails only because it's busy (429, not "no credit") or overloaded (503), the chain now waits as long as they ask (at most 15 s, within the 60 s limit per question) and tries once more, instead of giving up at once. Applies to every Copilot feature. Unit-tested (`busyWaitSeconds`, 7 cases). Full run afterwards: 9/9 with A1 and A2 back to back (the providers had capacity this time, so the wait didn't trigger live). Credit or paid plans are still needed for regular use.
+- Findings 2 (a remaining clash, always shown) and 3 (browser time zone, the agenda's rule since 032): no change.
+
 ## Walk-through (both layouts), against the icon-fix runs
 - **Current layout:** 252 pages, all 200, 70 console errors as before, no differences.
 - **Studio 2.0:** 252 pages, all 200, 70 console errors as before; the usual Planner page caught mid-load.

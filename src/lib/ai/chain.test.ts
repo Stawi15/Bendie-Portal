@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GEMINI_SIGNATURE_PLACEHOLDER, dayStartUtc, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
+import { GEMINI_SIGNATURE_PLACEHOLDER, busyWaitSeconds, dayStartUtc, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
 
 const P: ProviderSettings[] = [
   { id: 'groq', baseUrl: 'g', apiKey: 'k1', model: 'q' },
@@ -70,5 +70,15 @@ describe('054 provider chain', () => {
     expect(g[1].tool_calls?.[0].extra_content?.google?.thought_signature).toBe(GEMINI_SIGNATURE_PLACEHOLDER);
     expect(g[1].tool_calls?.[1].extra_content?.google?.thought_signature).toBe('real');
     expect(requestBody({ id: 'groq', model: 'q' }, msgs, [], false).messages).toBe(msgs);
+  });
+
+  it('waits for busy providers only when every failure is busy or overloaded', () => {
+    expect(busyWaitSeconds([{ status: 503 }, { status: 429, retryAfter: 11.6 }, { status: 429, code: 'credit_balance_exhausted' }])).toBe(12);
+    expect(busyWaitSeconds([{ status: 503 }])).toBe(5);
+    expect(busyWaitSeconds([{ status: 429, retryAfter: 40 }])).toBeNull();
+    expect(busyWaitSeconds([{ status: 429, code: 'credit_balance_exhausted' }])).toBeNull();
+    expect(busyWaitSeconds([{ status: 503 }, { status: 401 }])).toBeNull();
+    expect(busyWaitSeconds([{ error: 'timeout' }])).toBeNull();
+    expect(busyWaitSeconds([])).toBeNull();
   });
 });
