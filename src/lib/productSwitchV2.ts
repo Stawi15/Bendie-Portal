@@ -30,3 +30,17 @@ export function switchPlace(pathname: string, routeProduct: ProductKey | null): 
   const onHome = path === '/portal' || path === '/portal/bendie' || path === '/portal/planner';
   return { eventId: null, product: onHome ? null : routeProduct, onHome };
 }
+
+/**
+ * Feature 052 — a product the organisation has but this event doesn't (shown as a quiet note in
+ * the event sidebar, where that product's pages would be). Null when there's nothing to say, or
+ * while either side is still unknown.
+ */
+export function missingEventProduct(eventProducts: ProductKey[], orgHas: { bendie: boolean; planner: boolean } | null): ProductKey | null {
+  if (!orgHas || eventProducts.length !== 1) return null;
+  const other: ProductKey = eventProducts[0] === 'bendie' ? 'planner' : 'bendie';
+  return orgHas[other] ? other : null;
+}
+
+/** Feature 052 — "Planner" tags on menu items only help when an event mixes both products. */
+export const showProductTags = (eventProducts: ProductKey[]) => eventProducts.length > 1;

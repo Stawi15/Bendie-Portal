@@ -76,9 +76,20 @@ export const V2_SECTION_LABELS: Record<string, string> = {
 // Feature 046: the Planner agenda and Production fold into Run of show (both pages stay reachable from it).
 export const V2_MERGED: Record<string, string> = { theme: 'hero', 'planner-agenda': 'run-of-show', 'planner-production': 'run-of-show' };
 
+/**
+ * Feature 052 — the page that links an event to a Planner event and syncs members, agenda and
+ * travel is set-up, not a product switch: in Studio 2.0 it's "Planner link & sync" with a link
+ * icon, under Setup (it was a footer item called "Bendie Planner" with a ⇄ icon).
+ */
+const V2_SECTION_OVERRIDES: Record<string, Partial<Pick<EventSectionMeta, 'label' | 'icon' | 'area'>>> = {
+  'bendie-planner': { label: 'Planner link & sync', icon: 'link', area: 'setup' },
+};
+
 export function v2Section(section: EventSectionMeta): EventSectionMeta {
   const label = V2_SECTION_LABELS[section.key];
-  return label ? { ...section, label } : section;
+  const over = V2_SECTION_OVERRIDES[section.key];
+  if (!label && !over) return section;
+  return { ...section, ...over, ...(label ? { label } : {}) };
 }
 /**
  * Feature 041 — Studio 2.0-only pages that are not event sections (no availability
