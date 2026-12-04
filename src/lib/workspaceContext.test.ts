@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLANNER_SCOPE_NOTE,
   roleLabel,
   visibilityLines,
-  visibilitySentence, roleWorthShowing } from './workspaceContext';
+  visibilitySentence } from './workspaceContext';
 
 describe('visibilitySentence', () => {
   it('describes draft as not public', () => {
@@ -59,9 +59,3 @@ describe('roleLabel', () => {
   });
 });
 
-describe('053 sidebar header rules', () => {
-  it('shows the role only when it limits you', () => {
-    for (const r of ['Stawi admin', 'Organisation owner', 'Organisation admin', 'Event host', 'Event organiser', 'Event admin']) expect(roleWorthShowing(r)).toBe(false);
-    for (const r of ['Event staff', 'Speaker', 'Facilitator', 'Attendee', 'Organisation member']) expect(roleWorthShowing(r)).toBe(true);
-  });
-});

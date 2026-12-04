@@ -60,8 +60,3 @@ export function roleLabel({
     return EVENT_ROLE_LABEL[eventRole as EventMemberRole];
   return 'Organisation member';
 }
-
-const FULL_ACCESS_ROLES = new Set(['Stawi admin', 'Organisation owner', 'Organisation admin', 'Event host', 'Event organiser', 'Event admin']);
-
-/** Feature 053 — show the role on every page only when it limits what someone can do. */
-export const roleWorthShowing = (label: string) => !FULL_ACCESS_ROLES.has(label);

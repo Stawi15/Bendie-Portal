@@ -10,6 +10,7 @@ import type { EventWorkspace } from '@/lib/useEventWorkspace';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProductEntitlement } from '@/contexts/AvailableProductsContext';
 import { missingEventProduct, showProductTags } from '@/lib/productSwitchV2';
+import { hiddenOptionalModules } from '@/lib/eventModules';
 import { useGuidedBuild } from '@/lib/guided/useGuidedBuild';
 import { GuidedBackToSteps, GuidedSteps, GuidedSwitch } from '@/components/shell/GuidedBuild';
 
@@ -72,6 +73,10 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
   const entitlement = useProductEntitlement();
   const tagProducts = showProductTags(moduleProducts);
   const missing = navSettled ? missingEventProduct(moduleProducts, entitlement.status === 'ready' ? entitlement.available : null) : null;
+  // Feature 053: optional pages this event could turn on (its module choice hides them), offered
+  // at the end of the menu so people who want more know where to find it.
+  const event = ws.currentEvent?.id === eventId ? ws.currentEvent : null;
+  const morePages = navSettled && moduleProducts.length > 0 ? hiddenOptionalModules(moduleProducts, event?.portal_setup_modules ?? null).length : 0;
   // Feature 053: the note can be dismissed for good (per person, event and product; this browser).
   const { user } = useAuth();
   const noteKey = missing && user?.id ? `bendie.missingProductNote.${user.id}.${eventId}.${missing}` : null;
@@ -192,6 +197,17 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
             </ul>
             {/* Feature 052: a product the organisation has but this event doesn't, said where its
                 pages would be (instead of a top-bar switch that could only fail). */}
+            {morePages > 0 && (
+              <Link
+                href={`/portal/events/${eventId}/modules`}
+                className="shell-expanded-only mt-2 mx-1 flex items-center gap-2 h-control px-3 rounded-ui-md text-xs font-medium text-primary hover:bg-primary/5"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  add_circle
+                </span>
+                {morePages} more {morePages === 1 ? 'page' : 'pages'} you can turn on
+              </Link>
+            )}
             {missing && !noteDismissed && (
               <div className="shell-expanded-only mt-3 mx-1 flex items-start gap-2 rounded-ui-md bg-surface-container-low pl-3 pr-1 py-2 text-xs text-on-surface-variant">
                 <span className="material-symbols-outlined text-[16px] text-status-info-fg flex-shrink-0 mt-0.5" aria-hidden="true">
