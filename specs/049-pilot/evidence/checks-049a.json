@@ -1,0 +1,77 @@
+[
+ {
+  "check": "P1 platform admin: the organisation page has the Studio 2.0 pilot switch, Off",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P2 platform admins use Studio 2.0 even when their organisation's switch is off",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P3 switch off: an org admin with Studio 2.0 saved is moved back to the current layout",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P4 switch off: no 'Try the new layout' in the account menu",
+  "ok": true,
+  "detail": "corporate_fare\nStudio Test Org\nBendie\nBendie Planner\nsearch\nnotifications\nsettings\nT\nexpand_more\n\norg.admin@studio-test.local\n\nLogout\nadd\nNew Event"
+ },
+ {
+  "check": "P5 switch off: a ?shell=v2 link doesn't switch them",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P6 switch off: no invitation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P7 an org admin can't switch the pilot on themselves (database refuses)",
+  "ok": true,
+  "detail": "[401, '{\"code\":\"PGRST301\",\"details\":null,\"hint\":null,\"message\":\"Expected 3 parts in JWT; got 1\"}']"
+ },
+ {
+  "check": "P8 platform admin turns it on: On, with when it changed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P9 switch on: the current layout shows the invitation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P10 switch on: 'Try the new layout' is in the account menu",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P11 'Try Studio 2.0' switches to Studio 2.0",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P12 Studio 2.0: 'Back to the current layout' is offered",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P13 back to the current layout; the invitation doesn't come back (one-time)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P14 switch on: event staff of the organisation keep Studio 2.0",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[[], [], []]"
+ }
+]
