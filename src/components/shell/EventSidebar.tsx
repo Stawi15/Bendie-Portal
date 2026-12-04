@@ -6,6 +6,8 @@ import { ContextStrip } from '@/components/shell/ContextStrip';
 import { SHELL_ITEM, SHELL_ITEM_ACTIVE, SHELL_ITEM_IDLE } from '@/components/shell/OrgSidebar';
 import { groupSectionsByArea, v2ActiveKey, v2ExtraSection, v2Sections } from '@/lib/eventAreas';
 import type { EventWorkspace } from '@/lib/useEventWorkspace';
+import { useProductEntitlement } from '@/contexts/AvailableProductsContext';
+import { missingEventProduct, showProductTags } from '@/lib/productSwitchV2';
 import { useGuidedBuild } from '@/lib/guided/useGuidedBuild';
 import { GuidedBackToSteps, GuidedSteps, GuidedSwitch } from '@/components/shell/GuidedBuild';
 
@@ -61,6 +63,10 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
   // Feature 041: a Studio 2.0-only page (Everyone) opens its own area too.
   const currentArea = activeSection?.area ?? v2ExtraSection(activeSectionKey)?.area ?? null;
 
+  // Feature 052: which product cues the event needs.
+  const entitlement = useProductEntitlement();
+  const tagProducts = showProductTags(moduleProducts);
+  const missing = navSettled ? missingEventProduct(moduleProducts, entitlement.status === 'ready' ? entitlement.available : null) : null;
   // Feature 048a: Guided build (steps from readiness) can replace the area menu.
   const guided = useGuidedBuild(ws);
   // The current area starts open; others open on demand (and stay open while you move around).
@@ -147,7 +153,8 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
                                 className={`${SHELL_ITEM} pl-11 ${active ? SHELL_ITEM_ACTIVE : SHELL_ITEM_IDLE}`}
                               >
                                 <span className="truncate">{section.label}</span>
-                                {section.product === 'planner' && PLANNER_TAG}
+                                {/* 052: tags only help when the event mixes both products. */}
+                                {section.product === 'planner' && tagProducts && PLANNER_TAG}
                               </Link>
                             </li>
                           );
@@ -158,6 +165,19 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
                 );
               })}
             </ul>
+            {/* Feature 052: a product the organisation has but this event doesn't, said where its
+                pages would be (instead of a top-bar switch that could only fail). */}
+            {missing && (
+              <p className="shell-expanded-only mt-3 mx-1 flex items-start gap-2 rounded-ui-md bg-surface-container-low px-3 py-2.5 text-xs text-on-surface-variant">
+                <span className="material-symbols-outlined text-[16px] text-status-info-fg flex-shrink-0" aria-hidden="true">
+                  info
+                </span>
+                <span>
+                  <span className="block font-medium text-on-surface">{missing === 'planner' ? 'Bendie Planner' : 'The attendee app'} isn’t set up for this event</span>
+                  A Stawi admin can add it from the organisation’s admin page.
+                </span>
+              </p>
+            )}
           </>
         )}
       </nav>
