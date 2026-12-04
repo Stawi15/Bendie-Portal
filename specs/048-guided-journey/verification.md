@@ -159,3 +159,6 @@ Found and fixed during checks: when the only results were explanations, the firs
 ## Walk-through (~6 min per layout), against 048c
 - **Studio 2.0:** only the Home greeting's time of day ("Good morning" today).
 - **Current layout:** two pages captured mid-load / an existing 406.
+
+## 048d review fix
+2. **An attendee picked in the palette now opens them.** The Attendees page reads `?member=<user_id>`. It filters the list to that person, highlights their row (`aria-current`) and scrolls to it, then removes the parameter from the address. Nothing opens for editing, and the page is otherwise unchanged. Rerun: 20/20 (new K16).

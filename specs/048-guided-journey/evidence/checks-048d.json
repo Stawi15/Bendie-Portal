@@ -45,6 +45,11 @@
   "detail": "http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda?session=new"
  },
  {
+  "check": "K16 an attendee picked in Records opens Attendees filtered to them, row highlighted, address cleaned",
+  "ok": true,
+  "detail": "['http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/members', 1]"
+ },
+ {
   "check": "K10 Events: the organisation's other event",
   "ok": true,
   "detail": "['tester']"
@@ -57,7 +62,7 @@
  {
   "check": "K12 Recent (before typing): the pages just visited",
   "ok": true,
-  "detail": "['tester', 'Opening keynote', 'Agenda', 'Event details', 'Events', 'Home', 'Events', 'People']"
+  "detail": "['tester', 'Attendees & Access', 'Brian Haddad (Test 1)', 'Opening keynote', 'Agenda', 'Event details', 'Events', 'Home']"
  },
  {
   "check": "K13 Keyboard shortcuts are listed",
