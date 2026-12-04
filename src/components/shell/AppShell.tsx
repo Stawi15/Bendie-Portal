@@ -52,7 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </a>
           <header
             data-shell-chrome
-            className="flex-shrink-0 h-16 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 bg-surface-container-lowest border-b border-outline-variant relative z-30 max-sm:[&_a[href='/portal/settings']]:hidden"
+            className="flex-shrink-0 h-16 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 bg-surface-container-lowest border-b border-outline-variant relative z-30 [&_a[href='/portal/settings']]:hidden sm:[&_a[href='/portal/settings']]:flex"
           >
             <button
               ref={menuButtonRef}
