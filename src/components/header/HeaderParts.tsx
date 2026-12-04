@@ -7,6 +7,7 @@ import { formatRelativeTime } from '@/lib/formatRelativeTime';
 import { Avatar } from '@/components/portal/Avatar';
 import { CreateOrganizationFlow } from '@/components/portal/admin/CreateOrganizationFlow';
 import { PRODUCT_LABEL, type HeaderModel } from '@/components/header/useHeaderModel';
+import type { ProductKey } from '@/lib/productNavigation';
 import { ShellToggle } from '@/components/shell/ShellToggle';
 
 /*
@@ -201,16 +202,31 @@ export function HeaderOrgSwitcher({ m }: { m: HeaderModel }) {
 }
 
 /** Product switcher (Bendie / Bendie Planner); a plain label when there is nothing to switch to. */
-export function HeaderProductSwitcher({ m }: { m: HeaderModel }) {
+export function HeaderProductSwitcher({
+  m,
+  selected,
+  onSwitch,
+}: {
+  m: HeaderModel;
+  /** Feature 051 (Studio 2.0): the product to show as current; omitted = the route's product (current layout). */
+  selected?: ProductKey | null;
+  /** Feature 051 (Studio 2.0): what pressing a product does; omitted = navigate as today. */
+  onSwitch?: (product: ProductKey) => void;
+}) {
   const {
-    breadcrumbProduct,
-    handleProductSwitch,
+    breadcrumbProduct: routeProduct,
+    handleProductSwitch: routeSwitch,
     isProductPaused,
     productEnv,
     productMenuOpen,
     setProductMenuOpen,
     switcherProducts,
   } = m;
+  const breadcrumbProduct = selected !== undefined ? selected : routeProduct;
+  const handleProductSwitch = (key: ProductKey) => {
+    setProductMenuOpen(false);
+    (onSwitch ?? routeSwitch)(key);
+  };
   return (
     <>
       {(switcherProducts.bendie || switcherProducts.planner) && (

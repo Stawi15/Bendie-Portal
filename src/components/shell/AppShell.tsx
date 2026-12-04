@@ -8,6 +8,9 @@ import { useShell } from '@/components/shell/ShellContext';
 import { RightPanelProvider, RightPanelSlot } from '@/components/shell/RightPanel';
 import { focusFirstIn, trapTab } from '@/components/shell/focusTrap';
 import { PaletteProvider, PaletteTrigger } from '@/components/shell/CommandPalette';
+import { ProductSwitchV2 } from '@/components/shell/ProductSwitchV2';
+import { switchPlace } from '@/lib/productSwitchV2';
+import { usePathname } from 'next/navigation';
 
 /*
  * Feature 030 — the Studio 2.0 shell frame ("v2"). Layout:
@@ -33,6 +36,8 @@ export function useShellHeaderModel(): HeaderModel {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const m = useHeaderModel();
   const { navOpen, openNav, menuButtonRef } = useShell();
+  // Feature 051: the header line follows the page's product (event pages included).
+  const product = switchPlace(usePathname(), m.breadcrumbProduct).product;
   return (
     <HeaderModelContext.Provider value={m}>
       {/* Feature 048d: the ⌘K command palette (replaces the event search in Studio 2.0). */}
@@ -47,7 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </a>
           <header
             data-shell-chrome
-            className="flex-shrink-0 h-16 flex items-center gap-3 px-3 sm:px-4 bg-surface-container-lowest border-b border-outline-variant relative z-30"
+            className="flex-shrink-0 h-16 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 bg-surface-container-lowest border-b border-outline-variant relative z-30 [&_a[href='/portal/settings']]:hidden sm:[&_a[href='/portal/settings']]:flex"
           >
             <button
               ref={menuButtonRef}
@@ -68,7 +73,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <img src="/brand/icon-192.png" alt="" className="w-8 h-8 object-contain" />
               <span className="hidden lg:inline text-on-surface font-bold">Bendie Studio</span>
             </Link>
-            <ProductChip product={m.breadcrumbProduct} />
+            {/* Feature 051: the product switch lives here on every page (replaces the read-only chip).
+                On phones the header's Settings icon is hidden (Settings is in the menu drawer's footer)
+                so the switch and search don't crowd each other (051 review #2). */}
+            <ProductSwitchV2 />
             <div className="flex-1 min-w-0" />
             <HeaderActions m={m} search={<PaletteTrigger />} />
             {/* Feature 040: a thin product bar (blue Bendie, orange Planner) that changes colour
@@ -76,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span
               aria-hidden="true"
               className={`pointer-events-none absolute inset-x-0 -bottom-px h-0.5 transition-colors duration-motion-base ease-motion-standard ${
-                m.breadcrumbProduct === 'planner' ? 'bg-product-planner-dot' : m.breadcrumbProduct === 'bendie' ? 'bg-product-bendie-dot' : 'bg-transparent'
+                product === 'planner' ? 'bg-product-planner-dot' : product === 'bendie' ? 'bg-product-bendie-dot' : 'bg-transparent'
               }`}
             />
           </header>
@@ -202,18 +210,3 @@ export function ShellCanvas({
  * "Planner" orange; dot + word, never colour alone). Hidden on organisation pages
  * with no product, and on narrow screens where the sidebar shows the products.
  */
-function ProductChip({ product }: { product: 'bendie' | 'planner' | null }) {
-  if (!product) return null;
-  const planner = product === 'planner';
-  return (
-    <span
-      className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors duration-motion-base ease-motion-standard ${
-        planner ? 'bg-product-planner-bg text-product-planner-fg' : 'bg-product-bendie-bg text-product-bendie-fg'
-      }`}
-    >
-      <span className={`w-1.5 h-1.5 rounded-full ${planner ? 'bg-product-planner-dot' : 'bg-product-bendie-dot'}`} aria-hidden="true" />
-      <span className="sr-only">Working in </span>
-      {planner ? 'Bendie Planner' : 'Bendie'}
-    </span>
-  );
-}
