@@ -1,0 +1,52 @@
+{
+ "checks": [
+  {
+   "id": "A0",
+   "ok": true,
+   "note": "Agenda import offers 'Draft with Copilot'"
+  },
+  {
+   "id": "A1",
+   "ok": true,
+   "note": "6 rows in 18.3s, dates ['2027-03-11']"
+  },
+  {
+   "id": "A1b",
+   "ok": true,
+   "note": "speakers used: ['aisha test', 'ken test', 'maya test', 'samuel test', 'tom test']"
+  },
+  {
+   "id": "A1c",
+   "ok": true,
+   "note": "the agenda's own checks: 6 of 6 ready; warnings: ['\u201cLunch\u201d and \u201cNetworking lunch\u201d are both in Garden at 12:30 on 11 Mar.']; repaired: True"
+  },
+  {
+   "id": "A1d",
+   "ok": true,
+   "note": "draft wording; no source column"
+  },
+  {
+   "id": "A2",
+   "ok": false,
+   "note": "repaired=None; rows in Room 3 at 11:00: 0; invented speaker in rows: False; warnings: []"
+  },
+  {
+   "id": "A3",
+   "ok": true,
+   "note": "Set the event\u2019s dates first (Event details), then draft the agenda."
+  },
+  {
+   "id": "E0",
+   "ok": true,
+   "note": "page errors []"
+  },
+  {
+   "id": "A4",
+   "ok": true,
+   "note": "Speakers import: document tab only"
+  }
+ ],
+ "created": [
+  "9da608e3-edc9-4771-9f3a-ff9d9c3d74c1"
+ ]
+}

@@ -578,6 +578,7 @@ export function AgendaPageV2() {
         refineResults={refineAgendaCsv}
         importRow={async () => ({ error: 'Sessions are imported together.' })}
         importAll={importAll}
+        copilotDraft={{ kind: 'agenda', eventId }}
       />
     </div>
   );
