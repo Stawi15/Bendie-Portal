@@ -21,8 +21,9 @@ tsc and lint clean; vitest 323 (+4 in `eventBrief.test.ts`, +1 date ranges in `d
 - The gate and limit check of the organisation-level AI routes is now shared (`src/lib/ai/orgGate.ts`), used by 055's import route and 056's brief route.
 - `productsFor` moved to `src/lib/createEventOptions.ts` (shared by the create window and the sheet).
 
-## Walk-through (both layouts)
-See below.
+## Walk-through (both layouts), against the icon-fix runs
+- **Current layout:** 252 pages, all 200, 70 console errors as before, no differences.
+- **Studio 2.0:** 252 pages, all 200, 70 console errors as before; the usual Planner page caught mid-load.
 
 ## Gate before real data
 As 055: paid provider plans and doc 32's decisions before any real organisation uses it.

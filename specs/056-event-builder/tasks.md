@@ -8,4 +8,4 @@
 - [X] T006 Overview "From your brief" card (US2)
 - [X] T007 Import window: "Use the brief from creating this event" (FR-008)
 - [X] T008 Synthetic briefs (full brief PDF; text without dates)
-- [ ] T009 tsc, lint, tests, build; browser checks; walk-through; clean up created test events; verification; registry
+- [X] T009 tsc, lint, tests, build; browser checks; walk-through; clean up created test events; verification; registry
