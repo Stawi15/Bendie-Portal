@@ -1,0 +1,102 @@
+[
+ {
+  "check": "K1 the header button opens the palette, focus in the search",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K2 Esc closes; focus returns to the button",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K3 \u2318K opens; 'agen' puts this event's Agenda first",
+  "ok": true,
+  "detail": "['Agenda']"
+ },
+ {
+  "check": "K4 Enter opens the real page",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda?product=bendie"
+ },
+ {
+  "check": "K5 Records: a speaker found by name",
+  "ok": true,
+  "detail": "['Dr. Wanjiku Test']"
+ },
+ {
+  "check": "K6 Records: a session opens in the Agenda inspector (?session=)",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda?session=bfa1ac86-6121-4649-b59f-f17386dab729"
+ },
+ {
+  "check": "K7 a page this event doesn't have is explained, not selectable",
+  "ok": true,
+  "detail": "info\nLogistics (Bendie Planner)\nBendie Planner isn\u2019t enabled for this event"
+ },
+ {
+  "check": "K8 Actions: Add session is offered",
+  "ok": true,
+  "detail": "['Add session']"
+ },
+ {
+  "check": "K9 Add session opens the new-session inspector",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda?session=new"
+ },
+ {
+  "check": "K16 an attendee picked in Records opens Attendees filtered to them, row highlighted, address cleaned",
+  "ok": true,
+  "detail": "['http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/members', 1]"
+ },
+ {
+  "check": "K10 Events: the organisation's other event",
+  "ok": true,
+  "detail": "['tester']"
+ },
+ {
+  "check": "K11 choosing an event opens it",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/dashboard"
+ },
+ {
+  "check": "K12 Recent (before typing): the pages just visited",
+  "ok": true,
+  "detail": "['tester', 'Attendees & Access', 'Brian Haddad (Test 1)', 'Opening keynote', 'Agenda', 'Event details', 'Events', 'Home']"
+ },
+ {
+  "check": "K13 Keyboard shortcuts are listed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K14 with unsaved changes, the palette asks before leaving (and Stay keeps you here)",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/basics"
+ },
+ {
+  "check": "K15 New event (allowed for org admins) opens the create sheet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "K15b the create sheet opens",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "P1 phone: search icon opens the palette, fits the screen",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout: today's 'Search experiences' box, no palette button",
+  "ok": true,
+  "detail": ""
+ }
+]

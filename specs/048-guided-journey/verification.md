@@ -131,3 +131,34 @@ Rerun: 16/16. New checks:
 - X4b: the Agenda opens on one day and the default "Shown" exports that day's 6 sessions, while All gives all 10.
 
 Afterwards the test database had 0 travel rows and no ZZ events. Not re-walked: the change is confined to the Export choices, which the walk-through doesn't open.
+
+# Verification: 048d Command palette
+
+Test environment only; no data was changed. Recent is kept in the browser.
+
+## Static (2026-12-04)
+- tsc and lint clean; vitest 283 (+6 in `src/lib/palette/items.test.ts`); `next build` passes (worktree).
+- The current layout's header is untouched: `HeaderActions` only gains an optional `search` element, which TopHeader doesn't pass.
+
+## Browser (`evidence/checks-048d.json`): 19/19
+- **Opening and closing:** the header button opens the palette with focus in the search. Esc closes it and focus returns. ⌘K / Ctrl K opens it.
+- **Go to:** "agen" puts this event's Agenda first, and Enter opens the real page.
+- **Records:**
+  - "wanjiku" finds the speaker Dr. Wanjiku Test;
+  - "opening key" finds the session, which opens in the Agenda inspector (`?session=`).
+- **Explanations:** "flights" on the Bendie-only Summit shows "Logistics (Bendie Planner): Bendie Planner isn’t enabled for this event". It isn't selectable or highlighted.
+- **Actions:** "add sess" offers Add session, which opens the new-session inspector. New event opens the create sheet.
+- **Events:** the other event (tester) is listed, and choosing it opens it.
+- **Recent:** before typing, it shows the pages just visited.
+- **Help:** Keyboard shortcuts lists ⌘K, the arrows, Enter and Esc.
+- **Unsaved changes:** with an edited Event details form, choosing Home asks first; Stay keeps you there with your text.
+- No page errors. Phone: the search icon opens the palette and it fits the screen. Current layout: today's "Search experiences" box, no palette.
+
+Found and fixed during checks: when the only results were explanations, the first one was highlighted (and announced) although it can't be chosen. Now nothing is highlighted and Enter does nothing.
+
+## Walk-through (~6 min per layout), against 048c
+- **Studio 2.0:** only the Home greeting's time of day ("Good morning" today).
+- **Current layout:** two pages captured mid-load / an existing 406.
+
+## 048d review fix
+2. **An attendee picked in the palette now opens them.** The Attendees page reads `?member=<user_id>`. It filters the list to that person, highlights their row (`aria-current`) and scrolls to it, then removes the parameter from the address. Nothing opens for editing, and the page is otherwise unchanged. Rerun: 20/20 (new K16).

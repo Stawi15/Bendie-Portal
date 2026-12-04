@@ -28,3 +28,13 @@
 - `src/lib/export/lists.ts`: pure builders `attendeesTable`, `speakersTable`, `sessionsTable` and `travelTable`, plus `loadTravelRows` (the event's travel rows and attendee names). Unit-tested.
 - `src/components/data/ExportButton.tsx`: a disclosure with Excel and CSV.
 - Wired into SpeakersPageV2, AgendaPageV2, and the members and attendee-travel pages (Studio 2.0 only; the current layout's markup is unchanged).
+
+## 048d
+- `src/lib/palette/items.ts` (pure, tested): organisation and event destinations (`v2Sections`), event actions, unavailable notes, scoring and ranking, and Recent helpers.
+- `src/components/shell/CommandPalette.tsx`:
+  - `PaletteProvider` in AppShell: ⌘K, Recent tracking, and the event source;
+  - `usePaletteEventSource`, called by EventWorkspaceV2;
+  - `PaletteTrigger`;
+  - the palette dialog, which uses `useSheetBehaviour` for focus and Escape;
+  - the record search (debounced ilike reads with wildcards stripped).
+- `HeaderActions` takes an optional `search` element. Studio 2.0 passes the trigger; the current layout passes nothing, so nothing changes there. The header model now also returns `events`.

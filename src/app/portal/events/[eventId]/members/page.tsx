@@ -98,6 +98,9 @@ export default function MembersPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  // Feature 048d: `?member=<user_id>` (from the command palette) shows that person: the list is
+  // filtered to them and their row highlighted; the parameter is then removed from the address.
+  const [highlightId, setHighlightId] = useState<string | null>(null);
   const [roleFilter, setRoleFilter] = useState('all');
   const [updatingRole, setUpdatingRole] = useState<string | null>(null);
   const [makingFacilitator, setMakingFacilitator] = useState<string | null>(null);
@@ -307,6 +310,21 @@ export default function MembersPage() {
 
   const roles = ['all', ...Array.from(new Set(members.map(m => m.role)))];
 
+  useEffect(() => {
+    if (members.length === 0) return;
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get('member');
+    if (!id) return;
+    const m = members.find((x) => x.user_id === id);
+    if (m) {
+      setSearch(m.profiles?.full_name ?? m.profiles?.email ?? '');
+      setHighlightId(id);
+      window.setTimeout(() => document.getElementById(`member-${id}`)?.scrollIntoView({ block: 'center' }), 50);
+    }
+    url.searchParams.delete('member');
+    window.history.replaceState(window.history.state, '', url.toString());
+  }, [members]);
+
   const filtered = members.filter(m => {
     const p = m.profiles;
     const matchesSearch = !search || p?.full_name?.toLowerCase().includes(search.toLowerCase()) || p?.email?.toLowerCase().includes(search.toLowerCase());
@@ -507,7 +525,12 @@ export default function MembersPage() {
               {filtered.map(m => {
                 const p = m.profiles;
                 return (
-                  <tr key={m.user_id} className="hover:bg-surface-container-low/20 transition-colors">
+                  <tr
+                    key={m.user_id}
+                    id={`member-${m.user_id}`}
+                    aria-current={highlightId === m.user_id ? 'true' : undefined}
+                    className={`transition-colors ${highlightId === m.user_id ? 'bg-primary/5' : 'hover:bg-surface-container-low/20'}`}
+                  >
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <Avatar name={p?.full_name} email={p?.email} avatarUrl={p?.avatar_url} size={32} />

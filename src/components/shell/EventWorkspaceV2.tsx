@@ -15,6 +15,7 @@ import { v2Section, v2Steps } from '@/lib/eventAreas';
 import { FormPresentation } from '@/components/portal/FormModal';
 import { CopilotProvider } from '@/components/copilot/CopilotProvider';
 import { CopilotDrawer, CopilotLauncher } from '@/components/copilot/CopilotDrawer';
+import { usePaletteEventSource } from '@/components/shell/CommandPalette';
 
 /**
  * Feature 030 — the event workspace in the Studio 2.0 shell ("v2"). Renders
@@ -34,6 +35,14 @@ export function EventWorkspaceV2({
     workspaceAuthDenied,
     workspaceAuthPending,
   } = ws;
+
+  // Feature 048d: the command palette lists this event's pages and searches its records.
+  const paletteEvent = currentEvent?.id === eventId ? currentEvent : null;
+  usePaletteEventSource(
+    paletteEvent && ws.navSettled && !workspaceAuthPending && !workspaceAuthDenied
+      ? { eventId, eventName: paletteEvent.name, sections: ws.visibleSections, sectionHref: ws.sectionHref, products: ws.moduleProducts.filter((p): p is 'bendie' | 'planner' => p === 'bendie' || p === 'planner') }
+      : null
+  );
 
   if (workspaceAuthPending || workspaceAuthDenied) {
     return (

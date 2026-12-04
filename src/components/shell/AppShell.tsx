@@ -7,6 +7,7 @@ import { HeaderActions, HeaderCreateOrganization } from '@/components/header/Hea
 import { useShell } from '@/components/shell/ShellContext';
 import { RightPanelProvider, RightPanelSlot } from '@/components/shell/RightPanel';
 import { focusFirstIn, trapTab } from '@/components/shell/focusTrap';
+import { PaletteProvider, PaletteTrigger } from '@/components/shell/CommandPalette';
 
 /*
  * Feature 030 — the Studio 2.0 shell frame ("v2"). Layout:
@@ -34,6 +35,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { navOpen, openNav, menuButtonRef } = useShell();
   return (
     <HeaderModelContext.Provider value={m}>
+      {/* Feature 048d: the ⌘K command palette (replaces the event search in Studio 2.0). */}
+      <PaletteProvider m={m}>
       <RightPanelProvider>
         <div data-shell="v2" className="h-screen overflow-hidden bg-background flex flex-col">
           <a
@@ -67,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
             <ProductChip product={m.breadcrumbProduct} />
             <div className="flex-1 min-w-0" />
-            <HeaderActions m={m} />
+            <HeaderActions m={m} search={<PaletteTrigger />} />
             {/* Feature 040: a thin product bar (blue Bendie, orange Planner) that changes colour
                 as you cross between products. A marker only (doc 20): actions stay primary. */}
             <span
@@ -81,6 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <HeaderCreateOrganization m={m} />
         </div>
       </RightPanelProvider>
+      </PaletteProvider>
     </HeaderModelContext.Provider>
   );
 }

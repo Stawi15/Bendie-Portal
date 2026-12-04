@@ -341,7 +341,7 @@ export function HeaderProductSwitcher({ m }: { m: HeaderModel }) {
 }
 
 /** Event search, recent activity, settings, account menu and New event. */
-export function HeaderActions({ m }: { m: HeaderModel }) {
+export function HeaderActions({ m, search }: { m: HeaderModel; /** Feature 048d: Studio 2.0 passes the command palette's trigger in place of the event search. */ search?: React.ReactNode }) {
   const {
     activityEntries,
     activityLoading,
@@ -368,6 +368,7 @@ export function HeaderActions({ m }: { m: HeaderModel }) {
   } = m;
   return (
     <div className="flex items-center gap-3 sm:gap-6">
+      {search ?? (
       <div className="relative w-40 sm:w-64 hidden md:block">
         <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">
           search
@@ -413,7 +414,9 @@ export function HeaderActions({ m }: { m: HeaderModel }) {
           </>
         )}
       </div>
+      )}
       <div className="flex items-center gap-1 sm:gap-3">
+        {!search && (
         <div className="relative md:hidden">
           <button
             onClick={() => setMobileSearchOpen((v) => !v)}
@@ -471,6 +474,7 @@ export function HeaderActions({ m }: { m: HeaderModel }) {
             </>
           )}
         </div>
+        )}
         <div className="relative">
           <button
             onClick={() => {
