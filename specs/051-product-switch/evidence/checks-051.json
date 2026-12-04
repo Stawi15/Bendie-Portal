@@ -1,0 +1,92 @@
+[
+ {
+  "check": "S1 the switch is in the top bar (not the sidebar)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S2 Events page: Bendie selected",
+  "ok": true,
+  "detail": "['Bendie']"
+ },
+ {
+  "check": "S3 Home: no switch (the Home's own filter is the one control)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S4 Planner page in an event: Bendie Planner selected; orange line",
+  "ok": true,
+  "detail": "[['Bendie Planner'], 'pointer-events-none absolute inset-x-0 -bottom-px h-0.5 transition-colors duration-motion-base ease-motion-standard bg-product-planner-dot']"
+ },
+ {
+  "check": "S5 attendee-app page: Bendie selected; blue line",
+  "ok": true,
+  "detail": "[['Bendie'], 'pointer-events-none absolute inset-x-0 -bottom-px h-0.5 transition-colors duration-motion-base ease-motion-standard bg-product-bendie-dot']"
+ },
+ {
+  "check": "S6 event Overview (event-wide): neither selected",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "S7 event with Planner: Bendie Planner opens its Planner start page",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-overview?product=planner"
+ },
+ {
+  "check": "S8 event without Planner: an explanation instead of leaving",
+  "ok": true,
+  "detail": "['http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda']"
+ },
+ {
+  "check": "S9b the two choices sit on one line",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S9 it says what Planner adds and who can add it; two choices",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S10 focus moves into it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S11 Escape closes it; still on the same page",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "S12 'Go to Bendie Planner events' opens the Planner events list",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/planner/events"
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "P1 phone: 'Switch product' in the top bar on an event page",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P1b phone: Settings icon hidden in the top bar (it's in the menu drawer); nothing overlaps",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "P2 phone: the same explanation, fitting the screen",
+  "ok": true,
+  "detail": "{'x': 16, 'y': 72, 'width': 358, 'height': 214}"
+ },
+ {
+  "check": "V1 current layout unchanged (switch in its header; same navigation as before)",
+  "ok": true,
+  "detail": "http://localhost:3450/portal/planner/events"
+ }
+]
