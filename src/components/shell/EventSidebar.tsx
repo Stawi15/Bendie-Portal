@@ -116,7 +116,7 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
       <div className="flex-shrink-0 p-3 space-y-3 border-b border-outline-variant">
         <BackToOrganisation />
         <div className="shell-expanded-only px-1">
-          <ContextStrip ws={ws} modulesHref={moduleProducts.length > 0 ? `/portal/events/${eventId}/modules` : undefined} />
+          <ContextStrip ws={ws} />
         </div>
         {navSettled && <GuidedSwitch g={guided} />}
       </div>

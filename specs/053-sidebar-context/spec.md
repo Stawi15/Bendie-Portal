@@ -5,12 +5,7 @@
 ## Requirements
 - **FR-1** The "{Product} isn’t set up for this event" note has a dismiss button ("Dismiss this note"), remembered per person, event and product in this browser. A dismissed note never flashes on load.
 - **FR-2** The back link names the organisation ("← Studio Test Org"). The context strip no longer repeats the organisation line, which the page breadcrumb also shows.
-- **FR-3** Event name and product chips as before. The status becomes one word as a badge with an icon: Draft, Public or Ended.
-- **FR-4** An ⓘ button ("Who can see this event, and your role") opens a disclosure with:
-  - the visibility sentence;
-  - the Planner note ("Bendie Planner ignores status") on Planner events;
-  - the person's role;
-  - "Change in Modules & visibility" (when they have that page).
-- **FR-5** The role also shows on every page when it limits the person (anything other than Stawi admin, organisation owner or admin, or event host, organiser or admin).
+- **FR-3** Event name and product chips as before. The visibility sentence ("Draft · not public. Event members see changes…", plus the Planner note on Planner events) is **always shown as plain text**. Developer feedback (2026-12-04): the first version's "Draft" badge was too big for its row, and hiding the sentence behind an ⓘ button didn't look right, so both were removed.
+- **FR-5** The role shows only when it limits the person (anything other than Stawi admin, organisation owner or admin, or event host, organiser or admin).
 - **FR-6** The area buttons lose their native tooltip. The collapsed sidebar widens on hover, so the labels show, and their accessible names are unchanged.
 - **FR-7** The current layout is unchanged.

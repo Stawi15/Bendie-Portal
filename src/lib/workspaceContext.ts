@@ -61,20 +61,6 @@ export function roleLabel({
   return 'Organisation member';
 }
 
-/** Feature 053 — the event's status as one word for the sidebar badge (the full sentence is one click away). */
-export function statusWord(status: EventStatus | string | null | undefined): { label: 'Draft' | 'Public' | 'Ended'; tone: 'neutral' | 'done' } {
-  switch (status) {
-    case 'published':
-    case 'active':
-      return { label: 'Public', tone: 'done' };
-    case 'completed':
-    case 'archived':
-      return { label: 'Ended', tone: 'neutral' };
-    default:
-      return { label: 'Draft', tone: 'neutral' };
-  }
-}
-
 const FULL_ACCESS_ROLES = new Set(['Stawi admin', 'Organisation owner', 'Organisation admin', 'Event host', 'Event organiser', 'Event admin']);
 
 /** Feature 053 — show the role on every page only when it limits what someone can do. */

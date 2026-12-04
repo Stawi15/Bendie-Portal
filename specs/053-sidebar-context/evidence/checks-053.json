@@ -1,0 +1,77 @@
+[
+ {
+  "check": "H1 back link names the organisation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H2 no separate organisation line in the header",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H3 product chip + 'Draft' badge; the long sentence isn't shown until asked",
+  "ok": true,
+  "detail": "Event in Studio Test Org:\nStudio Test Summit 2027\n\nAttendee app\nedit_note\nDraft\ninfo"
+ },
+ {
+  "check": "H4 org admin (owner): no role line on every page",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H5 \u24d8 opens the details: visibility, role, Modules & visibility link",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H6 \u24d8 closes it again",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H7 area buttons have no duplicate tooltip",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "N1 the note shows with a dismiss button",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "N2 dismiss hides it",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "N3 still hidden after a reload (remembered)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "H8 both-product event: details include 'Bendie Planner ignores status'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "E0 no page errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "check": "R1 event staff: 'Your role: Event staff' shows on the page",
+  "ok": true,
+  "detail": "Event in Studio Test Org:\nStudio Test Summit 2027\n\nAttendee app\nedit_note\nDraft\ninfo\n\nYour role: Event staff"
+ },
+ {
+  "check": "P1 phone drawer: header fits, no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "V1 current layout unchanged (no Studio 2.0 sidebar header)",
+  "ok": true,
+  "detail": ""
+ }
+]

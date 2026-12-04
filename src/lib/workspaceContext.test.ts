@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLANNER_SCOPE_NOTE,
   roleLabel,
   visibilityLines,
-  visibilitySentence, roleWorthShowing, statusWord } from './workspaceContext';
+  visibilitySentence, roleWorthShowing } from './workspaceContext';
 
 describe('visibilitySentence', () => {
   it('describes draft as not public', () => {
@@ -60,13 +60,6 @@ describe('roleLabel', () => {
 });
 
 describe('053 sidebar header rules', () => {
-  it('turns the status into one word', () => {
-    expect(statusWord('draft')).toEqual({ label: 'Draft', tone: 'neutral' });
-    expect(statusWord(null)).toEqual({ label: 'Draft', tone: 'neutral' });
-    expect(statusWord('published').label).toBe('Public');
-    expect(statusWord('active').tone).toBe('done');
-    expect(statusWord('archived').label).toBe('Ended');
-  });
   it('shows the role only when it limits you', () => {
     for (const r of ['Stawi admin', 'Organisation owner', 'Organisation admin', 'Event host', 'Event organiser', 'Event admin']) expect(roleWorthShowing(r)).toBe(false);
     for (const r of ['Event staff', 'Speaker', 'Facilitator', 'Attendee', 'Organisation member']) expect(roleWorthShowing(r)).toBe(true);
