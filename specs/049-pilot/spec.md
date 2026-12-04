@@ -45,3 +45,23 @@ Parts:
   - no session replay.
 - **FR-C4** **Inert unless configured:** without `NEXT_PUBLIC_SENTRY_DSN` nothing is initialised or sent. `NEXT_PUBLIC_SENTRY_ENVIRONMENT` labels events (`test` / `production`).
 - **FR-C5** The Sentry project `bendie-studio` (stawi-experiences, EU region) was created at the developer's request on 2026-12-04. The DSN is in `.env.test.local` with environment `test`; the developer adds it in production with environment `production`. Source-map upload needs an auth token and is deferred.
+
+## 049d Session guide and pilot checklist
+
+- **FR-D1** A guide for running 3–5 organiser sessions on the test environment (`specs/049-pilot/session-guide.md`). It covers:
+  - set-up and the think-aloud script;
+  - 8 timed tasks mapped to doc 38's measures: create, locate, unavailable feature explained, speaker on a session, readiness, guided build, export, palette;
+  - a crossover order (half the organisers start in each layout);
+  - the two 1–5 ratings;
+  - clean-up of the test events they create.
+- **FR-D2** A results sheet (`session-results.md`) with one row per organiser and task, the ratings, and a summary compared with `baselines/` and doc 38.
+- **FR-D3** A **stage 2 checklist** (one friendly client in production), following doc 35:
+  - production migration and Sentry settings;
+  - a production smoke test;
+  - stage 1 evidence (sessions, accessibility, Sentry);
+  - open decisions settled;
+  - the client's agreement;
+  - a Stawi admin turns on the client's switch;
+  - a week of daily Sentry watching, then a review call.
+
+No code changes.

@@ -10,3 +10,7 @@
 ## 049c Sentry
 - [X] T007 Install @sentry/nextjs; client + server init (inert without a DSN); privacy scrubbing
 - [X] T008 Layout and organisation tags; build; checks
+## 049d Session guide and checklist
+- [X] T009 Session guide (tasks, ratings, crossover, clean-up)
+- [X] T010 Results sheet
+- [X] T011 Stage 2 checklist
