@@ -106,3 +106,27 @@ Nothing else changed. The walk-through itself sent several hundred page loads to
 4. **Sentry sampling.** Page-speed sampling is 20% in every environment, overridable with `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE`. Automated test runs no longer send every page load.
 
 Static: tsc clean; vitest 289/289; `next build` passes.
+
+# Verification: 050 Pilot decisions, and a re-measurement after the 049b/c fixes
+
+## 050 browser checks: 8/8
+- **The ZZ045 van with trip history:** Delete says "This vehicle has trip history, so it’s kept to preserve that history. Set its status to show it’s not in use instead." The van stays.
+  - The first version counted any recorded passenger as on board and said "Unassign the 4 passengers". It now counts active assignments, the board's rule (van 1: 4 past, 0 on board).
+- **Org admin:** Library shows "managed by Stawi for now" with no Upload. Activity shows "kept by Stawi for now" with a link to events.
+- **Stawi admin:** Library and Activity are unchanged.
+- No page errors. vitest 291 (+2 in `vehicleMessages.test.ts`); tsc clean; `next build` passes.
+
+## Re-measurement (`baselines/2026-12-04-after-fixes/`), median of 5
+- **J8 Readiness shown:** Studio 2.0 is 2.6 s vs 2.1 s (was 3.6 s vs 2.2 s).
+- **Page load:** the layouts are level on Home, Event details, Speakers, Agenda and Participants. Studio 2.0 is still slower on Events (+0.4 s), Overview (+0.6 s; the server readiness report) and Attendees (+0.3 s). LCP is 0.4–1.0 s, and Home is now quicker than the current layout (0.8 vs 1.0 s).
+- **Accessibility (serious/critical):** Studio 2.0 has 0 on every page except Agenda (2, the same in both layouts). The current layout still has some on Home, Event details and Agenda.
+- **J1 Create an event:** unchanged (1.8 s, 2 clicks).
+
+The first re-measurement attempt stopped on the clean-up tool's timestamp bug and left one ZZ event. It was removed, the tool is fixed, and the second run was clean (0 ZZ events afterwards).
+
+## Walk-through (~6 min per layout), against 049c
+- **Current layout:** one page captured mid-load.
+- **Studio 2.0:**
+  - the intended change only: Library and Activity for the org admin and event staff now show the new notes (the "empty" flag is gone);
+  - the rest are mid-load captures and an existing console message on Files;
+  - the Home "error" flag from the previous run didn't recur (that run had the leftover ZZ event).

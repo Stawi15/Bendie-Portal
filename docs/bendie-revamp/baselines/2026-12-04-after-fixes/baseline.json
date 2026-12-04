@@ -1,0 +1,565 @@
+{
+  "generated": "2026-12-04 13:23",
+  "base": "http://localhost:3450",
+  "runs": 5,
+  "environment": "TEST (synthetic data), production build",
+  "layouts": {
+    "v1": {
+      "J1": [
+        1.75,
+        1.6,
+        1.71,
+        1.94,
+        2.46
+      ],
+      "J1_counts": {
+        "clicks": 4,
+        "fields": 3,
+        "choices": 1
+      },
+      "J8": [
+        2.21,
+        2.09,
+        2.11,
+        2.23,
+        2.06
+      ],
+      "pages": {
+        "Home": [
+          {
+            "load_s": 2.83,
+            "lcp_ms": 1320,
+            "cls": 0.052
+          },
+          {
+            "load_s": 2.64,
+            "lcp_ms": 1112,
+            "cls": 0.052
+          },
+          {
+            "load_s": 2.51,
+            "lcp_ms": 1000,
+            "cls": 0.052
+          },
+          {
+            "load_s": 2.5,
+            "lcp_ms": 1008,
+            "cls": 0.052
+          },
+          {
+            "load_s": 2.51,
+            "lcp_ms": 1008,
+            "cls": 0.052
+          }
+        ],
+        "Events": [
+          {
+            "load_s": 2.28,
+            "lcp_ms": 1388,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.2,
+            "lcp_ms": 1052,
+            "cls": 0.002
+          },
+          {
+            "load_s": 1.96,
+            "lcp_ms": 1048,
+            "cls": 0.002
+          },
+          {
+            "load_s": 1.93,
+            "lcp_ms": 1024,
+            "cls": 0.002
+          },
+          {
+            "load_s": 1.99,
+            "lcp_ms": 1064,
+            "cls": 0.002
+          }
+        ],
+        "Event overview": [
+          {
+            "load_s": 2.55,
+            "lcp_ms": 652,
+            "cls": 0.062
+          },
+          {
+            "load_s": 2.42,
+            "lcp_ms": 460,
+            "cls": 0.062
+          },
+          {
+            "load_s": 2.67,
+            "lcp_ms": 420,
+            "cls": 0.062
+          },
+          {
+            "load_s": 2.36,
+            "lcp_ms": 440,
+            "cls": 0.062
+          },
+          {
+            "load_s": 2.37,
+            "lcp_ms": 424,
+            "cls": 0.062
+          }
+        ],
+        "Event details": [
+          {
+            "load_s": 2.31,
+            "lcp_ms": 596,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.11,
+            "lcp_ms": 420,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.11,
+            "lcp_ms": 440,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.19,
+            "lcp_ms": 444,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.17,
+            "lcp_ms": 424,
+            "cls": 0.002
+          }
+        ],
+        "Speakers": [
+          {
+            "load_s": 2.34,
+            "lcp_ms": 616,
+            "cls": 0.021
+          },
+          {
+            "load_s": 2.13,
+            "lcp_ms": 428,
+            "cls": 0.021
+          },
+          {
+            "load_s": 2.12,
+            "lcp_ms": 424,
+            "cls": 0.021
+          },
+          {
+            "load_s": 2.15,
+            "lcp_ms": 424,
+            "cls": 0.021
+          },
+          {
+            "load_s": 2.13,
+            "lcp_ms": 452,
+            "cls": 0.021
+          }
+        ],
+        "Agenda": [
+          {
+            "load_s": 2.27,
+            "lcp_ms": 600,
+            "cls": 0.012
+          },
+          {
+            "load_s": 2.11,
+            "lcp_ms": 436,
+            "cls": 0.012
+          },
+          {
+            "load_s": 2.47,
+            "lcp_ms": 416,
+            "cls": 0.012
+          },
+          {
+            "load_s": 2.09,
+            "lcp_ms": 432,
+            "cls": 0.012
+          },
+          {
+            "load_s": 2.12,
+            "lcp_ms": 432,
+            "cls": 0.012
+          }
+        ],
+        "Attendees": [
+          {
+            "load_s": 3.74,
+            "lcp_ms": 844,
+            "cls": 0.009
+          },
+          {
+            "load_s": 3.27,
+            "lcp_ms": 412,
+            "cls": 0.009
+          },
+          {
+            "load_s": 3.23,
+            "lcp_ms": 424,
+            "cls": 0.009
+          },
+          {
+            "load_s": 3.41,
+            "lcp_ms": 420,
+            "cls": 0.009
+          },
+          {
+            "load_s": 3.21,
+            "lcp_ms": 400,
+            "cls": 0.009
+          }
+        ],
+        "Participants (Planner)": [
+          {
+            "load_s": 11.39,
+            "lcp_ms": 608,
+            "cls": 0.023
+          },
+          {
+            "load_s": 10.23,
+            "lcp_ms": 440,
+            "cls": 0.023
+          },
+          {
+            "load_s": 10.23,
+            "lcp_ms": 856,
+            "cls": 0.023
+          },
+          {
+            "load_s": 10.28,
+            "lcp_ms": 428,
+            "cls": 0.023
+          },
+          {
+            "load_s": 9.91,
+            "lcp_ms": 496,
+            "cls": 0.023
+          }
+        ]
+      },
+      "axe": {
+        "Home": {
+          "serious_critical": 3,
+          "rules": [
+            "color-contrast"
+          ]
+        },
+        "Events": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Event overview": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Event details": {
+          "serious_critical": 4,
+          "rules": [
+            "label",
+            "select-name"
+          ]
+        },
+        "Speakers": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Agenda": {
+          "serious_critical": 2,
+          "rules": [
+            "color-contrast"
+          ]
+        },
+        "Attendees": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Participants (Planner)": {
+          "serious_critical": 2,
+          "rules": [
+            "color-contrast"
+          ]
+        }
+      }
+    },
+    "v2": {
+      "J1": [
+        1.8,
+        1.67,
+        1.59,
+        2.17,
+        1.83
+      ],
+      "J1_counts": {
+        "clicks": 2,
+        "fields": 3,
+        "choices": 0
+      },
+      "J8": [
+        2.57,
+        2.58,
+        2.59,
+        3.15,
+        3.09
+      ],
+      "pages": {
+        "Home": [
+          {
+            "load_s": 2.36,
+            "lcp_ms": 828,
+            "cls": 0.048
+          },
+          {
+            "load_s": 2.4,
+            "lcp_ms": 816,
+            "cls": 0.04
+          },
+          {
+            "load_s": 2.35,
+            "lcp_ms": 828,
+            "cls": 0.04
+          },
+          {
+            "load_s": 2.39,
+            "lcp_ms": 828,
+            "cls": 0.04
+          },
+          {
+            "load_s": 2.41,
+            "lcp_ms": 860,
+            "cls": 0.04
+          }
+        ],
+        "Events": [
+          {
+            "load_s": 2.84,
+            "lcp_ms": 1476,
+            "cls": 0.078
+          },
+          {
+            "load_s": 2.33,
+            "lcp_ms": 1024,
+            "cls": 0.078
+          },
+          {
+            "load_s": 2.35,
+            "lcp_ms": 1028,
+            "cls": 0.079
+          },
+          {
+            "load_s": 2.76,
+            "lcp_ms": 1440,
+            "cls": 0.079
+          },
+          {
+            "load_s": 2.36,
+            "lcp_ms": 1012,
+            "cls": 0.079
+          }
+        ],
+        "Event overview": [
+          {
+            "load_s": 3.69,
+            "lcp_ms": 676,
+            "cls": 0.002
+          },
+          {
+            "load_s": 3.06,
+            "lcp_ms": 456,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.94,
+            "lcp_ms": 424,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.96,
+            "lcp_ms": 432,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.99,
+            "lcp_ms": 496,
+            "cls": 0.002
+          }
+        ],
+        "Event details": [
+          {
+            "load_s": 2.26,
+            "lcp_ms": 592,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.09,
+            "lcp_ms": 428,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.07,
+            "lcp_ms": 408,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.16,
+            "lcp_ms": 432,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.08,
+            "lcp_ms": 448,
+            "cls": 0.002
+          }
+        ],
+        "Speakers": [
+          {
+            "load_s": 2.31,
+            "lcp_ms": 656,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.12,
+            "lcp_ms": 436,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.13,
+            "lcp_ms": 444,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.1,
+            "lcp_ms": 432,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.14,
+            "lcp_ms": 436,
+            "cls": 0.002
+          }
+        ],
+        "Agenda": [
+          {
+            "load_s": 2.34,
+            "lcp_ms": 612,
+            "cls": 0.014
+          },
+          {
+            "load_s": 2.1,
+            "lcp_ms": 424,
+            "cls": 0.014
+          },
+          {
+            "load_s": 2.09,
+            "lcp_ms": 428,
+            "cls": 0.014
+          },
+          {
+            "load_s": 2.13,
+            "lcp_ms": 436,
+            "cls": 0.014
+          },
+          {
+            "load_s": 2.1,
+            "lcp_ms": 420,
+            "cls": 0.014
+          }
+        ],
+        "Attendees": [
+          {
+            "load_s": 3.57,
+            "lcp_ms": 632,
+            "cls": 0.013
+          },
+          {
+            "load_s": 3.38,
+            "lcp_ms": 452,
+            "cls": 0.013
+          },
+          {
+            "load_s": 3.35,
+            "lcp_ms": 420,
+            "cls": 0.013
+          },
+          {
+            "load_s": 3.74,
+            "lcp_ms": 424,
+            "cls": 0.08
+          },
+          {
+            "load_s": 3.52,
+            "lcp_ms": 404,
+            "cls": 0.013
+          }
+        ],
+        "Participants (Planner)": [
+          {
+            "load_s": 11.31,
+            "lcp_ms": 608,
+            "cls": 0.006
+          },
+          {
+            "load_s": 10.77,
+            "lcp_ms": 1104,
+            "cls": 0.006
+          },
+          {
+            "load_s": 9.91,
+            "lcp_ms": 468,
+            "cls": 0.006
+          },
+          {
+            "load_s": 10.35,
+            "lcp_ms": 636,
+            "cls": 0.006
+          },
+          {
+            "load_s": 10.19,
+            "lcp_ms": 476,
+            "cls": 0.006
+          }
+        ]
+      },
+      "axe": {
+        "Home": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Events": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Event overview": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Event details": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Speakers": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Agenda": {
+          "serious_critical": 2,
+          "rules": [
+            "color-contrast"
+          ]
+        },
+        "Attendees": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Participants (Planner)": {
+          "serious_critical": 0,
+          "rules": []
+        }
+      }
+    }
+  }
+}
