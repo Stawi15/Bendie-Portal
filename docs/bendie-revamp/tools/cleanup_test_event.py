@@ -37,6 +37,15 @@ def _env():
     return url.rstrip("/"), env["SUPABASE_SERVICE_ROLE_KEY"]
 
 
+def _parse_ts(value):
+    """Postgres timestamps can have 1–6 fraction digits; Python 3.9's fromisoformat needs 3 or 6."""
+    v = value.replace("Z", "+00:00")
+    m = re.match(r"^(.*?\.)(\d+)(.*)$", v)
+    if m:
+        v = m.group(1) + m.group(2).ljust(6, "0")[:6] + m.group(3)
+    return datetime.fromisoformat(v)
+
+
 def _req(url, key, method="GET", path=""):
     r = urllib.request.Request(f"{url}/rest/v1/{path}", method=method, headers={"apikey": key, "Authorization": f"Bearer {key}", "Prefer": "return=representation"})
     with urllib.request.urlopen(r, timeout=30) as resp:
@@ -65,7 +74,7 @@ def delete_test_events(event_ids):
         if not rows:
             continue  # already gone
         ev = rows[0]
-        created = datetime.fromisoformat(ev["created_at"].replace("Z", "+00:00"))
+        created = _parse_ts(ev["created_at"])
         if not (ev["name"] or "").startswith("ZZ"):
             raise ValueError(f"refusing {eid}: name doesn't start with ZZ")
         if datetime.now(timezone.utc) - created > timedelta(hours=24):
