@@ -1,4 +1,5 @@
 import 'server-only';
+import { vehicleDeleteBlockedMessage } from '@/lib/planner/vehicleMessages';
 import { loadPlannerAccessFacts, moduleAccess } from '@/lib/plannerAccessRules';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getPlannerAdminClient } from '@/lib/plannerAdmin';
@@ -839,7 +840,16 @@ export async function deleteVehicle(plannerEventId: number, vehicleId: number): 
   const { count, error: countError } = await planner.from('passenger_vehicle_assignments').select('assignment_id', { count: 'exact', head: true }).eq('vehicle_id', vehicleId);
   if (countError) throw countError;
   if (count && count > 0) {
-    throw new PlannerLogisticsValidationError('Unassign all passengers from this vehicle first.');
+    // Feature 050 (045 review decision): say which case it is. Passengers still on board can be
+    // unassigned; history alone keeps the vehicle (the rule preserves trip history), so the old
+    // "Unassign all passengers first" was a dead end once nobody was left to unassign.
+    const { count: active, error: activeError } = await planner
+      .from('passenger_vehicle_assignments')
+      .select('assignment_id', { count: 'exact', head: true })
+      .eq('vehicle_id', vehicleId)
+      .eq('is_active', true); // on board now, the same rule as the board's occupancy
+    if (activeError) throw activeError;
+    throw new PlannerLogisticsValidationError(vehicleDeleteBlockedMessage(active ?? 0));
   }
 
   const { data, error } = await planner.from('vehicles').delete().eq('vehicle_id', vehicleId).eq('event_id', plannerEventId).select('vehicle_id').maybeSingle();

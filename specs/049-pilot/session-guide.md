@@ -70,7 +70,8 @@ regressions).
 - [ ] 3–5 organiser sessions done; results recorded; the two ratings are higher (or equal) in Studio 2.0.
 - [ ] No open serious/critical accessibility findings on the pages they used (axe, `baseline.py`).
 - [ ] Sentry (test): no new error types from Studio 2.0 during the sessions.
-- [ ] Open decisions settled: Library/Activity access for org admins (047c #3); vehicles that can't be deleted (045).
+- [x] Open decisions settled (050): vehicles with trip history get an accurate message; Library/Activity show an honest "managed by Stawi" note for non-Stawi users; Planner test fixtures kept.
+- [ ] If the client needs their own Library images or the organisation activity log: a database change to open them to org admins (applied to test, then production).
 
 **Turning it on for the client**
 - [ ] The client agrees (they're told it's a pilot, what's new, and that they can switch back any time from the account menu).

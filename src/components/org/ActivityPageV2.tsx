@@ -5,6 +5,7 @@ import { Avatar } from '@/components/portal/Avatar';
 import { formatRelativeTime } from '@/lib/formatRelativeTime';
 import { areaLabel, describeEntry, summarizeChanges } from '@/lib/activityPresentation';
 import type { OrgActivityLog } from '@/lib/org/useOrgActivityLog';
+import Link from 'next/link';
 
 /*
  * Feature 047c — organisation Activity (Studio 2.0; doc 17 "Activity"). The same log as today
@@ -81,6 +82,18 @@ export function ActivityPageV2({ log }: { log: OrgActivityLog }) {
         <DataTable.Loading rows={5} />
       ) : loadFailed ? (
         <DataTable.Error title="Couldn’t load the activity" onRetry={fetchData} />
+      ) : !isGlobalAdmin ? (
+        // Feature 050 (047c review decision): the organisation log is readable by Stawi only for now.
+        <DataTable.Empty icon="history" title="Organisation activity is kept by Stawi for now">
+          <p className="text-sm text-on-surface-variant mt-1 max-w-md mx-auto">
+            Each event keeps its own history: open an event and choose Activity Log to see who changed what. Organisation-wide changes (teams and the Library) are visible to the Stawi team.
+          </p>
+          <div className="mt-4">
+            <Link href="/portal/events" className="btn-secondary">
+              Go to events
+            </Link>
+          </div>
+        </DataTable.Empty>
       ) : entries.length === 0 ? (
         <DataTable.Empty icon="history" title={filtered ? 'No activity matches these filters' : 'No activity yet'}>
           {!filtered && <p className="text-sm text-on-surface-variant mt-1">Creating or deleting teams, team members and Library images will show here.</p>}
