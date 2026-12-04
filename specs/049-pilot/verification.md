@@ -41,3 +41,24 @@ Test-script notes:
 - **Current layout:** two pages with an existing 406 console message; no other differences.
 - **Studio 2.0, first run:** the greeting's time of day, plus 4 single-page timeouts (one per role, on different pages). The server log showed 6 "fetch failed": the server lost its connection to the test database. Opening those pages directly as each role loaded them normally in 1.5–2.5 s.
 - **Studio 2.0, rerun:** no differences apart from the greeting, and no new "fetch failed". So the timeouts were a network blip, not 049a.
+
+# Verification: 049b Before/after measurements
+
+**Tool:** `docs/bendie-revamp/tools/baseline.py`. **Results:** `docs/bendie-revamp/baselines/2026-12-04/` (`baseline.md`, `baseline.json`).
+
+**Setup:** a production build against the test project; org admin of Studio Test Org (the pilot organisation); 1440×900; median of 5 runs.
+- Each J1 run created a real Bendie-only "ZZ049b" event, deleted afterwards with the test clean-up tool. The test database had 0 ZZ events afterwards (checked).
+- The current layout's Studio 2.0 invitation was dismissed in the measuring browser, so it didn't affect timings.
+
+## Results
+- **J1 Create an event:** about the same time (1.8 s in both). Studio 2.0 needs half the clicks (2 vs 4) and no extra choices (0 vs 1); the same 3 typed fields.
+- **J8 Readiness shown:** Studio 2.0 is slower, 3.6 s vs 2.2 s. The Studio 2.0 Overview computes the full readiness report on the server (every rule, the same as the guided build). The current Dashboard counts sections in the browser.
+- **Page load (until requests stop):** Studio 2.0 is 0.5–1.4 s slower on every page. **LCP** (the main content shown) is 0.5–1.3 s in Studio 2.0, under the 2.5 s target, about 0.1–0.2 s behind the current layout. **CLS** stays at 0.08 or lower.
+- **Accessibility (serious + critical):**
+  - Studio 2.0 has fewer on Home (1 vs 3) and Event details (3 vs 6).
+  - Agenda is the same (2).
+  - **Attendees has 41 in the current layout and 44 in Studio 2.0.** It's the same page in both: an unlabelled role drop-down on every row (`select-name`) and low-contrast role badges (`color-contrast`).
+  - Studio 2.0 Home has 1 `scrollable-region-focusable`.
+- **Planner Participants:** 11.6 s vs 13.7 s to load. That's the known Planner slowness (047a) in both layouts.
+
+Times from one laptop compare the two layouts; they aren't absolute targets. Time to find a feature, and how sure people felt about what to do next, are for the organiser sessions (049d).
