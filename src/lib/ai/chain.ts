@@ -44,7 +44,7 @@ export function providersFromEnv(env: Record<string, string | undefined>): Provi
 }
 
 /** What went wrong with one provider call. */
-export type CallFailure = { status: number; code?: string } | { error: 'timeout' | 'network' | 'malformed' };
+export type CallFailure = { status: number; code?: string; retryAfter?: number } | { error: 'timeout' | 'network' | 'malformed' };
 
 /**
  * Move on to the next provider? Busy/limit (429), server errors, timeouts, network errors and
@@ -54,6 +54,30 @@ export type CallFailure = { status: number; code?: string } | { error: 'timeout'
 export function shouldFallBack(f: CallFailure): boolean {
   if ('error' in f) return true;
   return f.status === 429 || f.status >= 400;
+}
+
+/**
+ * 057a review: when every provider failed only because it was busy (429, not "no credit") or
+ * overloaded (503), wait as long as they asked (at most 15 s; 5 s for an overload without a hint)
+ * and try the chain once more. null = don't wait (some other failure, e.g. no credit, a bad key).
+ */
+export function busyWaitSeconds(failures: CallFailure[]): number | null {
+  if (!failures.length) return null;
+  let wait = 0;
+  let anyRetryable = false;
+  for (const f of failures) {
+    if ('error' in f) return null;
+    if (f.status === 429 && f.code !== 'credit_balance_exhausted' && f.code !== 'insufficient_quota') {
+      anyRetryable = true;
+      wait = Math.max(wait, f.retryAfter ?? 5);
+    } else if (f.status === 503) {
+      anyRetryable = true;
+      wait = Math.max(wait, f.retryAfter ?? 5);
+    } else if (f.status === 429) {
+      continue; // no credit: not worth waiting for, but doesn't stop waiting for the others
+    } else return null;
+  }
+  return anyRetryable && wait <= 15 ? Math.max(1, Math.ceil(wait)) : null;
 }
 
 /** A quick retry on the same provider first? Only for a timeout or a server error (as in 036). */

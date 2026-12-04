@@ -27,7 +27,7 @@ import { DismissibleTip } from '@/components/portal/DismissibleTip';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { OrganizationContext } from '@/contexts/OrganizationContext';
 import { useShell } from '@/components/shell/ShellContext';
-import { readDocument, useDocumentImportAvailable, type DocumentReadResult } from '@/lib/ai/useDocumentImport';
+import { documentReadError, readDocument, useDocumentImportAvailable, type DocumentReadResult } from '@/lib/ai/useDocumentImport';
 import { readBrief } from '@/lib/ai/briefStore';
 
 // `notice` (Feature 017): an optional note on a row that WAS imported, e.g. a value the importer had to limit.
@@ -68,6 +68,8 @@ type CsvImportModalProps<T> = {
   previewWarnings?: (validData: T[]) => string[];
   /** Feature 021 — grouped import used instead of the per-row loop; returns one outcome per row it handled. */
   importAll?: (validData: T[]) => Promise<{ rowIndex: number; error?: string; notice?: string }[]>;
+  /** Feature 057a — offer "Draft with Copilot" (Studio 2.0, Copilot on). Agenda only for now. */
+  copilotDraft?: { kind: 'agenda'; eventId: string };
 };
 
 /** Feature 023 adds `sheet` (choose a worksheet) and `map` (match your columns) between pick and preview. */
@@ -108,7 +110,9 @@ function readableImportError(message: string | undefined): string {
   return message;
 }
 /** Feature 016 Data Entry UX pass — the two ways a batch of rows can enter this same modal. Both converge on the identical `ParsedCsv` shape immediately, so every downstream step (`parseRow`, preview, `runWithConcurrency` import) is 100% shared, never duplicated per source. */
-type SourceMode = 'file' | 'paste' | 'document';
+type SourceMode = 'file' | 'paste' | 'document' | 'draft';
+/** 055 document results; 057a drafts reuse the same path with `origin: 'draft'` and the checker's warnings. */
+type CopilotRows = DocumentReadResult & { origin?: 'document' | 'draft'; warnings?: string[]; droppedExisting?: number };
 
 /** Feature 055 — `people.csv` → "people" (the items an import window adds, in plain words). */
 const itemWords = (templateFilename: string) => fileStem(templateFilename).replace(/[-_]+/g, ' ').replace(/\btemplate\b/gi, '').replace(/\s+/g, ' ').trim() || 'items';
@@ -128,6 +132,7 @@ export function CsvImportModal<T>({
   refineResults,
   previewWarnings,
   importAll,
+  copilotDraft,
 }: CsvImportModalProps<T>) {
   const confirm = useConfirm();
   const [step, setStep] = useState<Step>('pick');
@@ -159,7 +164,9 @@ export function CsvImportModal<T>({
   const [docText, setDocText] = useState('');
   const [docReading, setDocReading] = useState(false);
   const [docError, setDocError] = useState<string | null>(null);
-  const [docResult, setDocResult] = useState<DocumentReadResult | null>(null);
+  const [docResult, setDocResult] = useState<CopilotRows | null>(null);
+  const [draftText, setDraftText] = useState('');
+  const [draftBrief, setDraftBrief] = useState(false);
   const docInputRef = useRef<HTMLInputElement>(null);
 
   if (!open) return null;
@@ -190,6 +197,7 @@ export function CsvImportModal<T>({
     setDocReading(false);
     setDocError(null);
     setDocResult(null);
+    // 057a: the draft's instructions are kept, so "Change the instructions" starts from them.
     if (docInputRef.current) docInputRef.current.value = '';
   };
 
@@ -292,7 +300,11 @@ export function CsvImportModal<T>({
       setDocError(out.message);
       return;
     }
-    const r = out.result;
+    takeCopilotRows({ ...out.result, origin: 'document' });
+  };
+
+  /** Feature 057a — a Copilot draft goes through the same preview as a document. */
+  const takeCopilotRows = (r: CopilotRows) => {
     setSheets([]);
     setSourceHeaders(r.headers);
     setSourceRows(r.rows);
@@ -301,6 +313,54 @@ export function CsvImportModal<T>({
     setUsedMapping(false);
     setDocResult(r);
     applyParsedRows(r.headers, r.rows);
+  };
+
+  const handleDraft = async () => {
+    if (!organizationId || !copilotDraft || docReading || !draftText.trim()) return;
+    setDocReading(true);
+    setDocError(null);
+    const brief = draftBrief ? readBrief(copilotDraft.eventId)?.text : undefined;
+    try {
+      const res = await fetch(`/api/organizations/${organizationId}/ai-draft`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          kind: copilotDraft.kind,
+          eventId: copilotDraft.eventId,
+          instructions: draftText,
+          brief,
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          columns: columns.map(({ key, label, required }) => ({ key, label, required: !!required })),
+          example: sampleRows[0],
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as (CopilotRows & { error?: string }) | null;
+      if (!res.ok || !json || json.error) {
+        setDocError(
+          json?.error === 'needs_event_dates'
+            ? 'Set the event’s dates first (Event details), then draft the agenda.'
+            : json?.error === 'nothing_found'
+              ? 'Copilot couldn’t draft sessions from that. Add more detail (days, times, what kind of sessions) and try again.'
+              : json?.error === 'copilot_unavailable' || json?.error === 'copilot_busy' || !json?.error
+                ? 'Copilot couldn’t draft the agenda right now (the AI providers are busy). Try again in a minute.'
+                : documentReadError(json?.error, itemWords(templateFilename))
+        );
+        return;
+      }
+      takeCopilotRows({
+        ...json,
+        sources: json.rows.map(() => ''),
+        unverified: json.rows.map(() => []),
+        notImported: [],
+        truncated: false,
+        cutRows: false,
+        origin: 'draft',
+      });
+    } catch {
+      setDocError('Copilot couldn’t draft the agenda right now. Check your connection and try again.');
+    } finally {
+      setDocReading(false);
+    }
   };
 
   // Feature 023 — matching step.
@@ -498,6 +558,16 @@ export function CsvImportModal<T>({
                   Read a document
                 </button>
               )}
+              {documentAvailable && copilotDraft && (
+                <button
+                  type="button"
+                  onClick={() => setSourceMode('draft')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1 ${sourceMode === 'draft' ? 'bg-white text-primary shadow-sm' : 'text-on-surface-variant'}`}
+                >
+                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">edit_note</span>
+                  Draft with Copilot
+                </button>
+              )}
             </div>
 
             <div>
@@ -544,7 +614,51 @@ export function CsvImportModal<T>({
               <span className="material-symbols-outlined text-[18px]">download</span> Download example spreadsheet (CSV)
             </button>
 
-            {sourceMode === 'document' ? (
+            {sourceMode === 'draft' && copilotDraft ? (
+              <div className="space-y-3">
+                <p className="text-sm text-on-surface-variant">
+                  Describe the programme you want. Copilot drafts it on the event&apos;s days with your existing speakers and rooms, checks it for clashes and gaps, and shows it below for you to check before anything is imported.
+                </p>
+                <p className="text-xs text-on-surface-variant inline-flex items-start gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">info</span>
+                  <span>Your instructions, the event&apos;s days, speakers, rooms and sessions are sent to the AI provider.</span>
+                </p>
+                <textarea
+                  className="input h-32 resize-none text-sm"
+                  aria-label="What should the agenda look like?"
+                  placeholder="e.g. Day two: a 9:00 keynote, three parallel workshops after a coffee break, lunch at 12:30, a closing panel at 14:00."
+                  value={draftText}
+                  maxLength={4000}
+                  disabled={docReading}
+                  onChange={(e) => {
+                    setDraftText(e.target.value);
+                    setDocError(null);
+                  }}
+                />
+                {readBrief(copilotDraft.eventId) && (
+                  <label className="flex items-start gap-2 text-xs text-on-surface cursor-pointer">
+                    <input type="checkbox" className="mt-0.5 accent-primary" checked={draftBrief} onChange={(e) => setDraftBrief(e.target.checked)} disabled={docReading} />
+                    <span>Also use the brief from creating this event (“{readBrief(copilotDraft.eventId)?.documentName}”)</span>
+                  </label>
+                )}
+                {docError && (
+                  <p role="alert" className="rounded-ui-md border border-status-warning-border bg-status-warning-bg text-status-warning-fg text-sm p-3">
+                    {docError}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  <button type="button" className="btn-primary text-xs py-1.5" onClick={() => void handleDraft()} disabled={docReading || !draftText.trim()}>
+                    Draft
+                  </button>
+                  {docReading && (
+                    <p className="text-xs text-on-surface-variant inline-flex items-center gap-1" role="status">
+                      <span className="material-symbols-outlined text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
+                      Copilot is drafting and checking… this can take up to a minute.
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : sourceMode === 'document' ? (
               <div className="space-y-3">
                 <p className="text-sm text-on-surface-variant">
                   Copilot reads a PDF, Word (.docx) or text file, or pasted text, and fills in the columns above. You check every row in the preview before anything is imported.
@@ -810,11 +924,34 @@ export function CsvImportModal<T>({
               <div className="rounded-xl border border-outline-variant bg-surface-container-low p-3 text-xs text-on-surface space-y-1" role="status">
                 <p className="font-medium inline-flex items-center gap-1">
                   <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
-                  Copilot read {results.length} row{results.length === 1 ? '' : 's'} from “{docResult.documentName}”.
+                  {docResult.origin === 'draft'
+                    ? `Copilot drafted ${results.length} row${results.length === 1 ? '' : 's'}.`
+                    : `Copilot read ${results.length} row${results.length === 1 ? '' : 's'} from “${docResult.documentName}”.`}
                 </p>
                 <p className="text-on-surface-variant">
-                  Each row shows where it came from. Values marked <span className="font-medium">Check</span> weren&apos;t found word for word in the document (often a reformatted date or time): check them before importing.
+                  {docResult.origin === 'draft' ? (
+                    'This is a proposal: check every row (times, rooms and speakers) before importing. Nothing is saved until you import.'
+                  ) : (
+                    <>
+                      Each row shows where it came from. Values marked <span className="font-medium">Check</span> weren&apos;t found word for word in the document (often a reformatted date or time): check them before importing.
+                    </>
+                  )}
                 </p>
+                {!!docResult.droppedExisting && (
+                  <p className="text-on-surface-variant">
+                    {docResult.droppedExisting} row{docResult.droppedExisting === 1 ? '' : 's'} repeated sessions the agenda already has, so {docResult.droppedExisting === 1 ? 'it was' : 'they were'} left out.
+                  </p>
+                )}
+                {docResult.warnings && docResult.warnings.length > 0 && (
+                  <div className="rounded-ui-md border border-status-warning-border bg-status-warning-bg text-status-warning-fg p-2 mt-1">
+                    <p className="font-semibold">Check before importing ({docResult.warnings.length}):</p>
+                    <ul className="list-disc pl-4 space-y-0.5">
+                      {docResult.warnings.map((w) => (
+                        <li key={w}>{w}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {docResult.truncated && <p className="text-on-surface-variant">The document is long, so only its first part was read. Import the rest separately.</p>}
                 {docResult.cutRows && <p className="text-on-surface-variant">Only the first 500 rows are shown.</p>}
                 {docResult.notImported.length > 0 && (
@@ -831,7 +968,9 @@ export function CsvImportModal<T>({
                 </p>
                 <p className="text-[11px] text-amber-900/80 mb-1">
                   {docResult
-                    ? 'Rows are numbered in the order Copilot found them in the document, and each row is also shown with its first value.'
+                    ? docResult.origin === 'draft'
+                      ? 'Rows are numbered in the order Copilot drafted them, and each row is also shown with its first value.'
+                      : 'Rows are numbered in the order Copilot found them in the document, and each row is also shown with its first value.'
                     : sourceRowNumbers
                     ? 'Row numbers match your worksheet, and each row is also shown with its first value.'
                     : 'Row numbers count your header as row 1 and skip blank lines, so each row is also shown with its first value.'}
@@ -895,7 +1034,7 @@ export function CsvImportModal<T>({
                         {columnLabel(h)}
                       </th>
                     ))}
-                    {docResult && <th className="text-left px-3 py-2 font-semibold text-on-surface-variant whitespace-nowrap">From the document</th>}
+                    {docResult?.origin === 'document' && <th className="text-left px-3 py-2 font-semibold text-on-surface-variant whitespace-nowrap">From the document</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant/30">
@@ -929,7 +1068,7 @@ export function CsvImportModal<T>({
                           </td>
                         );
                       })}
-                      {docResult && (
+                      {docResult?.origin === 'document' && (
                         <td className="px-3 py-2 text-on-surface-variant max-w-[260px] truncate" title={docResult.sources[r.rowIndex] || undefined}>
                           {docResult.sources[r.rowIndex] ? `“${docResult.sources[r.rowIndex]}”` : '—'}
                         </td>
@@ -945,7 +1084,7 @@ export function CsvImportModal<T>({
 
             <div className="flex flex-wrap gap-3 pt-2">
               <button className="btn-secondary" onClick={resetToPick}>
-                {sourceMode === 'paste' ? 'Start over' : sourceMode === 'document' ? 'Read a different document' : 'Choose a different file'}
+                {sourceMode === 'paste' ? 'Start over' : sourceMode === 'document' ? 'Read a different document' : sourceMode === 'draft' ? 'Change the instructions' : 'Choose a different file'}
               </button>
               {usedMapping && (
                 <button className="btn-secondary" onClick={() => setStep('map')} disabled={importing || preparing}>

@@ -1,6 +1,6 @@
 import 'server-only';
 import { aiConfig } from './config';
-import { requestBody, retrySameProvider, shouldFallBack, usableProviders, type CallFailure, type ProviderId } from './chain';
+import { busyWaitSeconds, requestBody, retrySameProvider, shouldFallBack, usableProviders, type CallFailure, type ProviderId } from './chain';
 
 /**
  * Feature 036 — the provider adapter: the only code that calls a model. OpenAI-compatible chat
@@ -62,7 +62,8 @@ export function createChain({ lastResortAllowed, prefer }: { lastResortAllowed: 
         const err = (await res.json().catch(() => null)) as { error?: { code?: unknown; type?: unknown } } | { error?: { code?: unknown; status?: unknown } }[] | null;
         const e = Array.isArray(err) ? err[0]?.error : err?.error;
         const code = e && typeof e === 'object' ? String((e as Record<string, unknown>).code ?? (e as Record<string, unknown>).type ?? (e as Record<string, unknown>).status ?? '') : '';
-        return { status: res.status, code: code.replace(/[^a-z0-9_.-]/gi, '').slice(0, 40) || undefined };
+        const ra = Number(res.headers.get('retry-after'));
+        return { status: res.status, code: code.replace(/[^a-z0-9_.-]/gi, '').slice(0, 40) || undefined, retryAfter: Number.isFinite(ra) && ra > 0 ? ra : undefined };
       }
       const json = (await res.json().catch(() => null)) as {
         choices?: { message?: ChatResult['message'] }[];
@@ -88,20 +89,31 @@ export function createChain({ lastResortAllowed, prefer }: { lastResortAllowed: 
       if (!providers.length) throw new ProviderError('config', 'No provider configured');
       let lastFailure: CallFailure | null = null;
       const failures: CallFailure[] = [];
-      for (; current < providers.length; current++) {
-        const p = providers[current];
-        const body = requestBody(p, messages, tools, !!opts.requireTool, opts.maxTokens);
-        for (let attempt = 0; attempt < 2; attempt++) {
-          if (Date.now() >= deadline) throw new ProviderError('unavailable', 'Out of time');
-          const out = await callOnce(current, body);
-          if ('message' in out) return out;
-          lastFailure = out;
-          failures.push(out);
-          console.info(JSON.stringify({ copilotProvider: { provider: p.id, failure: 'status' in out ? out.status : out.error, code: 'code' in out ? out.code : undefined, attempt } }));
-          if (attempt === 0 && retrySameProvider(out)) continue;
-          break;
+      let waited = false;
+      while (true) {
+        for (; current < providers.length; current++) {
+          const p = providers[current];
+          const body = requestBody(p, messages, tools, !!opts.requireTool, opts.maxTokens);
+          for (let attempt = 0; attempt < 2; attempt++) {
+            if (Date.now() >= deadline) throw new ProviderError('unavailable', 'Out of time');
+            const out = await callOnce(current, body);
+            if ('message' in out) return out;
+            lastFailure = out;
+            failures.push(out);
+            console.info(JSON.stringify({ copilotProvider: { provider: p.id, failure: 'status' in out ? out.status : out.error, code: 'code' in out ? out.code : undefined, attempt } }));
+            if (attempt === 0 && retrySameProvider(out)) continue;
+            break;
+          }
+          if (lastFailure && !shouldFallBack(lastFailure)) break;
         }
-        if (lastFailure && !shouldFallBack(lastFailure)) break;
+        // 057a review: every provider busy or overloaded → wait as asked (≤ 15 s) and try once more.
+        const wait = waited ? null : busyWaitSeconds(failures);
+        if (wait === null || Date.now() + wait * 1000 + 5_000 >= deadline) break;
+        waited = true;
+        console.info(JSON.stringify({ copilotProvider: { allBusy: true, waitSeconds: wait } }));
+        await new Promise((r) => setTimeout(r, wait * 1000));
+        current = 0;
+        failures.length = 0;
       }
       // "Busy" only when every provider said so; otherwise (errors, no credit after a 429 elsewhere) "unavailable".
       const busy = failures.length > 0 && failures.every((f) => 'status' in f && f.status === 429);
