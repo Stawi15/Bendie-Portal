@@ -5,11 +5,12 @@ import { useEvent } from '@/contexts/EventContext';
 import { SectionHeader } from '@/components/portal/SectionHeader';
 import { PlannerProvisioningBanner } from '@/components/portal/PlannerProvisioningBanner';
 import { ReadinessPanel } from '@/components/readiness/ReadinessPanel';
+import { BriefCard } from '@/components/overview/BriefCard';
 
 /**
  * Feature 034 — the event Overview in the Studio 2.0 layout: the Planner setup
  * banner (with Retry) and the readiness report. The current layout keeps
- * today's Dashboard (DashboardV1).
+ * today's Dashboard (DashboardV1). Feature 056 adds "From your brief" for a new event.
  */
 export function OverviewV2() {
   const { eventId } = useParams<{ eventId: string }>();
@@ -24,6 +25,8 @@ export function OverviewV2() {
           <PlannerProvisioningBanner event={currentEvent} />
         </div>
       )}
+      {/* Feature 056: what else the brief this event was created from lists (this tab only). */}
+      <BriefCard eventId={eventId} />
       <ReadinessPanel eventId={eventId} />
     </div>
   );

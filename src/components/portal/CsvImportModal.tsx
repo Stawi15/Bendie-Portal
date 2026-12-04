@@ -28,6 +28,7 @@ import { useConfirm } from '@/contexts/ConfirmContext';
 import { OrganizationContext } from '@/contexts/OrganizationContext';
 import { useShell } from '@/components/shell/ShellContext';
 import { readDocument, useDocumentImportAvailable, type DocumentReadResult } from '@/lib/ai/useDocumentImport';
+import { readBrief } from '@/lib/ai/briefStore';
 
 // `notice` (Feature 017): an optional note on a row that WAS imported, e.g. a value the importer had to limit.
 type ImportOutcome = { rowIndex: number; success: boolean; error?: string; notice?: string };
@@ -564,6 +565,26 @@ export function CsvImportModal<T>({
                   }}
                   className="block w-full text-sm text-on-surface-variant border border-outline-variant rounded-xl p-3 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary/10 file:text-primary file:text-sm file:font-medium disabled:opacity-60"
                 />
+                {(() => {
+                  // Feature 056: the brief this event was created from (kept in this tab).
+                  const eventId = typeof window !== 'undefined' ? (window.location.pathname.match(/\/portal\/events\/([0-9a-f-]{36})/i)?.[1] ?? null) : null;
+                  const brief = readBrief(eventId);
+                  if (!brief || docFile) return null;
+                  return (
+                    <button
+                      type="button"
+                      className="btn-secondary text-xs py-1.5 inline-flex items-center gap-1.5"
+                      disabled={docReading}
+                      onClick={() => {
+                        setDocText(brief.text);
+                        setDocError(null);
+                      }}
+                    >
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">description</span>
+                      Use the brief from creating this event (“{brief.documentName}”)
+                    </button>
+                  );
+                })()}
                 {!docFile && (
                   <textarea
                     className="input h-32 resize-none text-xs"

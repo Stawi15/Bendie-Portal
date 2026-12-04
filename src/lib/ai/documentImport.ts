@@ -166,8 +166,19 @@ function dateTimeFound(value: string, rawText: string, doc: string): boolean {
   const day = String(Number(dd));
   const month = MONTHS[Number(mm) - 1];
   if (!month) return false;
-  const dayMonth = [`${day} ${month}`, `${day} ${month.slice(0, 3)}`, `${month} ${day}`, `${month.slice(0, 3)} ${day}`, `${day}th ${month}`, `${day} ${Number(mm)}`];
-  return dayMonth.some((d) => doc.includes(` ${d} `) || doc.includes(` ${d}`)) || rawText.includes(`${m[1]}-${mm}-${dd}`) || rawText.includes(`${dd}/${mm}/${m[1]}`);
+  // The day next to its month, also inside a range: "11 March", "10–11 March", "10th and 11th
+  // March", "March 10 to 11", "Mar 11".
+  const mon = `(?:${month}|${month.slice(0, 3)})`;
+  const ord = '(?:st|nd|rd|th)?';
+  const sep = `(?: (?:and|to|\\d{1,2}${ord}))*`;
+  const dayFirst = new RegExp(` ${day}${ord}${sep} ${mon} `);
+  const monthFirst = new RegExp(` ${mon}(?: \\d{1,2}${ord})*(?: (?:and|to))? ${day}${ord} `);
+  return dayFirst.test(doc) || monthFirst.test(doc) || rawText.includes(`${m[1]}-${mm}-${dd}`) || rawText.includes(`${dd}/${mm}/${m[1]}`);
+}
+
+/** 056: is a "YYYY-MM-DD[ HH:mm]" value backed by the text (same day and month, and time if given)? */
+export function dateFound(value: string, rawText: string): boolean {
+  return dateTimeFound(value.trim(), rawText, ` ${normaliseForMatch(rawText)} `);
 }
 
 /** For each row, the columns whose value can't be found in the document text. */

@@ -3,11 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { TimeZoneField } from '@/components/portal/TimeZoneField';
 import { ModulePicker } from '@/components/portal/ModulePicker';
-import { PRODUCT_OPTIONS, type ProductChoice } from '@/lib/createEventOptions';
+import { PRODUCT_OPTIONS, productsFor, type ProductChoice } from '@/lib/createEventOptions';
 import { formatRelativeTime } from '@/lib/formatRelativeTime';
 import { focusFirstIn, trapTab } from '@/components/shell/focusTrap';
 import { useSheetBehaviour } from '@/components/shell/RightPanel';
-import type { ModuleProduct } from '@/lib/eventModules';
+import { optionalModuleKeysForProducts, type ModuleProduct } from '@/lib/eventModules';
+import { useDocumentImportAvailable } from '@/lib/ai/useDocumentImport';
+import { BriefMarker, BriefModules, BriefPanel, type BriefResult } from '@/components/org/BriefPanel';
+import type { BriefKind, EventDraft } from '@/lib/ai/eventBrief';
 
 /*
  * Feature 048b — "+ New event" in Studio 2.0 (doc 19 J1): one sheet with three fields
@@ -43,6 +46,10 @@ export type CreateEventSheetModel = {
   canSubmit: boolean;
   handleSave: (opts?: { modulesSkipped?: boolean }) => Promise<void>;
   handleClose: () => void;
+  /** Feature 056: fill the form from a brief, and keep the brief for the new event. */
+  organizationId: string;
+  prefill: (values: { name?: string; starts_at?: string; ends_at?: string; timezone?: string; location?: string; product?: ProductChoice; modules?: string[] }) => void;
+  setBrief: (brief: { text: string; documentName: string; counts: Record<BriefKind, number> } | null) => void;
 };
 
 export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
@@ -50,6 +57,27 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [modulesOpen, setModulesOpen] = useState(false);
   const [productError, setProductError] = useState(false);
+  // Feature 056 — the brief box (Copilot on) and the last draft, for the markers under the fields.
+  const briefAvailable = useDocumentImportAvailable(m.organizationId, true);
+  const [draft, setDraft] = useState<EventDraft | null>(null);
+  const onBriefRead = (r: BriefResult) => {
+    const d = r.draft;
+    setDraft(d);
+    const product = d.product.value ?? undefined;
+    const chosen = product ?? m.productChoice ?? undefined;
+    const keys = chosen ? optionalModuleKeysForProducts(productsFor(chosen)) : [];
+    m.prefill({
+      name: d.name.value ?? undefined,
+      starts_at: d.startDate.value ?? undefined,
+      ends_at: d.endDate.value ?? undefined,
+      timezone: d.timeZone.value ?? undefined,
+      location: d.location.value ?? undefined,
+      product,
+      modules: d.modules.map((x) => x.key).filter((k) => keys.includes(k)),
+    });
+    m.setBrief({ text: r.text, documentName: r.documentName, counts: d.counts });
+    if (d.location.value) setMoreOpen(true);
+  };
 
   // A continued draft with a location or chosen modules opens those sections.
   useEffect(() => {
@@ -132,6 +160,7 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
             </div>
           ) : (
             <div className="space-y-5">
+              {briefAvailable && <BriefPanel organizationId={m.organizationId} onRead={onBriefRead} />}
               <div>
                 <label className="label" htmlFor="ces-name">
                   Event name
@@ -150,6 +179,7 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
                     {m.fieldErrors.name}
                   </p>
                 )}
+                {draft && <BriefMarker field={draft.name} label="event name" />}
               </div>
 
               <fieldset className="space-y-3">
@@ -182,7 +212,16 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
                     {m.fieldErrors.ends_at}
                   </p>
                 )}
+                {draft && (
+                  <div className="-mt-1">
+                    <BriefMarker
+                      field={draft.startDate.status === 'found' && draft.endDate.status === 'found' ? { ...draft.startDate, quote: draft.startDate.quote ?? draft.endDate.quote } : { value: null, status: 'needs_you' }}
+                      label="dates"
+                    />
+                  </div>
+                )}
                 <TimeZoneField id="ces-timezone" label="Time zone" value={m.form.timezone} onChange={m.setTimeZone} error={m.fieldErrors.timezone} hint="Dates are days in this time zone. It also sets when attendees get reminders." />
+                {draft && <BriefMarker field={draft.timeZone} label="time zone" />}
               </fieldset>
 
               {m.bothEntitled ? (
@@ -223,6 +262,9 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
                       Choose which products this event needs.
                     </p>
                   )}
+                  {draft && draft.product.status !== 'needs_you' && (
+                    <BriefMarker field={{ ...draft.product, value: draft.product.value ?? null }} />
+                  )}
                 </fieldset>
               ) : m.entitlementLoading ? (
                 <p className="text-xs text-on-surface-variant" aria-busy="true">
@@ -252,6 +294,7 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
                         Location
                       </label>
                       <input id="ces-location" className="input" value={m.form.location} onChange={m.setField('location')} placeholder="e.g. Nairobi" />
+                      {draft && <BriefMarker field={draft.location} label="location" />}
                     </div>
                     <div>
                       <label className="flex items-start gap-2 text-sm text-on-surface">
@@ -267,6 +310,7 @@ export function CreateEventSheetV2({ m }: { m: CreateEventSheetModel }) {
                         ) : (
                           <div className="mt-3">
                             <ModulePicker products={m.products} selected={m.modules} onChange={m.setModules} />
+                            {draft && <BriefModules modules={draft.modules.filter((x) => optionalModuleKeysForProducts(m.products).includes(x.key))} />}
                           </div>
                         ))}
                     </div>

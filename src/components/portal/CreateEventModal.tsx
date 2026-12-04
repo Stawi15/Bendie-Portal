@@ -1,10 +1,12 @@
 'use client';
 
+import { saveBrief } from '@/lib/ai/briefStore';
+import type { BriefKind } from '@/lib/ai/eventBrief';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabaseClient';
 import { isProductActiveForOrg } from '@/lib/eventAuth';
 import { EVENTS_SELECT_COLUMNS, type EventRow } from '@/lib/eventColumns';
-import { getModule, markProductsConfigured, optionalModuleKeysForProducts, type ModuleProduct } from '@/lib/eventModules';
+import { getModule, markProductsConfigured, optionalModuleKeysForProducts } from '@/lib/eventModules';
 import { ModulePicker } from '@/components/portal/ModulePicker';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatRelativeTime } from '@/lib/formatRelativeTime';
@@ -15,7 +17,7 @@ import toast from 'react-hot-toast';
 import { useShell } from '@/components/shell/ShellContext';
 import { CreateEventSheetV2 } from '@/components/org/CreateEventSheetV2';
 import { guidedStorageKey } from '@/lib/guided/steps';
-import { PRODUCT_OPTIONS, type ProductChoice } from '@/lib/createEventOptions';
+import { PRODUCT_OPTIONS, productsFor, type ProductChoice } from '@/lib/createEventOptions';
 
 type Event = EventRow;
 type StepKey = 'basics' | 'product' | 'modules' | 'ready';
@@ -61,10 +63,6 @@ const STEP_TITLES: Record<StepKey, string> = {
 };
 
 
-function productsFor(choice: ProductChoice | null): ModuleProduct[] {
-  if (choice === 'both') return ['bendie', 'planner'];
-  return choice ? [choice] : [];
-}
 
 /**
  * Feature 016 — durable, on-device event-creation draft (localStorage).
@@ -140,6 +138,12 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
   const [bendieActive, setBendieActive] = useState<boolean | null>(null);
   const [plannerActive, setPlannerActive] = useState<boolean | null>(null);
   const [productChoice, setProductChoice] = useState<ProductChoice | null>(null);
+  // Feature 056 — the brief the sheet was filled from (kept for the new event after creating),
+  // and the values the last brief put in, so a second brief never overwrites what was typed.
+  const briefRef = useRef<{ text: string; documentName: string; counts: Record<BriefKind, number> } | null>(null);
+  const prefilledRef = useRef<Partial<Record<keyof typeof EMPTY_FORM | 'modules' | 'product', string>>>({});
+  // A product the organiser clicked (not the page's default) is never replaced by a brief.
+  const productClickedRef = useRef(false);
 
   useEffect(() => {
     if (!open || !organizationId) return;
@@ -161,6 +165,9 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
     // server-side idempotency check can recognize a retry rather than a
     // new request.
     setIdempotencyKey(crypto.randomUUID());
+    briefRef.current = null;
+    prefilledRef.current = {};
+    productClickedRef.current = false;
     setBendieActive(null);
     setPlannerActive(null);
     setProductChoice(null);
@@ -223,6 +230,37 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
   const setTimeZone = (value: string) => {
     setForm((prev) => ({ ...prev, timezone: value }));
     setFieldErrors((prev) => ({ ...prev, timezone: undefined }));
+  };
+
+  /**
+   * Feature 056 — fill the form from a brief. A field is only filled while it's empty or still
+   * holds what the previous brief put there (never over something the organiser typed).
+   */
+  const prefill = (values: { name?: string; starts_at?: string; ends_at?: string; timezone?: string; location?: string; product?: ProductChoice; modules?: string[] }) => {
+    const was = prefilledRef.current;
+    setForm((prev) => {
+      const next = { ...prev };
+      for (const k of ['name', 'starts_at', 'ends_at', 'timezone', 'location'] as const) {
+        const v = values[k];
+        if (v && (!prev[k] || prev[k] === was[k])) {
+          next[k] = v;
+          was[k] = v;
+        }
+      }
+      return next;
+    });
+    if (values.product && bothEntitled && (!productClickedRef.current || productChoice === was.product)) {
+      setProductChoice(values.product);
+      was.product = values.product;
+    }
+    if (values.modules?.length && (!modules.length || modules.join(',') === was.modules)) {
+      setModules(values.modules);
+      was.modules = values.modules.join(',');
+    }
+    setFieldErrors({});
+  };
+  const setBrief = (brief: { text: string; documentName: string; counts: Record<BriefKind, number> } | null) => {
+    briefRef.current = brief;
   };
 
   const noEntitlement = bendieActive === false && plannerActive === false;
@@ -364,6 +402,8 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
           /* not stored: Guided build falls back to its default */
         }
       }
+      // Feature 056: keep the brief (this tab only) so the new event's Overview can offer the rest of it.
+      if (shell === 'v2' && briefRef.current) saveBrief(event.id, briefRef.current);
       onCreated(event);
     } else {
       toast.error('Event created, but the list couldn’t refresh automatically — reload the page to see it.');
@@ -405,7 +445,10 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
           entitlementLoading: bendieActive === null || plannerActive === null,
           bothEntitled,
           productChoice,
-          setProductChoice,
+          setProductChoice: (c: ProductChoice) => {
+            productClickedRef.current = true;
+            setProductChoice(c);
+          },
           products,
           modules,
           setModules,
@@ -419,6 +462,9 @@ export function CreateEventModal({ open, organizationId, onClose, onCreated, ini
           canSubmit,
           handleSave,
           handleClose,
+          organizationId,
+          prefill,
+          setBrief,
         }}
       />
     );
