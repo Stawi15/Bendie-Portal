@@ -118,7 +118,8 @@ button {
   }
 
   .hint {
-    @apply text-xs text-on-surface-variant/70 mt-1;
+    /* Feature 049b review: full-strength colour; at 70% it was below the 4.5:1 contrast minimum (axe). */
+    @apply text-xs text-on-surface-variant mt-1;
   }
 
   .input {

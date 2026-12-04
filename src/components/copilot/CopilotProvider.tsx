@@ -28,6 +28,24 @@ type Ctx = {
 const CopilotCtx = createContext<Ctx | null>(null);
 export const useCopilot = () => useContext(CopilotCtx);
 
+/**
+ * Feature 049b review: whether the Copilot is on for an event rarely changes, so the answer is
+ * reused for 10 minutes per event instead of being asked on every page (≈0.4 s each).
+ * Failures aren't kept.
+ */
+const availability = new Map<string, { at: number; on: Promise<boolean> }>();
+const AVAILABILITY_TTL_MS = 10 * 60_000;
+function copilotAvailable(eventId: string): Promise<boolean> {
+  const hit = availability.get(eventId);
+  if (hit && Date.now() - hit.at < AVAILABILITY_TTL_MS) return hit.on;
+  const on = fetch(`/api/events/${eventId}/copilot`, { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((j: { enabled?: boolean }) => j.enabled === true);
+  availability.set(eventId, { at: Date.now(), on });
+  on.catch(() => availability.delete(eventId));
+  return on;
+}
+
 export function CopilotProvider({ eventId, children }: { eventId: string; children: React.ReactNode }) {
   const pathname = usePathname();
   const page = pathname.split('/').filter(Boolean)[3] ?? null;
@@ -42,9 +60,8 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
     let cancelled = false;
     setMessages([]);
     setEnabled(false);
-    fetch(`/api/events/${eventId}/copilot`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { enabled: false }))
-      .then((j: { enabled?: boolean }) => !cancelled && setEnabled(j.enabled === true))
+    copilotAvailable(eventId)
+      .then((on) => !cancelled && setEnabled(on))
       .catch(() => !cancelled && setEnabled(false));
     return () => {
       cancelled = true;

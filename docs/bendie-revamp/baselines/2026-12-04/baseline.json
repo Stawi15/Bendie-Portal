@@ -1,0 +1,576 @@
+{
+  "generated": "2026-12-04 12:20",
+  "base": "http://localhost:3450",
+  "runs": 5,
+  "environment": "TEST (synthetic data), production build",
+  "layouts": {
+    "v1": {
+      "J1": [
+        2.2,
+        1.67,
+        1.76,
+        1.68,
+        2.14
+      ],
+      "J1_counts": {
+        "clicks": 4,
+        "fields": 3,
+        "choices": 1
+      },
+      "J8": [
+        2.15,
+        2.22,
+        2.22,
+        2.08,
+        2.1
+      ],
+      "pages": {
+        "Home": [
+          {
+            "load_s": 3.05,
+            "lcp_ms": 1504,
+            "cls": 0.052
+          },
+          {
+            "load_s": 2.49,
+            "lcp_ms": 1012,
+            "cls": 0.052
+          },
+          {
+            "load_s": 2.5,
+            "lcp_ms": 1024,
+            "cls": 0.052
+          },
+          {
+            "load_s": 2.55,
+            "lcp_ms": 1072,
+            "cls": 0.052
+          },
+          {
+            "load_s": 2.55,
+            "lcp_ms": 1008,
+            "cls": 0.052
+          }
+        ],
+        "Events": [
+          {
+            "load_s": 2.36,
+            "lcp_ms": 1456,
+            "cls": 0.002
+          },
+          {
+            "load_s": 1.91,
+            "lcp_ms": 1000,
+            "cls": 0.002
+          },
+          {
+            "load_s": 1.98,
+            "lcp_ms": 1028,
+            "cls": 0.002
+          },
+          {
+            "load_s": 1.99,
+            "lcp_ms": 976,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.1,
+            "lcp_ms": 1180,
+            "cls": 0.002
+          }
+        ],
+        "Event overview": [
+          {
+            "load_s": 2.54,
+            "lcp_ms": 584,
+            "cls": 0.062
+          },
+          {
+            "load_s": 2.75,
+            "lcp_ms": 856,
+            "cls": 0.062
+          },
+          {
+            "load_s": 2.34,
+            "lcp_ms": 428,
+            "cls": 0.062
+          },
+          {
+            "load_s": 2.33,
+            "lcp_ms": 416,
+            "cls": 0.062
+          },
+          {
+            "load_s": 2.37,
+            "lcp_ms": 428,
+            "cls": 0.062
+          }
+        ],
+        "Event details": [
+          {
+            "load_s": 2.27,
+            "lcp_ms": 616,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.11,
+            "lcp_ms": 416,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.12,
+            "lcp_ms": 440,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.08,
+            "lcp_ms": 416,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.15,
+            "lcp_ms": 440,
+            "cls": 0.002
+          }
+        ],
+        "Speakers": [
+          {
+            "load_s": 2.29,
+            "lcp_ms": 620,
+            "cls": 0.021
+          },
+          {
+            "load_s": 2.12,
+            "lcp_ms": 424,
+            "cls": 0.021
+          },
+          {
+            "load_s": 2.11,
+            "lcp_ms": 420,
+            "cls": 0.021
+          },
+          {
+            "load_s": 2.1,
+            "lcp_ms": 420,
+            "cls": 0.021
+          },
+          {
+            "load_s": 2.09,
+            "lcp_ms": 416,
+            "cls": 0.021
+          }
+        ],
+        "Agenda": [
+          {
+            "load_s": 2.26,
+            "lcp_ms": 604,
+            "cls": 0.012
+          },
+          {
+            "load_s": 2.63,
+            "lcp_ms": 960,
+            "cls": 0.012
+          },
+          {
+            "load_s": 2.1,
+            "lcp_ms": 392,
+            "cls": 0.012
+          },
+          {
+            "load_s": 2.06,
+            "lcp_ms": 408,
+            "cls": 0.012
+          },
+          {
+            "load_s": 2.07,
+            "lcp_ms": 432,
+            "cls": 0.012
+          }
+        ],
+        "Attendees": [
+          {
+            "load_s": 3.6,
+            "lcp_ms": 604,
+            "cls": 0.009
+          },
+          {
+            "load_s": 3.23,
+            "lcp_ms": 420,
+            "cls": 0.009
+          },
+          {
+            "load_s": 3.2,
+            "lcp_ms": 420,
+            "cls": 0.009
+          },
+          {
+            "load_s": 3.35,
+            "lcp_ms": 460,
+            "cls": 0.009
+          },
+          {
+            "load_s": 3.35,
+            "lcp_ms": 448,
+            "cls": 0.009
+          }
+        ],
+        "Participants (Planner)": [
+          {
+            "load_s": 11.6,
+            "lcp_ms": 600,
+            "cls": 0.023
+          },
+          {
+            "load_s": 10.37,
+            "lcp_ms": 404,
+            "cls": 0.023
+          },
+          {
+            "load_s": 10.63,
+            "lcp_ms": 416,
+            "cls": 0.023
+          },
+          {
+            "load_s": 15.75,
+            "lcp_ms": 736,
+            "cls": 0.023
+          },
+          {
+            "load_s": 11.68,
+            "lcp_ms": 712,
+            "cls": 0.023
+          }
+        ]
+      },
+      "axe": {
+        "Home": {
+          "serious_critical": 3,
+          "rules": [
+            "color-contrast"
+          ]
+        },
+        "Events": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Event overview": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Event details": {
+          "serious_critical": 6,
+          "rules": [
+            "color-contrast",
+            "label",
+            "select-name"
+          ]
+        },
+        "Speakers": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Agenda": {
+          "serious_critical": 2,
+          "rules": [
+            "color-contrast"
+          ]
+        },
+        "Attendees": {
+          "serious_critical": 41,
+          "rules": [
+            "color-contrast",
+            "select-name"
+          ]
+        },
+        "Participants (Planner)": {
+          "serious_critical": 2,
+          "rules": [
+            "color-contrast"
+          ]
+        }
+      }
+    },
+    "v2": {
+      "J1": [
+        1.9,
+        1.71,
+        2.03,
+        1.84,
+        1.73
+      ],
+      "J1_counts": {
+        "clicks": 2,
+        "fields": 3,
+        "choices": 0
+      },
+      "J8": [
+        3.2,
+        3.76,
+        3.78,
+        3.15,
+        3.59
+      ],
+      "pages": {
+        "Home": [
+          {
+            "load_s": 2.67,
+            "lcp_ms": 1016,
+            "cls": 0.04
+          },
+          {
+            "load_s": 2.76,
+            "lcp_ms": 1084,
+            "cls": 0.04
+          },
+          {
+            "load_s": 2.72,
+            "lcp_ms": 1064,
+            "cls": 0.04
+          },
+          {
+            "load_s": 2.79,
+            "lcp_ms": 1104,
+            "cls": 0.04
+          },
+          {
+            "load_s": 2.72,
+            "lcp_ms": 1096,
+            "cls": 0.04
+          }
+        ],
+        "Events": [
+          {
+            "load_s": 3.02,
+            "lcp_ms": 1576,
+            "cls": 0.079
+          },
+          {
+            "load_s": 2.63,
+            "lcp_ms": 1268,
+            "cls": 0.078
+          },
+          {
+            "load_s": 3.01,
+            "lcp_ms": 1628,
+            "cls": 0.079
+          },
+          {
+            "load_s": 2.67,
+            "lcp_ms": 1260,
+            "cls": 0.078
+          },
+          {
+            "load_s": 2.69,
+            "lcp_ms": 1272,
+            "cls": 0.078
+          }
+        ],
+        "Event overview": [
+          {
+            "load_s": 3.62,
+            "lcp_ms": 656,
+            "cls": 0.002
+          },
+          {
+            "load_s": 3.32,
+            "lcp_ms": 492,
+            "cls": 0.002
+          },
+          {
+            "load_s": 3.46,
+            "lcp_ms": 488,
+            "cls": 0.002
+          },
+          {
+            "load_s": 3.28,
+            "lcp_ms": 496,
+            "cls": 0.002
+          },
+          {
+            "load_s": 3.22,
+            "lcp_ms": 480,
+            "cls": 0.002
+          }
+        ],
+        "Event details": [
+          {
+            "load_s": 2.93,
+            "lcp_ms": 660,
+            "cls": 0.002
+          },
+          {
+            "load_s": 3.1,
+            "lcp_ms": 964,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.64,
+            "lcp_ms": 516,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.71,
+            "lcp_ms": 492,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.62,
+            "lcp_ms": 580,
+            "cls": 0.002
+          }
+        ],
+        "Speakers": [
+          {
+            "load_s": 2.89,
+            "lcp_ms": 668,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.72,
+            "lcp_ms": 604,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.84,
+            "lcp_ms": 520,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.74,
+            "lcp_ms": 488,
+            "cls": 0.002
+          },
+          {
+            "load_s": 2.62,
+            "lcp_ms": 492,
+            "cls": 0.002
+          }
+        ],
+        "Agenda": [
+          {
+            "load_s": 3.08,
+            "lcp_ms": 780,
+            "cls": 0.014
+          },
+          {
+            "load_s": 2.69,
+            "lcp_ms": 516,
+            "cls": 0.014
+          },
+          {
+            "load_s": 2.62,
+            "lcp_ms": 472,
+            "cls": 0.014
+          },
+          {
+            "load_s": 2.63,
+            "lcp_ms": 524,
+            "cls": 0.014
+          },
+          {
+            "load_s": 2.59,
+            "lcp_ms": 520,
+            "cls": 0.014
+          }
+        ],
+        "Attendees": [
+          {
+            "load_s": 4.9,
+            "lcp_ms": 764,
+            "cls": 0.013
+          },
+          {
+            "load_s": 4.83,
+            "lcp_ms": 608,
+            "cls": 0.013
+          },
+          {
+            "load_s": 4.73,
+            "lcp_ms": 924,
+            "cls": 0.013
+          },
+          {
+            "load_s": 4.47,
+            "lcp_ms": 680,
+            "cls": 0.013
+          },
+          {
+            "load_s": 4.47,
+            "lcp_ms": 508,
+            "cls": 0.013
+          }
+        ],
+        "Participants (Planner)": [
+          {
+            "load_s": 14.18,
+            "lcp_ms": 992,
+            "cls": 0.006
+          },
+          {
+            "load_s": 13.7,
+            "lcp_ms": 580,
+            "cls": 0.006
+          },
+          {
+            "load_s": 13.12,
+            "lcp_ms": 572,
+            "cls": 0.006
+          },
+          {
+            "load_s": 14.17,
+            "lcp_ms": 1228,
+            "cls": 0.006
+          },
+          {
+            "load_s": 13.63,
+            "lcp_ms": 692,
+            "cls": 0.006
+          }
+        ]
+      },
+      "axe": {
+        "Home": {
+          "serious_critical": 1,
+          "rules": [
+            "scrollable-region-focusable"
+          ]
+        },
+        "Events": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Event overview": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Event details": {
+          "serious_critical": 3,
+          "rules": [
+            "color-contrast"
+          ]
+        },
+        "Speakers": {
+          "serious_critical": 0,
+          "rules": []
+        },
+        "Agenda": {
+          "serious_critical": 2,
+          "rules": [
+            "color-contrast"
+          ]
+        },
+        "Attendees": {
+          "serious_critical": 44,
+          "rules": [
+            "color-contrast",
+            "select-name"
+          ]
+        },
+        "Participants (Planner)": {
+          "serious_critical": 0,
+          "rules": []
+        }
+      }
+    }
+  }
+}
