@@ -228,7 +228,26 @@ export async function getUserOrgRole(
 /**
  * Check if user has organization-level admin access
  */
-export async function isOrgAdmin(organizationId: string): Promise<boolean> {
+/**
+ * Feature 049b review: several parts of a page ask this at once (the create-event gate, the
+ * event workspace, Studio 2.0 pieces). Answers are shared per organisation for 30 s, so a page
+ * makes one check (and one sign-in lookup) instead of several. Failures aren't kept.
+ */
+const orgAdminCache = new Map<string, { at: number; answer: Promise<boolean> }>();
+const ORG_ADMIN_TTL_MS = 30_000;
+
+export function isOrgAdmin(organizationId: string): Promise<boolean> {
+  const hit = orgAdminCache.get(organizationId);
+  if (hit && Date.now() - hit.at < ORG_ADMIN_TTL_MS) return hit.answer;
+  const answer = checkOrgAdmin(organizationId);
+  orgAdminCache.set(organizationId, { at: Date.now(), answer });
+  void answer.then((ok) => {
+    if (!ok) orgAdminCache.delete(organizationId); // a "no" (or a failure) is asked again next time
+  });
+  return answer;
+}
+
+async function checkOrgAdmin(organizationId: string): Promise<boolean> {
   try {
     const {
       data: { user },

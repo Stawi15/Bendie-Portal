@@ -486,7 +486,7 @@ export default function MembersPage() {
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <input type="text" placeholder="Search by name or email..." value={search} onChange={e => setSearch(e.target.value)}
           className="flex-1 input" />
-        <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)} className="input sm:w-40">
+        <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)} className="input sm:w-40" aria-label="Filter by role">
           {roles.map(r => <option key={r} value={r}>{r === 'all' ? 'All Roles' : (EVENT_MEMBER_ROLE_LABELS[r] ?? r)}</option>)}
         </select>
       </div>
@@ -541,7 +541,7 @@ export default function MembersPage() {
                               <span className="ml-2 text-xs font-normal text-on-surface-variant" title="Player number for the Human Bingo and Connects games">#{m.player_number}</span>
                             ) : null}
                           </p>
-                          <p className="text-xs text-on-surface-variant/70">{p?.email}</p>
+                          <p className="text-xs text-on-surface-variant">{p?.email}</p>
                         </div>
                         <button
                           onClick={() => setEditingMember(m)}
@@ -554,6 +554,7 @@ export default function MembersPage() {
                     </td>
                     <td className="px-5 py-3">
                       <select
+                        aria-label={`Role for ${p?.full_name ?? p?.email ?? 'this person'}`}
                         value={m.role}
                         onChange={e => changeRole(m.user_id, e.target.value)}
                         disabled={updatingRole === m.user_id}
@@ -589,7 +590,7 @@ export default function MembersPage() {
                     <td className="px-5 py-3 text-right">
                       <div className="flex items-center justify-end gap-2 flex-wrap">
                         {m.role === 'facilitator' || m.role === 'speaker' ? (
-                          <span className="text-xs text-on-surface-variant/70 italic whitespace-nowrap">Already a speaker</span>
+                          <span className="text-xs text-on-surface-variant italic whitespace-nowrap">Already a speaker</span>
                         ) : (
                           <button
                             onClick={() => makeFacilitator(m)}
@@ -632,7 +633,7 @@ export default function MembersPage() {
             </tbody>
           </table>
           </div>
-          <div className="px-5 py-3 border-t border-outline-variant text-xs text-on-surface-variant/70">
+          <div className="px-5 py-3 border-t border-outline-variant text-xs text-on-surface-variant">
             Showing {filtered.length} of {members.length}
           </div>
         </div>

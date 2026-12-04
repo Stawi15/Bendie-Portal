@@ -76,7 +76,7 @@ export function OrgPeoplePanel({
           <p className="text-on-surface-variant text-sm">No one in this organisation yet.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Organisation people">
           <table className="w-full text-left">
             <thead className="bg-surface-container-low/50">
               <tr>
