@@ -94,3 +94,12 @@ export function StepHeader() {
     </section>
   );
 }
+
+/**
+ * 060 review fix 1: while the step header shows (Guided build on, page in a step), the page
+ * footer's Previous/Next (next page) is hidden, so there's one "Next" and it means the next step.
+ */
+export function useStepHeaderShown(): boolean {
+  const guided = useGuided();
+  return guided.on && !!guided.report && !!stepPosition(guided.steps, guided.current);
+}
