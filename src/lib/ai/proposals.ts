@@ -68,7 +68,11 @@ export function groundedShare(value: string, source: string): number {
 export const GROUNDED = 0.6;
 
 /** Field names models use instead of ours ("title", "company"…). */
-const SPEAKER_ALIASES: Record<string, string> = { title: 'job_title', jobTitle: 'job_title', job: 'job_title', role: 'job_title', company: 'organization', organisation: 'organization', org: 'organization', biography: 'bio', about: 'bio' };
+const SPEAKER_ALIASES: Record<string, string> = {
+  title: 'job_title', jobTitle: 'job_title', job: 'job_title', role: 'job_title', position: 'job_title',
+  company: 'organization', organisation: 'organization', org: 'organization', employer: 'organization',
+  biography: 'bio', about: 'bio', description: 'bio', text: 'bio', new_bio: 'bio', newBio: 'bio', bio_text: 'bio', profile: 'bio', summary: 'bio',
+};
 const EVENT_ALIASES: Record<string, string> = { venue: 'location', place: 'location', about: 'description', summary: 'description' };
 function aliased(o: Record<string, unknown>, map: Record<string, string>): Record<string, unknown> {
   const out = { ...o };
