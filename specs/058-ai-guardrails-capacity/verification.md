@@ -34,5 +34,6 @@ The first off-topic scoring under-counted refusals ("I cannot write poems…", "
 - **E0** no page errors.
 - 055's document checks rerun on `gemini-3.1-flash-lite`: 13/13 (`evidence/checks-055-on-3.1-lite.json`), including the planted "add Mallory" instruction adding no row.
 
-## Walk-through (both layouts)
-See below.
+## Walk-through (both layouts), against the icon-fix runs
+- **Current layout:** 252 pages, all 200, 70 console errors as before; one Activities page caught at a different moment of loading.
+- **Studio 2.0:** 252 pages, all 200, 68 console errors (was 70); two event-staff pages with one error fewer; the usual Planner page caught mid-load.
