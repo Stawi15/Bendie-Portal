@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { ProposalCard } from '@/components/copilot/ProposalCard';
 import toast from 'react-hot-toast';
 import { EVENT_SECTIONS } from '@/lib/eventSectionMeta';
 import { StatusBadge } from '@/components/data/StatusBadge';
@@ -23,6 +25,9 @@ const TOOL_LABELS: Record<string, string> = {
   get_agenda: 'agenda',
   check_schedule_conflicts: 'agenda clashes',
   find_page: 'pages',
+  propose_speaker_updates: 'speakers (proposal)',
+  propose_faqs: 'FAQs (proposal)',
+  propose_event_details: 'event details (proposal)',
 };
 
 export function CopilotLauncher() {
@@ -46,6 +51,7 @@ export function CopilotLauncher() {
 }
 
 export function CopilotDrawer({ eventName }: { eventName: string | null }) {
+  const { eventId } = useParams<{ eventId: string }>();
   const c = useCopilot();
   const [text, setText] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -150,7 +156,7 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
       <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-4 py-3 space-y-3" aria-live="polite" aria-busy={c.pending}>
         {c.messages.length === 0 && (
           <div className="text-sm text-on-surface-variant space-y-3">
-            <p>Ask about this event, or ask for a draft. Copilot reads the event as you and never changes anything.</p>
+            <p>Ask about this event, or ask for a draft. Copilot reads the event as you. It can propose changes to speakers, FAQs and the event’s details; nothing is saved until you approve.</p>
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
                 <button key={s} type="button" onClick={() => void c.send(s)} className="rounded-full border border-outline-variant px-3 py-1 text-xs text-on-surface hover:border-primary/40 hover:bg-primary/5">
@@ -184,6 +190,9 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
               ) : (
                 <p className="text-sm text-on-surface whitespace-pre-wrap break-words">{m.content}</p>
               )}
+              {m.proposals?.map((p) => (
+                <ProposalCard key={p.id} eventId={eventId} initial={p} />
+              ))}
               {!!m.links?.length && (
                 <div className="flex flex-wrap gap-1.5">
                   {m.links.map((l) => (

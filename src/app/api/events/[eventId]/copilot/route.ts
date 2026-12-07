@@ -4,6 +4,7 @@ import { aiConfig, copilotConfigured } from '@/lib/ai/config';
 import { answer, ProviderError, type AnswerMeta } from '@/lib/ai/orchestrator';
 import { createChain } from '@/lib/ai/provider';
 import { orgCopilotOn, orgUsage, recordUse } from '@/lib/ai/usage';
+import { canEditEventSettings } from '@/lib/setup/eventRights';
 import type { CopilotMessage } from '@/lib/ai/shared';
 
 /**
@@ -88,7 +89,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   let meta: AnswerMeta | null = null;
   try {
-    const reply = await answer(ctx.client, eventId, raw as CopilotMessage[], page, createChain({ lastResortAllowed }), (m) => (meta = m));
+    // 059: proposals only for people who can edit the event (hosts, organisers, admins).
+    const { data: isAdmin } = await ctx.client.rpc('portal_is_global_admin');
+    const canPropose = (await canEditEventSettings(ctx.client, eventId, isAdmin === true)) === true;
+    const reply = await answer(ctx.client, eventId, raw as CopilotMessage[], page, createChain({ lastResortAllowed }), (m) => (meta = m), { organizationId, canPropose });
     await record(ctx.client, base, meta, 'answered');
     return NextResponse.json(reply, noStore);
   } catch (err) {

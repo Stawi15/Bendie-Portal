@@ -1,5 +1,6 @@
 'use client';
 
+import { useRecordsChanged } from '@/lib/ai/useRecordsChanged';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -54,6 +55,8 @@ export function FaqsPageV2() {
   useEffect(() => {
     if (eventId) void load();
   }, [eventId, load]);
+  // 059: a Copilot proposal was approved or undone: show the saved FAQs.
+  useRecordsChanged('faqs', () => void load());
 
   const sections = useMemo(() => faqSections(faqs), [faqs]);
   const shown = useMemo(() => faqs.filter((f) => matchesFaqSearch(f, search) && (!section || f.section === section)), [faqs, search, section]);

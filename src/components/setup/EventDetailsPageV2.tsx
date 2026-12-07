@@ -1,5 +1,6 @@
 'use client';
 
+import { useRecordsChanged } from '@/lib/ai/useRecordsChanged';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -147,6 +148,10 @@ export function EventDetailsPageV2() {
     () => !!form && !!saved && JSON.stringify(form) !== JSON.stringify(saved),
     [form, saved]
   );
+  // 059: a Copilot proposal changed the description or location: reload, unless you have unsaved edits.
+  useRecordsChanged('event_details', () => {
+    if (!dirty) setReload((n) => n + 1);
+  });
   useDirtyGuard(dirty);
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {

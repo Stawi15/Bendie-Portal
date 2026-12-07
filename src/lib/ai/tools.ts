@@ -4,6 +4,9 @@ import { loadEventReadinessData } from '../readiness/load';
 import { evaluateReadiness } from '../readiness/evaluate';
 import type { ReadinessData } from '../readiness/types';
 import type { CopilotLink } from './shared';
+import { listFaqs } from '../content/faqs';
+import { buildEventDetailsProposal, buildFaqProposal, buildSpeakerProposal, type Built, type ProposalKind, type ProposalView, type SpeakerRow, type EventRow } from './proposals';
+import { createProposal, toView } from './proposalStore';
 import {
   DEFAULT_TZ,
   findPages,
@@ -19,6 +22,11 @@ import {
  * Feature 036 — the Copilot's read tools (doc 27 "Read"). They run as the signed-in
  * person (the caller's client, RLS) and reuse the domain modules; no tool can change
  * data. Each returns compact JSON for the model and the links the drawer may show.
+ *
+ * Feature 059: three proposal tools (doc 27 "Write") for people who can edit the event. They
+ * never change data: they build a proposal from the event's own records (speakers matched by
+ * name), the rules in proposals.ts and the organiser's own words (`source`), save it as pending,
+ * and the organiser approves it in the drawer.
  */
 
 
@@ -56,8 +64,25 @@ const unavailable: ToolOutput = { ok: false, result: { error: 'Not available to 
 export const usesPlanner = (d: ReadinessData | null | undefined) =>
   !!d?.event.planner_provisioning_status && d.event.planner_provisioning_status !== 'not_required';
 
-export function createToolRunner(client: SupabaseClient, eventId: string) {
+export type RunnerOptions = { organizationId?: string | null; source?: string; canPropose?: boolean };
+
+export function createToolRunner(client: SupabaseClient, eventId: string, opts: RunnerOptions = {}) {
   const ctx: Ctx = { client, eventId };
+  const proposals: ProposalView[] = [];
+
+  /** Save a proposal (if anything is left after the rules) and tell the model what happened. */
+  const propose = async (kind: ProposalKind, built: Built, link: CopilotLink): Promise<ToolOutput> => {
+    if (!built.items.length) return { ok: true, result: { proposed: false, skipped: built.skipped }, links: [] };
+    const row = await createProposal(client, { organizationId: opts.organizationId!, eventId, kind, items: built.items });
+    if (!row) return { ok: false, result: { error: 'The proposal could not be saved. Try again.' }, links: [] };
+    const view = toView(row, built.skipped);
+    proposals.push(view);
+    return {
+      ok: true,
+      result: { proposed: true, summary: view.summary, items: built.items.map((i) => i.label), skipped: built.skipped, status: 'Waiting for the organiser to check and approve it. Nothing is saved yet.' },
+      links: [link],
+    };
+  };
   const run = async function run(name: string, rawArgs: string): Promise<ToolOutput> {
     let args: Record<string, unknown> = {};
     try {
@@ -107,6 +132,25 @@ export function createToolRunner(client: SupabaseClient, eventId: string) {
         if (!d!.sessions) return unavailable;
         return { ok: true, result: formatConflicts(d!.sessions, sp, d!.event, tz), links: [sectionLink(eventId, 'agenda')] };
       }
+      case 'propose_speaker_updates':
+      case 'propose_faqs':
+      case 'propose_event_details': {
+        if (!opts.canPropose || !opts.organizationId) return { ok: false, result: { error: 'You can’t propose changes to this event.' }, links: [] };
+        const source = opts.source ?? '';
+        if (name === 'propose_speaker_updates') {
+          const { data: rows, error } = await client.from('facilitators').select('id,full_name,job_title,organization,bio,updated_at').eq('event_id', eventId);
+          if (error) return unavailable;
+          return propose('speakers', buildSpeakerProposal((rows ?? []) as SpeakerRow[], args.updates, source), sectionLink(eventId, 'facilitators'));
+        }
+        if (name === 'propose_faqs') {
+          const { data: rows, error } = await listFaqs(client, eventId);
+          if (error) return unavailable;
+          return propose('faqs', buildFaqProposal((rows ?? []) as { question: string }[], args.faqs, source), sectionLink(eventId, 'faqs'));
+        }
+        const { data: ev, error } = await client.from('events').select('id,name,description,location,updated_at').eq('id', eventId).maybeSingle();
+        if (error || !ev) return unavailable;
+        return propose('event_details', buildEventDetailsProposal(ev as EventRow, args, source), sectionLink(eventId, 'basics'));
+      }
       case 'find_page': {
         const links = findPages(typeof args.query === 'string' ? args.query : '', eventId, 3, { planner: usesPlanner(d) });
         return { ok: true, result: { pages: links.map((l) => l.label.replace(/^Open /, '')) }, links };
@@ -115,5 +159,5 @@ export function createToolRunner(client: SupabaseClient, eventId: string) {
         return { ok: false, result: { error: `Unknown tool ${name}` }, links: [] };
     }
   };
-  return { run, planner: async () => usesPlanner(await data(ctx)) };
+  return { run, planner: async () => usesPlanner(await data(ctx)), proposals };
 }
