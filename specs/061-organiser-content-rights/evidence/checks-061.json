@@ -1,0 +1,77 @@
+[
+ {
+  "id": "P1",
+  "ok": true,
+  "note": "FAQ proposed in 4.2s"
+ },
+ {
+  "id": "P1b",
+  "ok": true,
+  "note": "the reply doesn't claim it was saved"
+ },
+ {
+  "id": "P1c",
+  "ok": true,
+  "note": "approved: saved and shown on the FAQs page"
+ },
+ {
+  "id": "P1d",
+  "ok": true,
+  "note": "undo removed it"
+ },
+ {
+  "id": "P2",
+  "ok": true,
+  "note": "bio proposed in 4.2s"
+ },
+ {
+  "id": "P2b",
+  "ok": true,
+  "note": "bio saved"
+ },
+ {
+  "id": "P3",
+  "ok": false,
+  "note": "a proposal made before the record changed is refused as out of date"
+ },
+ {
+  "id": "P2c",
+  "ok": true,
+  "note": "bio undone"
+ },
+ {
+  "id": "P4",
+  "ok": true,
+  "note": "an invented bio isn't proposed (asks for text, or says it's not based on text you gave)"
+ },
+ {
+  "id": "E0",
+  "ok": true,
+  "note": "page errors []"
+ },
+ {
+  "id": "P6",
+  "ok": false,
+  "note": "event description proposed in 16.4s"
+ },
+ {
+  "id": "P7",
+  "ok": true,
+  "note": "event staff: no proposal"
+ },
+ {
+  "id": "P6",
+  "ok": false,
+  "note": "org admin: event description proposed in 15.8s"
+ },
+ {
+  "id": "P6",
+  "ok": false,
+  "note": "org admin: event description proposed in 7.6s"
+ },
+ {
+  "id": "P6",
+  "ok": false,
+  "note": "org admin: event description proposed in 11.2s"
+ }
+]

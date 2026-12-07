@@ -31,8 +31,11 @@ minutes; then note "assisted".
 | 6 | (Studio 2.0 only) "Turn on the guided build and get one more step done." | A step turns to Done | Guided journey |
 | 7 | (Studio 2.0 only) "Export the Summit's speaker list to Excel." | File downloaded | Export |
 | 8 | (Studio 2.0 only) "Using only the keyboard, jump to the Agenda of the other event." | Agenda open | Palette (⌘K) |
+| 9 | (Studio 2.0, Copilot on) "Ask Copilot to add an FAQ: *Is parking free? Yes, on site.* Check it and approve it." | The FAQ appears on the FAQs page | Proposals (9a): approve without help |
+| 10 | (Studio 2.0) "On the Agenda, import from this PDF" (give `specs/055-ai-document-import/fixtures/programme-day-two.pdf`). | Sessions in the preview, ready to import (don't import) | Document reading (055) |
+| 11 | (Studio 2.0) "Turn on the guided build and use the step header to get from Speakers to the next step." | The next step's page is open | Setup mode (9b) |
 
-Clean-up: delete nothing during the session. Afterwards, tell the developer which test events
+Clean-up: delete nothing during the session (task 9's FAQ can be undone from its card within 24 hours). Afterwards, tell the developer which test events
 were created ("Pilot Test …"); they're removed with the test-only clean-up tool.
 
 ## After the tasks: two questions (1–5 scale, for each layout)

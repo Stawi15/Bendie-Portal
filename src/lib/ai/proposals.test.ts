@@ -84,4 +84,9 @@ describe('059 proposals', () => {
     expect(b.items[0].after).toEqual({ job_title: 'Director of Events' });
     expect(b.skipped).toEqual(['Tom Test: nothing to change (no new bio, job title or organisation, or the same as now).']);
   });
+
+  it('061: takes the bio from other field names models use', () => {
+    const b = buildSpeakerProposal(SPEAKERS, [{ name: 'Leila Test', description: 'Leila has organised forty conferences across East Africa.' }], SOURCE);
+    expect(b.items[0].after).toEqual({ bio: 'Leila has organised forty conferences across East Africa.' });
+  });
 });

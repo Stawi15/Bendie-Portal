@@ -45,7 +45,12 @@ export const PROPOSAL_TOOL_DEFS: ToolDef[] = [
             type: 'array',
             items: {
               type: 'object',
-              properties: { name: { type: 'string' }, bio: { type: 'string' }, job_title: { type: 'string' }, organization: { type: 'string' } },
+              properties: {
+                name: { type: 'string', description: 'The speaker’s name as in Speakers.' },
+                bio: { type: 'string', description: 'The full new bio text (from what the organiser gave).' },
+                job_title: { type: 'string', description: 'The new job title.' },
+                organization: { type: 'string', description: 'The new organisation.' },
+              },
               required: ['name'],
             },
           },

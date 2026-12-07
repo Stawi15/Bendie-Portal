@@ -142,6 +142,8 @@ export function createToolRunner(client: SupabaseClient, eventId: string, opts: 
         if (name === 'propose_speaker_updates') {
           const { data: rows, error } = await client.from('facilitators').select('id,full_name,job_title,organization,bio,updated_at').eq('event_id', eventId);
           if (error) return unavailable;
+          // Field names only (never values), to see how models phrase the call.
+          console.info(JSON.stringify({ copilotProposalArgs: { kind: 'speakers', keys: Object.keys(args), itemKeys: Array.isArray(args.updates) ? [...new Set((args.updates as Record<string, unknown>[]).flatMap((u) => (u && typeof u === 'object' ? Object.keys(u) : [])))] : typeof args.updates } }));
           return propose('speakers', buildSpeakerProposal((rows ?? []) as SpeakerRow[], args.updates, source), sectionLink(eventId, 'facilitators'));
         }
         if (name === 'propose_faqs') {
