@@ -1,5 +1,6 @@
 'use client';
 
+import type { ProposalView } from '@/lib/ai/proposals';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import type { CopilotLink, CopilotMessage, CopilotReply } from '@/lib/ai/shared';
@@ -10,7 +11,7 @@ import type { CopilotLink, CopilotMessage, CopilotReply } from '@/lib/ai/shared'
  * cleared on reload. Asks the server whether the Copilot is on for this event.
  */
 
-export type ShownMessage = CopilotMessage & { links?: CopilotLink[]; isDraft?: boolean; tools?: string[] };
+export type ShownMessage = CopilotMessage & { links?: CopilotLink[]; isDraft?: boolean; tools?: string[]; proposals?: ProposalView[] };
 
 type Ctx = {
   enabled: boolean;
@@ -91,7 +92,7 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
         }
         if (!res.ok) throw new Error(String(res.status));
         const r = (await res.json()) as CopilotReply;
-        setMessages((m) => [...m, { role: 'assistant', content: r.reply, links: r.links, isDraft: r.isDraft, tools: r.tools.map((t) => t.name) }]);
+        setMessages((m) => [...m, { role: 'assistant', content: r.reply, links: r.links, isDraft: r.isDraft, tools: r.tools.map((t) => t.name), proposals: r.proposals }]);
       } catch (err) {
         if ((err as Error).name !== 'AbortError') setFailed('unavailable');
       } finally {

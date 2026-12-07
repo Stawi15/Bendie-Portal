@@ -2,7 +2,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ProviderError, type Chain, type ChatMessage } from './provider';
 import type { ProviderId } from './chain';
-import { SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
+import { PROPOSAL_TOOL_DEFS, PROPOSAL_TOOL_NAMES, SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
 import { createToolRunner } from './tools';
 import { splitDraft, trimHistory, type CopilotLink, type CopilotMessage, type CopilotReply } from './shared';
 import { findPages } from './format';
@@ -19,6 +19,12 @@ import { CHANGE_REQUEST, DRAFT_REQUEST, SMALL_TALK, draftNeedsData } from './sha
  */
 export type AnswerMeta = { provider: ProviderId | null; model: string | null; usage: { prompt: number; completion: number }; ms: number; tools: { name: string; ok: boolean }[] };
 const MAX_ROUNDS = 4;
+/** 059: the proposal tools in the organiser's words, for the per-conversation line above. */
+const PROPOSAL_WORDS: [string, string][] = [
+  ['propose_speaker_updates', "speakers' bio, job title or organisation (propose_speaker_updates)"],
+  ['propose_faqs', 'new FAQs (propose_faqs)'],
+  ['propose_event_details', "the event's description or location (propose_event_details)"],
+];
 /** Requests to change something (the Copilot is read-only and points to the page instead). */
 
 export async function answer(
@@ -27,25 +33,39 @@ export async function answer(
   history: CopilotMessage[],
   page: string | null,
   chain: Chain,
-  onMeta?: (meta: AnswerMeta) => void
+  onMeta?: (meta: AnswerMeta) => void,
+  /** 059: the proposal tools this person may use (only kinds they can actually save). */
+  opts: { organizationId?: string | null; proposalTools?: string[] } = {}
 ): Promise<CopilotReply> {
   const chat = chain.chat;
+  // The organiser's own words are the only source proposed text may come from (proposals.ts).
+  const source = history.filter((m) => m.role === 'user').map((m) => m.content).join('\n');
+  const allowed = new Set(opts.proposalTools ?? []);
+  const offered = [...TOOL_DEFS, ...PROPOSAL_TOOL_DEFS.filter((t) => allowed.has(t.function.name))];
   let provider: ProviderId | null = null;
   let model: string | null = null;
   const started = Date.now();
-  const { run, planner } = createToolRunner(client, eventId);
+  const { run, planner, proposals } = createToolRunner(client, eventId, { organizationId: opts.organizationId, source, proposalTools: [...allowed] });
   const messages: ChatMessage[] = [
-    { role: 'system', content: SYSTEM_PROMPT + (page ? `\nThe organiser is on the "${page.replace(/[^a-z0-9-]/gi, '')}" page.` : '') },
+    {
+      role: 'system',
+      content:
+        SYSTEM_PROMPT +
+        (page ? `\nThe organiser is on the "${page.replace(/[^a-z0-9-]/gi, '')}" page.` : '') +
+        // 059: say plainly which changes this organiser can propose (models otherwise guess).
+        `\n${allowed.size ? `For this organiser you can propose: ${PROPOSAL_WORDS.filter(([t]) => allowed.has(t)).map(([, w]) => w).join('; ')}. When they ask for one of these and give the text, call the matching propose tool.` : 'This organiser can’t change anything through you: for any change, call find_page and point them to the page.'}`,
+    },
     ...trimHistory(history).map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
   ];
   const tools: CopilotReply['tools'] = [];
   const links: CopilotLink[] = [];
+  const skippedNotes: string[] = [];
   const usage = { prompt: 0, completion: 0 };
 
   try {
     for (let round = 0; round <= MAX_ROUNDS; round++) {
       // On the last round, no tools: the model must answer with what it has.
-      let res = await chat(messages, round < MAX_ROUNDS ? TOOL_DEFS : []);
+      let res = await chat(messages, round < MAX_ROUNDS ? offered : []);
       // Grounding (review of the first browser run): an answer about the event must come
       // from a tool in this turn, never from memory of earlier answers. If the model
       // answers without looking anything up, ask again with a tool required. Small talk and
@@ -57,7 +77,7 @@ export async function answer(
         if (!freeDraft && !SMALL_TALK.test(lastUser)) {
           usage.prompt += res.usage.prompt;
           usage.completion += res.usage.completion;
-          res = await chat(messages, TOOL_DEFS, { requireTool: true });
+          res = await chat(messages, offered, { requireTool: true });
         }
       }
       usage.prompt += res.usage.prompt;
@@ -71,17 +91,29 @@ export async function answer(
         // A change request must always come with the page where the organiser can make it,
         // whether or not the model called find_page (it doesn't every time).
         const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
-        if (!links.length && CHANGE_REQUEST.test(lastUser)) links.push(...findPages(lastUser, eventId, 2, { planner: await planner() }));
+        const proposed = tools.some((t) => PROPOSAL_TOOL_NAMES.includes(t.name));
+        // 059: if a proposal tool ran but nothing was proposed, say so (and why) in the app's own
+        // words, so a reply can never point to a card that doesn't exist.
+        const nothingProposed = proposed && proposals.length === 0;
+        if (!links.length && !proposed && CHANGE_REQUEST.test(lastUser)) links.push(...findPages(lastUser, eventId, 2, { planner: await planner() }));
+        const notice = nothingProposed
+          ? `\n\nNothing was proposed${skippedNotes.length ? `: ${skippedNotes.join(' ')}` : '.'} You can paste the text you want and ask again, or make the change on the page.`
+          : '';
         return {
-          reply: isDraft ? shown : text,
+          reply: (isDraft ? shown : nothingProposed ? text.replace(/[^.!?]*\b(card|approve)\b[^.!?]*[.!?]/gi, '').trim() : text) + notice,
           isDraft,
           tools,
           links: dedupe(links).slice(0, 4),
+          ...(proposals.length ? { proposals } : {}),
         };
       }
       messages.push({ role: 'assistant', content: res.message.content ?? null, tool_calls: calls });
       for (const call of calls) {
         const out = await run(call.function.name, call.function.arguments);
+        if (PROPOSAL_TOOL_NAMES.includes(call.function.name)) {
+          const r = out.result as { skipped?: unknown };
+          if (Array.isArray(r?.skipped)) skippedNotes.push(...r.skipped.filter((x): x is string => typeof x === 'string'));
+        }
         tools.push({ name: call.function.name, ok: out.ok });
         links.push(...out.links);
         messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(out.result) });

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRecordsChanged } from '@/lib/ai/useRecordsChanged';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -133,6 +134,8 @@ export function SpeakersPageV2() {
   useEffect(() => {
     if (eventId) void load();
   }, [eventId, load]);
+  // 059: a Copilot proposal was approved or undone: show the saved values.
+  useRecordsChanged('speakers', () => void load());
 
   // An address for a speaker that isn't on this event.
   useEffect(() => {
