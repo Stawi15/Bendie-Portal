@@ -67,6 +67,15 @@ export function groundedShare(value: string, source: string): number {
 }
 export const GROUNDED = 0.6;
 
+/** Field names models use instead of ours ("title", "company"…). */
+const SPEAKER_ALIASES: Record<string, string> = { title: 'job_title', jobTitle: 'job_title', job: 'job_title', role: 'job_title', company: 'organization', organisation: 'organization', org: 'organization', biography: 'bio', about: 'bio' };
+const EVENT_ALIASES: Record<string, string> = { venue: 'location', place: 'location', about: 'description', summary: 'description' };
+function aliased(o: Record<string, unknown>, map: Record<string, string>): Record<string, unknown> {
+  const out = { ...o };
+  for (const [from, to] of Object.entries(map)) if (out[to] == null && out[from] != null) out[to] = out[from];
+  return out;
+}
+
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').trim().slice(0, max) : '');
 const same = (a: string | null | undefined, b: string) => (a ?? '').trim() === b.trim();
 const nameKey = (s: string | null | undefined) => normaliseForMatch(s ?? '');
@@ -78,10 +87,22 @@ export function buildSpeakerProposal(speakers: SpeakerRow[], updates: unknown, s
   const items: ProposalItem[] = [];
   const skipped: string[] = [];
   const byName = new Map(speakers.map((s) => [nameKey(s.full_name), s]));
+  // Exact name first; otherwise a name whose words all appear in exactly one speaker's name ("Leila").
+  const find = (name: string) => {
+    const exact = byName.get(nameKey(name));
+    if (exact) return exact;
+    const words = nameKey(name).split(' ').filter(Boolean);
+    if (!words.length) return undefined;
+    const hits = speakers.filter((s) => {
+      const own = nameKey(s.full_name).split(' ');
+      return words.every((w) => own.includes(w));
+    });
+    return hits.length === 1 ? hits[0] : undefined;
+  };
   for (const raw of (Array.isArray(updates) ? updates : []).slice(0, MAX_ITEMS)) {
-    const u = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const u = aliased((raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>, SPEAKER_ALIASES);
     const name = clean(u.name, 120);
-    const sp = byName.get(nameKey(name));
+    const sp = find(name);
     if (!sp) {
       skipped.push(`${name || 'A speaker'} isn’t in Speakers.`);
       continue;
@@ -100,6 +121,7 @@ export function buildSpeakerProposal(speakers: SpeakerRow[], updates: unknown, s
       after[field] = v;
     }
     if (Object.keys(after).length) items.push({ id: `s-${sp.id}`, recordId: sp.id, label: sp.full_name ?? 'Speaker', before, after, version: sp.updated_at });
+    else if (!skipped.some((x) => x.startsWith(`${sp.full_name}:`))) skipped.push(`${sp.full_name}: nothing to change (no new bio, job title or organisation, or the same as now).`);
   }
   return { items, skipped };
 }
@@ -133,7 +155,7 @@ export type EventRow = { id: string; name: string | null; description: string | 
 
 /** Event details: description and location only (never dates, time zone or visibility). */
 export function buildEventDetailsProposal(event: EventRow, changes: unknown, source: string): Built {
-  const c = (changes && typeof changes === 'object' ? changes : {}) as Record<string, unknown>;
+  const c = aliased((changes && typeof changes === 'object' ? changes : {}) as Record<string, unknown>, EVENT_ALIASES);
   const before: Record<string, string> = {};
   const after: Record<string, string> = {};
   const skipped: string[] = [];

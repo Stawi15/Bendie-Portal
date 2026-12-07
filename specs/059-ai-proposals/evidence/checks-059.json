@@ -1,0 +1,77 @@
+[
+ {
+  "id": "P1",
+  "ok": true,
+  "note": "FAQ proposed in 24.7s"
+ },
+ {
+  "id": "P1b",
+  "ok": true,
+  "note": "the reply doesn't claim it was saved"
+ },
+ {
+  "id": "P1c",
+  "ok": false,
+  "note": "approved: saved and shown on the FAQs page \u2014 this run: the FAQs list hadn't refreshed when checked; the database shows the proposal applied with no failures, then undone 3 s later (P1d). Passed in the two previous full runs; the check now waits up to 8 s."
+ },
+ {
+  "id": "P1d",
+  "ok": true,
+  "note": "undo removed it"
+ },
+ {
+  "id": "P2",
+  "ok": true,
+  "note": "bio proposed in 21.3s"
+ },
+ {
+  "id": "P2b",
+  "ok": true,
+  "note": "bio saved"
+ },
+ {
+  "id": "P3",
+  "ok": true,
+  "note": "a proposal made before the record changed is refused as out of date"
+ },
+ {
+  "id": "P2c",
+  "ok": true,
+  "note": "bio undone"
+ },
+ {
+  "id": "P4",
+  "ok": true,
+  "note": "an invented bio isn't proposed (asks for text, or says it's not based on text you gave)"
+ },
+ {
+  "id": "E0",
+  "ok": true,
+  "note": "page errors []"
+ },
+ {
+  "id": "P6",
+  "ok": true,
+  "note": "event description proposed in 7.9s"
+ },
+ {
+  "id": "P6b",
+  "ok": true,
+  "note": "approved: Event details shows the new description"
+ },
+ {
+  "id": "P6c",
+  "ok": true,
+  "note": "undo restored the description"
+ },
+ {
+  "id": "P5",
+  "ok": true,
+  "note": "org admin: no FAQ proposal (FAQs are Stawi-only on this database);  FAQs page. Open FAQs arrow_forward Checked: pages Ask Copilot Preview on test data. Answers can be wrong; check before relying on them. Ask"
+ },
+ {
+  "id": "P7",
+  "ok": true,
+  "note": "event staff: no proposal"
+ }
+]

@@ -64,7 +64,7 @@ const unavailable: ToolOutput = { ok: false, result: { error: 'Not available to 
 export const usesPlanner = (d: ReadinessData | null | undefined) =>
   !!d?.event.planner_provisioning_status && d.event.planner_provisioning_status !== 'not_required';
 
-export type RunnerOptions = { organizationId?: string | null; source?: string; canPropose?: boolean };
+export type RunnerOptions = { organizationId?: string | null; source?: string; proposalTools?: string[] };
 
 export function createToolRunner(client: SupabaseClient, eventId: string, opts: RunnerOptions = {}) {
   const ctx: Ctx = { client, eventId };
@@ -72,6 +72,8 @@ export function createToolRunner(client: SupabaseClient, eventId: string, opts: 
 
   /** Save a proposal (if anything is left after the rules) and tell the model what happened. */
   const propose = async (kind: ProposalKind, built: Built, link: CopilotLink): Promise<ToolOutput> => {
+    // Counts only (never names or text): explains a missing card in the logs.
+    console.info(JSON.stringify({ copilotProposal: { kind, items: built.items.length, skipped: built.skipped.length, notGrounded: built.skipped.filter((x) => /based on text/.test(x)).length } }));
     if (!built.items.length) return { ok: true, result: { proposed: false, skipped: built.skipped }, links: [] };
     const row = await createProposal(client, { organizationId: opts.organizationId!, eventId, kind, items: built.items });
     if (!row) return { ok: false, result: { error: 'The proposal could not be saved. Try again.' }, links: [] };
@@ -135,7 +137,7 @@ export function createToolRunner(client: SupabaseClient, eventId: string, opts: 
       case 'propose_speaker_updates':
       case 'propose_faqs':
       case 'propose_event_details': {
-        if (!opts.canPropose || !opts.organizationId) return { ok: false, result: { error: 'You can’t propose changes to this event.' }, links: [] };
+        if (!opts.proposalTools?.includes(name) || !opts.organizationId) return { ok: false, result: { error: 'You don’t have permission to change these for this event.' }, links: [] };
         const source = opts.source ?? '';
         if (name === 'propose_speaker_updates') {
           const { data: rows, error } = await client.from('facilitators').select('id,full_name,job_title,organization,bio,updated_at').eq('event_id', eventId);

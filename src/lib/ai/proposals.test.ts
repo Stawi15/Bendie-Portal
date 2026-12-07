@@ -72,4 +72,16 @@ describe('059 proposals', () => {
     expect(undoOpen('2026-12-07T11:00:00Z', now)).toBe(false);
     expect(undoOpen(null, now)).toBe(false);
   });
+
+  it('matches a speaker by a unique part of the name, never an ambiguous one', () => {
+    const b = buildSpeakerProposal(SPEAKERS, [{ name: 'Leila', job_title: 'Director of Events at Test Hospitality' }, { name: 'Test', bio: 'x' }], 'Leila is now Director of Events at Test Hospitality.');
+    expect(b.items.map((i) => i.recordId)).toEqual(['s1']);
+    expect(b.skipped).toEqual(['Test isn’t in Speakers.']);
+  });
+
+  it('accepts common field names and says when nothing changes', () => {
+    const b = buildSpeakerProposal(SPEAKERS, [{ name: 'Leila Test', title: 'Director of Events' }, { name: 'Tom Test', organization: 'Pay Co' }], 'Leila is now Director of Events.');
+    expect(b.items[0].after).toEqual({ job_title: 'Director of Events' });
+    expect(b.skipped).toEqual(['Tom Test: nothing to change (no new bio, job title or organisation, or the same as now).']);
+  });
 });
