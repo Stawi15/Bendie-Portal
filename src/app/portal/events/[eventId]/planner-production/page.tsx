@@ -254,6 +254,7 @@ export default function PlannerProductionPage() {
         sampleRows={PRODUCTION_CSV_SAMPLES}
         parseRow={parseProductionCsvRow}
         importRow={importProductionRow}
+        copilotDraft={{ kind: 'production', eventId }}
       />
     </div>
   );
