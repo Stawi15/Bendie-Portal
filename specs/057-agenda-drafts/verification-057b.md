@@ -15,5 +15,7 @@ tsc and lint clean; vitest 335 (+4 in `runOfShowDraft.test.ts`); `next build` pa
 ## Provider capacity
 The first run failed: Gemini overloaded (503) twice, Groq timed out twice (20 s each) and OpenAI has no credit, so the organiser saw "Copilot couldn’t draft the run of show right now (the AI providers are busy)". A minute later it worked. Timeouts don't trigger the busy wait (only 429/503 do). Same conclusion as 057a: credit or paid plans before regular use.
 
-## Walk-through (both layouts)
-See below.
+## Walk-through (both layouts), against the icon-fix runs
+- **Current layout:** 252 pages, all 200; console errors 69 (was 70); one event-staff page with one error fewer.
+- **Studio 2.0:** 252 pages, all 200; console errors 68 (was 70); two event-staff Planner pages with one error fewer; the usual Planner page caught mid-load.
+- Two earlier runs were void: the computer slept during them (9–10 hours, timeouts everywhere), and the overnight temp clean-up emptied the scratch Playwright install, which was rebuilt with the same pinned version (1.60.0).
