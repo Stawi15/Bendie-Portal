@@ -24,6 +24,9 @@ type Ctx = {
   retry: () => Promise<void>;
   clear: () => void;
   page: string | null;
+  /** 060: open the drawer with a request written in the box (not sent), e.g. from a step header. */
+  compose: (text: string) => void;
+  composed: { text: string; at: number } | null;
 };
 
 const CopilotCtx = createContext<Ctx | null>(null);
@@ -124,9 +127,15 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
     setPending(false);
   }, []);
 
+  const [composed, setComposed] = useState<{ text: string; at: number } | null>(null);
+  const compose = useCallback((text: string) => {
+    setComposed({ text, at: Date.now() });
+    setOpen(true);
+  }, []);
+
   const value = useMemo(
-    () => ({ enabled, open, setOpen, messages, pending, failed, send, retry, clear, page }),
-    [enabled, open, messages, pending, failed, send, retry, clear, page]
+    () => ({ enabled, open, setOpen, messages, pending, failed, send, retry, clear, page, compose, composed }),
+    [enabled, open, messages, pending, failed, send, retry, clear, page, compose, composed]
   );
   return <CopilotCtx.Provider value={value}>{children}</CopilotCtx.Provider>;
 }

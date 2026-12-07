@@ -6,6 +6,7 @@ import { SectionHeader } from '@/components/portal/SectionHeader';
 import { PlannerProvisioningBanner } from '@/components/portal/PlannerProvisioningBanner';
 import { ReadinessPanel } from '@/components/readiness/ReadinessPanel';
 import { BriefCard } from '@/components/overview/BriefCard';
+import { FinishPanel } from '@/components/overview/FinishPanel';
 
 /**
  * Feature 034 — the event Overview in the Studio 2.0 layout: the Planner setup
@@ -25,6 +26,8 @@ export function OverviewV2() {
           <PlannerProvisioningBanner event={currentEvent} />
         </div>
       )}
+      {/* Feature 060: the end of the guided journey (every step done, nothing blocking). */}
+      <FinishPanel eventId={eventId} />
       {/* Feature 056: what else the brief this event was created from lists (this tab only). */}
       <BriefCard eventId={eventId} />
       <ReadinessPanel eventId={eventId} />
