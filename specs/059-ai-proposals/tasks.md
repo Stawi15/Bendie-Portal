@@ -8,4 +8,4 @@
 - [X] T006 `ProposalCard` in the drawer; pages refresh (`useRecordsChanged`) (FR-006)
 - [X] T007 Evaluation cases (FR-008)
 - [X] T008 Evaluation on both default models (SC-004)
-- [ ] T009 Browser checks after the migration (SC-001–SC-003); walk-through; verification; registry
+- [X] T009 Browser checks after the migration (SC-001–SC-003); walk-through; verification; registry

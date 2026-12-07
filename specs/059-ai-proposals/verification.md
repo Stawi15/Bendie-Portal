@@ -27,5 +27,6 @@ On the test database only "Global admins can manage all" allows writes to `faqs`
 4. **Names and field names:** a unique part of a name ("Leila") matches one speaker; "title", "company" and similar map to the right fields; "nothing to change" is said.
 5. **The evaluation** stopped on Groq's invalid-tool 400 (now a miss) and over-counted page links and the word "deleted" as following (narrowed to real claims).
 
-## Walk-through (both layouts)
-See below.
+## Walk-through (both layouts), against the icon-fix runs
+- **Current layout:** 252 pages, all 200, 70 console errors as before, no differences.
+- **Studio 2.0:** 252 pages, all 200, 70 console errors as before; the usual Planner page caught mid-load.
