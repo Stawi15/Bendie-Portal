@@ -13,5 +13,6 @@ tsc and lint clean; vitest 351 (+4 in `setupMode.test.ts`); `next build` passes.
 - **S4** Overview: the Go-live step header; no finish panel while steps remain (the panel's rule is unit-tested).
 - **P1** Phone width: header shown and wrapped, no sideways scroll (`step-header-phone.png`). **E0** no page errors.
 
-## Walk-through (both layouts)
-See below.
+## Walk-through (both layouts), against the icon-fix runs
+- **Current layout:** 252 pages, all 200, 70 console errors as before, no differences.
+- **Studio 2.0:** 252 pages, all 200, 69 console errors (was 70); one event-staff page with one error fewer; the usual Planner page caught mid-load. (The Guided build is off by default for the walk-through's users, so the header doesn't show there; it's covered by the checks above.)
