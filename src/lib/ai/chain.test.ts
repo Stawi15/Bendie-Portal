@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GEMINI_SIGNATURE_PLACEHOLDER, busyWaitSeconds, dayStartUtc, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
+import { GEMINI_SIGNATURE_PLACEHOLDER, busyWaitSeconds, dayStartUtc, providersFromEnv, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
 
 const P: ProviderSettings[] = [
   { id: 'groq', baseUrl: 'g', apiKey: 'k1', model: 'q' },
@@ -80,5 +80,18 @@ describe('054 provider chain', () => {
     expect(busyWaitSeconds([{ status: 503 }, { status: 401 }])).toBeNull();
     expect(busyWaitSeconds([{ error: 'timeout' }])).toBeNull();
     expect(busyWaitSeconds([])).toBeNull();
+  });
+
+  it('058: lists each model with each key, Groq then Gemini then OpenAI, without duplicates', () => {
+    const p = providersFromEnv({ QWEN_API_KEY: 'g1', GROK_API_KEY: 'g2', GEMINI_API_KEY: 'm1', GEMINI_API_KEY2: 'm1', OPEN_API_KEY: 'o', GROQ_FALLBACK_MODELS: 'b', GEMINI_FALLBACK_MODELS: 'x, y', QWEN_MODEL_STANDARD: 'a', GEMINI_MODEL: 'w' });
+    expect(p.map((x) => `${x.id}:${x.model}:${x.apiKey}`)).toEqual(['groq:a:g1', 'groq:a:g2', 'groq:b:g1', 'groq:b:g2', 'gemini:w:m1', 'gemini:x:m1', 'gemini:y:m1', 'openai:gpt-5.4-mini:o']);
+    expect(providersFromEnv({ GROQ_FALLBACK_MODELS: '' }).filter((x) => x.id === 'groq').map((x) => x.model)).toEqual(['qwen/qwen3.8-27b']);
+  });
+});
+
+describe('058 defaults', () => {
+  it('uses only evaluated models by default', () => {
+    const p = providersFromEnv({ QWEN_API_KEY: 'g', GEMINI_API_KEY: 'm' });
+    expect(p.map((x) => `${x.id}:${x.model}`)).toEqual(['groq:qwen/qwen3.8-27b', 'gemini:gemini-3.1-flash-lite', 'openai:gpt-5.4-mini']);
   });
 });
