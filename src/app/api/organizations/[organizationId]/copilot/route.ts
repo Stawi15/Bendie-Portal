@@ -22,7 +22,11 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       globalOn: c.enabled,
       monthlyTokenLimit: c.monthlyTokenLimit,
       lastResortDailyTokens: c.lastResortDailyTokens,
-      providers: c.providers.filter((p) => p.apiKey).map((p) => ({ id: p.id, model: p.model, lastResort: !!p.lastResort })),
+      // One entry per model (058: a model may be listed once per key).
+      providers: c.providers
+        .filter((p) => p.apiKey)
+        .filter((p, i, all) => all.findIndex((q) => q.id === p.id && q.model === p.model) === i)
+        .map((p) => ({ id: p.id, model: p.model, lastResort: !!p.lastResort })),
     },
     { headers: { 'Cache-Control': 'no-store' } }
   );
