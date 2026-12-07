@@ -89,16 +89,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   let meta: AnswerMeta | null = null;
   try {
-    // 059: only the changes this person can actually save, mirroring the tables' rules:
-    // event details for hosts, organisers and admins (events UPDATE policies); speakers and FAQs
-    // for platform admins (on the current database only "Global admins can manage all" allows
-    // writes to facilitators and faqs).
+    // 059/061: only the changes this person can actually save, mirroring the tables' rules: the
+    // event's hosts, organisers and admins, and platform admins, can change event details (events
+    // UPDATE policies) and, since 061, speakers and FAQs (organiser_faqs_speakers.sql).
     const { data: isAdmin } = await ctx.client.rpc('portal_is_global_admin');
-    const canEditDetails = (await canEditEventSettings(ctx.client, eventId, isAdmin === true)) === true;
-    const proposalTools = [
-      ...(canEditDetails ? ['propose_event_details'] : []),
-      ...(isAdmin === true ? ['propose_speaker_updates', 'propose_faqs'] : []),
-    ];
+    const canEdit = (await canEditEventSettings(ctx.client, eventId, isAdmin === true)) === true;
+    const proposalTools = canEdit ? ['propose_event_details', 'propose_speaker_updates', 'propose_faqs'] : [];
     const reply = await answer(ctx.client, eventId, raw as CopilotMessage[], page, createChain({ lastResortAllowed }), (m) => (meta = m), { organizationId, proposalTools });
     await record(ctx.client, base, meta, 'answered');
     return NextResponse.json(reply, noStore);
