@@ -55,6 +55,17 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
   const c = useCopilot();
   const [text, setText] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  // 060: a step header's suggestion fills the box (not sent) and puts the cursor at its end.
+  useEffect(() => {
+    if (!c?.composed) return;
+    setText(c.composed.text);
+    window.setTimeout(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    }, 50);
+  }, [c?.composed]);
   const listRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const open = !!c?.enabled && !!c?.open;

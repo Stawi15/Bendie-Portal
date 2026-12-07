@@ -1,0 +1,47 @@
+[
+ {
+  "id": "S0",
+  "ok": true,
+  "note": "Guided build off: no step header; the page footer's Previous/Next shows"
+ },
+ {
+  "id": "S1",
+  "ok": true,
+  "note": "Step 3 of 7 \u00b7 Speakers radio_button_unchecked 1 to do arrow_right 8 speakers with an incomplete profile auto_awesome Fill in missing bios auto_awesome Who is missing a bio or photo? arrow_back App app"
+ },
+ {
+  "id": "F1",
+  "ok": true,
+  "note": "Guided build on: the page footer's Previous/Next is hidden (one Next, the step's)"
+ },
+ {
+  "id": "S1b",
+  "ok": true,
+  "note": "status and what's still needed shown"
+ },
+ {
+  "id": "S2",
+  "ok": true,
+  "note": "drawer open with the request written, not sent (messages 0\u21920)"
+ },
+ {
+  "id": "S3",
+  "ok": true,
+  "note": "Next went to 'Agenda': Step 4 of 7 \u00b7 Agenda radio_button_unchecked 2 to do arrow_right 2 sessions with "
+ },
+ {
+  "id": "S4",
+  "ok": true,
+  "note": "Overview: Go-live step header; no finish panel while steps remain"
+ },
+ {
+  "id": "E0",
+  "ok": true,
+  "note": "page errors []"
+ },
+ {
+  "id": "P1",
+  "ok": true,
+  "note": "phone: header shown, no sideways scroll"
+ }
+]

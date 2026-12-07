@@ -11,7 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useProductEntitlement } from '@/contexts/AvailableProductsContext';
 import { missingEventProduct, showProductTags } from '@/lib/productSwitchV2';
 import { hiddenOptionalModules } from '@/lib/eventModules';
-import { useGuidedBuild } from '@/lib/guided/useGuidedBuild';
+import { useGuided } from '@/components/shell/GuidedBuildContext';
 import { GuidedBackToSteps, GuidedSteps, GuidedSwitch } from '@/components/shell/GuidedBuild';
 
 /*
@@ -99,7 +99,7 @@ export function EventSidebar({ ws }: { ws: EventWorkspace }) {
     }
   };
   // Feature 048a: Guided build (steps from readiness) can replace the area menu.
-  const guided = useGuidedBuild(ws);
+  const guided = useGuided(); // 060: shared with the page's step header
   // The current area starts open; others open on demand (and stay open while you move around).
   const [expanded, setExpanded] = useState<Set<string>>(
     () => new Set(currentArea ? [currentArea] : [])

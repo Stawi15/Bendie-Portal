@@ -1,5 +1,7 @@
 'use client';
 
+import { GuidedBuildProvider } from '@/components/shell/GuidedBuildContext';
+import { StepHeader, useStepHeaderShown } from '@/components/shell/StepHeader';
 import { ShellCanvas, ShellSidebar } from '@/components/shell/AppShell';
 import { EventBreadcrumbs } from '@/components/shell/Breadcrumbs';
 import { EventSidebar, EventSidebarMinimal } from '@/components/shell/EventSidebar';
@@ -63,7 +65,8 @@ export function EventWorkspaceV2({
   const steps = v2Steps(journey, ws.activeSectionKey, ws.previousStep, ws.nextStep);
   const stepWs = { ...ws, previousStep: steps.previous, nextStep: steps.next, journeyLabel: (s: Parameters<EventWorkspace['journeyLabel']>[0]) => ws.journeyLabel(v2Section(s)) };
   return (
-    <>
+    // Feature 060: one Guided build state for the sidebar and the page's step header.
+    <GuidedBuildProvider ws={ws}>
       <ShellSidebar label="Event">
         <EventSidebar ws={ws} />
       </ShellSidebar>
@@ -76,17 +79,25 @@ export function EventWorkspaceV2({
               <CopilotLauncher />
             </div>
           }
-          footer={<EventStepNav ws={stepWs} />}
+          footer={<PageStepNav ws={stepWs} />}
         >
           <h1 className="sr-only">{event?.name ?? 'Event'}</h1>
           {/* Feature 043: add/edit forms open in the side panel on every Studio 2.0 event page
               (Planner first; the remaining Bendie pages followed, review #3). Very wide tools stay dialogs. */}
           <FormPresentation mode="panel">
+            {/* Feature 060: setup mode's step header (Guided build on, page in a step). */}
+            <StepHeader />
             <EventContentGate ws={ws}>{children}</EventContentGate>
           </FormPresentation>
         </ShellCanvas>
         <CopilotDrawer eventName={event?.name ?? null} />
       </CopilotProvider>
-    </>
+    </GuidedBuildProvider>
   );
+}
+
+/** 060 review fix 1: the page footer's Previous/Next, hidden while the step header leads. */
+function PageStepNav({ ws }: { ws: Parameters<typeof EventStepNav>[0]['ws'] }) {
+  const stepHeader = useStepHeaderShown();
+  return stepHeader ? null : <EventStepNav ws={ws} />;
 }
