@@ -11,6 +11,7 @@ import { PaletteProvider, PaletteTrigger } from '@/components/shell/CommandPalet
 import { ProductSwitchV2 } from '@/components/shell/ProductSwitchV2';
 import { switchPlace } from '@/lib/productSwitchV2';
 import { usePathname } from 'next/navigation';
+import { TourProvider } from '@/components/tour/TourProvider';
 
 /*
  * Feature 030 — the Studio 2.0 shell frame ("v2"). Layout:
@@ -40,6 +41,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const product = switchPlace(usePathname(), m.breadcrumbProduct).product;
   return (
     <HeaderModelContext.Provider value={m}>
+      {/* Feature 065: guided tours (Studio 2.0 only); outside the palette so ⌘K can start them. */}
+      <TourProvider>
       {/* Feature 048d: the ⌘K command palette (replaces the event search in Studio 2.0). */}
       <PaletteProvider m={m}>
       <RightPanelProvider>
@@ -93,6 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </RightPanelProvider>
       </PaletteProvider>
+      </TourProvider>
     </HeaderModelContext.Provider>
   );
 }

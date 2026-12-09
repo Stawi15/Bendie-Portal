@@ -32,7 +32,7 @@ export function ProductSwitchV2() {
   };
 
   return (
-    <div className="relative flex items-center gap-3 min-w-0">
+    <div data-tour="product-switch" className="relative flex items-center gap-3 min-w-0">
       <HeaderProductSwitcher m={m} selected={place.product} onSwitch={(p) => void onSwitch(p)} />
     </div>
   );

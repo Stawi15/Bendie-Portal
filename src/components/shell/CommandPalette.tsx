@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTours } from '@/components/tour/TourProvider';
 import { useNavigationGuard } from '@/components/form/DirtyGuard';
 import { useSheetBehaviour } from '@/components/shell/RightPanel';
 import { trapTab } from '@/components/shell/focusTrap';
@@ -15,6 +16,7 @@ import {
   norm,
   ORG_DESTINATIONS,
   PLATFORM_DESTINATIONS,
+  tourItems,
   pushRecent,
   rankItems,
   recentItems,
@@ -225,6 +227,7 @@ function CommandPalette({ m, eventSource, recent, remember, onClose }: { m: Head
   useSheetBehaviour(true, ref, onClose);
   const records = useRecordSearch(eventSource, query);
 
+  const tours = useTours();
   const base = useMemo<PaletteItem[]>(() => {
     const events: PaletteItem[] = m.events.map((e) => ({ id: `event-go:${e.id}`, group: 'Events', label: e.name, hint: e.location ?? undefined, icon: 'event', action: 'go-event', eventId: e.id }));
     return [
@@ -235,9 +238,10 @@ function CommandPalette({ m, eventSource, recent, remember, onClose }: { m: Head
       ...(eventSource ? eventActions(eventSource) : []),
       ...(m.canCreateEvent ? [{ id: 'action:new-event', group: 'Actions' as const, label: 'New event', icon: 'add', action: 'create-event' as const }] : []),
       ...events,
+      ...(tours ? tourItems(tours.available) : []),
       SHORTCUTS_ITEM,
     ];
-  }, [m.events, m.canCreateEvent, m.isGlobalAdmin, eventSource, recent, query]);
+  }, [m.events, m.canCreateEvent, m.isGlobalAdmin, eventSource, recent, query, tours]);
 
   const items = useMemo(() => {
     const ranked = rankItems(base, query);
@@ -257,6 +261,10 @@ function CommandPalette({ m, eventSource, recent, remember, onClose }: { m: Head
   const choose = async (it: PaletteItem) => {
     if (it.note) return;
     if (it.action === 'shortcuts') return setShowShortcuts(true);
+    if (it.action === 'tour' && it.tourId) {
+      onClose();
+      return tours?.start(it.tourId);
+    }
     if (it.action === 'create-event') {
       onClose();
       return m.openCreateEvent();

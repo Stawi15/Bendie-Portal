@@ -1,0 +1,102 @@
+[
+ {
+  "id": "T1",
+  "ok": true,
+  "note": "Studio 2.0 tour starts on its own: ('What\u2019s new in Studio 2.0 \u00b7 1 of 7', 'Welcome to Studio 2.0', 'Next')"
+ },
+ {
+  "id": "T2",
+  "ok": true,
+  "note": "organisation chapter: ['Welcome to Studio 2.0', 'Your organisation', 'Bendie and Bendie Planner', 'Search or jump to anything', 'Create an event', 'Switch back any time', 'Next: inside an event']"
+ },
+ {
+  "id": "T3",
+  "ok": true,
+  "note": "platform tour follows, card beside the highlight: Platform tools"
+ },
+ {
+  "id": "T4",
+  "ok": true,
+  "note": "platform sidebar chapter: ['Platform tools', 'Organisations', 'Moderation', 'Games library']"
+ },
+ {
+  "id": "T5",
+  "ok": true,
+  "note": "organisations chapter: ['Studio 2.0 and the Copilot at a glance']"
+ },
+ {
+  "id": "T6",
+  "ok": true,
+  "note": "organisation chapter: ['Turn them on or off']"
+ },
+ {
+  "id": "T7",
+  "ok": true,
+  "note": "event chapter in Bendie Demo Org: ['The event\u2019s pages', 'Guided build', 'The Copilot', 'Lists and side panels']"
+ },
+ {
+  "id": "T8",
+  "ok": true,
+  "note": "seen tours don't start again"
+ },
+ {
+  "id": "S1",
+  "ok": true,
+  "note": "Settings tours: ['tour\\nTake the Studio 2.0 tour', 'tour\\nTake the platform tour']"
+ },
+ {
+  "id": "S2",
+  "ok": true,
+  "note": "platform admin gets the switches in Settings: ['Studio 2.0 and Copilot', 'Studio 2.0 pilot', 'Copilot', 'Tours']"
+ },
+ {
+  "id": "S3",
+  "ok": true,
+  "note": "replay from Settings: Welcome to Studio 2.0"
+ },
+ {
+  "id": "S4",
+  "ok": true,
+  "note": "Escape closes the tour"
+ },
+ {
+  "id": "K1",
+  "ok": true,
+  "note": "\u2318K: ['tour \u00b7 Take the Studio 2.0 tour \u00b7 keyboard_return', 'tour \u00b7 Take the platform tour']"
+ },
+ {
+  "id": "E1",
+  "ok": true,
+  "note": "page errors []"
+ },
+ {
+  "id": "K2",
+  "ok": true,
+  "note": "org admin: a skipped tour never starts on its own again"
+ },
+ {
+  "id": "S5",
+  "ok": true,
+  "note": "org admin Settings: read-only ['Studio', '2.0', 'check_circle', 'On', 'Copilot', 'check_circle', 'On']; tours 1"
+ },
+ {
+  "id": "E2",
+  "ok": true,
+  "note": "page errors []"
+ },
+ {
+  "id": "A1",
+  "ok": true,
+  "note": "automated browsers (walk-throughs) never get a tour on their own"
+ },
+ {
+  "id": "V1",
+  "ok": true,
+  "note": "current layout: status card, no tours"
+ },
+ {
+  "id": "E3",
+  "ok": true,
+  "note": "page errors []"
+ }
+]
