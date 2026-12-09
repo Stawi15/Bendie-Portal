@@ -1,5 +1,6 @@
 'use client';
 
+import { SaveBar } from '@/components/form/SaveBar';
 import { useRecordsChanged } from '@/lib/ai/useRecordsChanged';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -543,7 +544,7 @@ export function EventDetailsPageV2() {
       </fieldset>
 
       {!readOnly && (
-        <div className="sticky bottom-0 mt-6 -mx-1 px-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-1 flex flex-wrap items-center gap-3">
+        <SaveBar className="mt-6 -mx-1">
           <button type="submit" className="btn-primary" disabled={saving || !dirty}>
             {saving ? 'Saving…' : 'Save changes'}
           </button>
@@ -573,7 +574,7 @@ export function EventDetailsPageV2() {
               </>
             ) : null}
           </span>
-        </div>
+        </SaveBar>
       )}
     </form>
   );

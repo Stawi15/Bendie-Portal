@@ -370,7 +370,7 @@ export function EventThemePreview({
                   <Target
                     {...t}
                     field="theme_primary"
-                    className="flex-1 rounded-full py-1 text-[9px] font-bold"
+                    className="flex-1 rounded-full py-1 text-[9px] font-bold text-center"
                     style={{ backgroundColor: withAlpha(primary, 0.15), color: APP.text }}
                   >
                     Speakers (2)
