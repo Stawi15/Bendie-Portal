@@ -1,0 +1,42 @@
+[
+ {
+  "id": "G1",
+  "ok": true,
+  "note": "over content: glass on (blur(18px) saturate(1.6); linear-gradient(rgba(249, 249, 255, 0.55\u2026)"
+ },
+ {
+  "id": "G4",
+  "ok": true,
+  "note": "bar sits on the scroll area's bottom edge (gap 0px; was a gutter's height)"
+ },
+ {
+  "id": "G2",
+  "ok": true,
+  "note": "attached strip: no card corners or shadow (radius 0px, shadow none)"
+ },
+ {
+  "id": "G3",
+  "ok": true,
+  "note": "end of the form: blends in (bg none, filter none)"
+ },
+ {
+  "id": "P1",
+  "ok": true,
+  "note": "preview pill: selected tab text-align center"
+ },
+ {
+  "id": "B-basics",
+  "ok": true,
+  "note": "basics: shared bar (over content: true)"
+ },
+ {
+  "id": "B-terminology",
+  "ok": true,
+  "note": "terminology: shared bar (over content: false)"
+ },
+ {
+  "id": "E0",
+  "ok": true,
+  "note": "page errors []"
+ }
+]

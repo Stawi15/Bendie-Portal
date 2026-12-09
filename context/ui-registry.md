@@ -458,7 +458,7 @@ Last updated: 2026-12-02
 | Progress | StatusBadge (Done / Neutral / Blocking) from the readiness report; `max-w-full`, text `truncate`, full text in `title` |
 | Preset cards | `role="radiogroup"`; each a `label` with a radio, `p-3 rounded-ui-md border`; selected `border-primary bg-primary/5 ring-1 ring-primary/30` |
 | Effect line | `hint` under each control, changing with the value |
-| Save bar | `sticky bottom-0 mt-6 px-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-1/2`; Modules lists "What will change" before Save |
+| Save bar (063) | `SaveBar` (`src/components/form/SaveBar.tsx`), one component for Event details, App appearance, Wording and Modules & visibility (`layout="column"` for its "What will change" list). `sticky -bottom-4 sm:-bottom-gutter z-10 px-4 py-3`: attached to the scroll area's bottom edge (the negative offset matches the canvas padding; `bottom-0` left a gap that made it float). No card: no corners, side borders or shadow. While content scrolls under it (IntersectionObserver sentinel → `data-over-content`), `.save-bar-glass` (globals.css): `linear-gradient(background/55% → background/92%)` + `backdrop-filter: blur(18px) saturate(160%)` + hairline `border-top outline-variant/70%`; at the end of the form it blends in (transparent, no hairline). Solid `background` with `prefers-reduced-transparency` or without backdrop-filter support; no transition with reduced motion. |
 
 **Pattern notes:** setup pages save once from a sticky bar, guard unsaved changes with `useDirtyGuard`, and show the next step after saving ("Saved — next: App appearance"). Each page writes only its own columns, so two setup pages never overwrite each other.
 

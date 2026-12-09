@@ -286,3 +286,40 @@ button {
     transform: translateX(0);
   }
 }
+
+/* Feature 063 — the setup pages' Save bar (SaveBar.tsx). At rest it blends into the page; while
+   content scrolls under it, it is a material: blurred, translucent at its top and more solid
+   towards the bottom edge, with a hairline above. Solid when transparency is reduced or blur
+   isn't supported. Colours from the page background token. */
+.save-bar {
+  border-top: 1px solid transparent;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    backdrop-filter 200ms ease;
+}
+.save-bar-glass {
+  background-image: linear-gradient(to bottom, theme('colors.background / 55%'), theme('colors.background / 92%'));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border-top-color: theme('colors.outline-variant / 70%');
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .save-bar-glass {
+    background-image: none;
+    background-color: theme('colors.background');
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .save-bar-glass {
+    background-image: none;
+    background-color: theme('colors.background');
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .save-bar {
+    transition: none;
+  }
+}

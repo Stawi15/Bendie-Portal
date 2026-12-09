@@ -1,5 +1,6 @@
 'use client';
 
+import { SaveBar } from '@/components/form/SaveBar';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -183,7 +184,7 @@ export function WordingPageV2() {
       </fieldset>
 
       {!readOnly && (
-        <div className="sticky bottom-0 mt-6 px-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-1 flex flex-wrap items-center gap-3">
+        <SaveBar className="mt-6">
           <button type="submit" className="btn-primary" disabled={saving || !dirty}>
             {saving ? 'Saving…' : 'Save changes'}
           </button>
@@ -204,7 +205,7 @@ export function WordingPageV2() {
               </>
             ) : null}
           </span>
-        </div>
+        </SaveBar>
       )}
     </form>
   );

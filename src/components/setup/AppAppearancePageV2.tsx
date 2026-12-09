@@ -1,5 +1,6 @@
 'use client';
 
+import { SaveBar } from '@/components/form/SaveBar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -281,7 +282,7 @@ export function AppAppearancePageV2({ focus }: { focus?: 'colours' }) {
           </fieldset>
 
           {!readOnly && (
-            <div className="sticky bottom-0 px-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-1 flex flex-wrap items-center gap-3">
+            <SaveBar>
               <button type="submit" className="btn-primary" disabled={saving || !dirty}>
                 {saving ? 'Saving…' : 'Save changes'}
               </button>
@@ -302,7 +303,7 @@ export function AppAppearancePageV2({ focus }: { focus?: 'colours' }) {
                   </>
                 ) : null}
               </span>
-            </div>
+            </SaveBar>
           )}
         </form>
 

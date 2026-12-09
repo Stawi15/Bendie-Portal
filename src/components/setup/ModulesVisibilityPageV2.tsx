@@ -1,5 +1,6 @@
 'use client';
 
+import { SaveBar } from '@/components/form/SaveBar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -468,11 +469,7 @@ export function ModulesVisibilityPageV2() {
 
       {/* Change summary and Save (US1/AC3, SC-002) */}
       {dirty && !readOnly && (
-        <div
-          className="sticky bottom-0 mt-6 -mx-1 px-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-ui-lg shadow-elev-2"
-          role="region"
-          aria-label="Unsaved changes"
-        >
+        <SaveBar layout="column" className="mt-6 -mx-1" role="region" aria-label="Unsaved changes">
           <p className="text-sm font-semibold text-on-surface">What will change</p>
           <ul className="mt-1 max-h-32 overflow-y-auto text-sm text-on-surface list-disc pl-5 space-y-0.5">
             {changes.map((c) => (
@@ -497,7 +494,7 @@ export function ModulesVisibilityPageV2() {
               Discard
             </button>
           </div>
-        </div>
+        </SaveBar>
       )}
     </div>
   );
