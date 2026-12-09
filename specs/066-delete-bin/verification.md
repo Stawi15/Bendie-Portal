@@ -11,3 +11,4 @@ Test environment, 2026-12-09; migration `event_org_bin.sql` applied by the devel
   - Rights: organisation admin can delete their own event, has Settings › Bin, no Delete now (R1); event staff see neither, and the database refuses their delete (R2).
 - Screenshots: `delete-confirm.png`, `bin.png`.
 - Runbook: migration 5 and a smoke-test line added to `specs/062-rollout/runbook.md`.
+- Walk-through vs the 065 runs (same data): v1 and v2 each 252/252 pages load (200); console errors 69 vs 70. Differences are timing only (a page caught before/after its empty state; one fewer console error on a no-access page). The "hide deleted items" rules changed nothing for live data.
