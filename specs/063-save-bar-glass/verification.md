@@ -18,4 +18,4 @@ tsc and lint clean; `next build` passes; the compiled CSS has `.save-bar-glass` 
 The floating look had two causes: the card styling (corners, border, shadow) and a gap: a `bottom-0` sticky bar stops at the scroll area's padding (24 px), so content showed beneath it. The shared bar uses `-bottom-4 sm:-bottom-gutter`, like the side panel's footer.
 
 ## Walk-through (both layouts)
-See below.
+Compared with the 053 runs: v1 252/252 pages load (200), v2 252/252; console errors 70 vs 70 on each (unchanged, all known). One difference per layout: the event dashboard's final address gains or loses `?product=bendie` (the product switch's own redirect, which varies between runs; not touched by 063). No new failures.
