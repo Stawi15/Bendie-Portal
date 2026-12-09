@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrganization } from '@/contexts/OrganizationContext';
-import { HELP_HREF, isOrgNavActive } from '@/lib/orgNav';
+import { HELP_HREF, PLATFORM_NAV, isOrgNavActive, isPlatformNavActive } from '@/lib/orgNav';
 
 const NAV_ITEMS = [
   { label: 'Overview', href: '/portal', icon: 'dashboard' },
@@ -24,7 +24,7 @@ type OrgSideNavProps = {
 export function OrgSideNav({ open, onClose }: OrgSideNavProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { logout } = useAuth();
+  const { logout, isGlobalAdmin } = useAuth();
   const { organization, loading: orgLoading } = useOrganization();
 
   const isActive = (href: string) => isOrgNavActive(pathname, href);
@@ -98,6 +98,30 @@ export function OrgSideNav({ open, onClose }: OrgSideNavProps) {
                 </Link>
               );
             })}
+            {/* Feature 064: platform tools, for platform admins only. */}
+            {isGlobalAdmin && (
+              <div role="group" aria-labelledby="platform-nav-heading" className="mt-3 pt-3 border-t border-outline-variant space-y-1">
+                <p id="platform-nav-heading" className="sidebar-label px-3 pb-1 text-xs font-semibold text-on-surface-variant truncate">
+                  Platform
+                </p>
+                {PLATFORM_NAV.map((p) => {
+                  const active = isPlatformNavActive(pathname, p.href);
+                  return (
+                    <Link
+                      key={p.href}
+                      href={p.href}
+                      onClick={onClose}
+                      aria-label={p.label}
+                      aria-current={active ? 'page' : undefined}
+                      className={`${itemClass} ${active ? 'bg-primary/10 text-primary font-semibold' : itemIdle}`}
+                    >
+                      <span className="material-symbols-outlined flex-shrink-0" aria-hidden="true">{p.icon}</span>
+                      <span className="sidebar-label font-label-sm text-label-sm">{p.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </nav>
 
           <div className="mt-auto px-3 space-y-1">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EVENT_SECTIONS } from '@/lib/eventSectionMeta';
-import { eventActions, eventDestinations, norm, pushRecent, rankItems, recentItems, score, unavailableNotes, ORG_DESTINATIONS, SHORTCUTS_ITEM, type EventSource } from './items';
+import { eventActions, eventDestinations, norm, pushRecent, rankItems, recentItems, score, unavailableNotes, ORG_DESTINATIONS, PLATFORM_DESTINATIONS, SHORTCUTS_ITEM, type EventSource } from './items';
 
 const pick = (...keys: string[]) => EVENT_SECTIONS.filter((s) => keys.includes(s.key));
 const src = (keys: string[], products: ('bendie' | 'planner')[] = ['bendie']): EventSource => ({
@@ -60,5 +60,15 @@ describe('command palette items (048d)', () => {
     expect(list.length).toBe(8);
     expect(list[0].href).toBe('/p/5');
     expect(list.filter((e) => e.href === '/p/5').length).toBe(1);
+  });
+
+  it('offers the platform tools under Go to, found by what they hold (064)', () => {
+    expect(PLATFORM_DESTINATIONS.map((i) => [i.group, i.label, i.hint])).toEqual([
+      ['Go to', 'Organisations', 'Platform'],
+      ['Go to', 'Moderation', 'Platform'],
+      ['Go to', 'Games library', 'Platform'],
+    ]);
+    expect(rankItems(PLATFORM_DESTINATIONS, 'copilot')[0].label).toBe('Organisations');
+    expect(rankItems(PLATFORM_DESTINATIONS, 'bingo')[0].label).toBe('Games library');
   });
 });

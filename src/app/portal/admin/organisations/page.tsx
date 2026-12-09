@@ -18,6 +18,19 @@ type OrgRow = {
 
 type ProductRow = { organization_id: string; product_key: string; is_active: boolean };
 type LinkRow = { organization_id: string; planner_organization_name: string | null; planner_organization_id: number };
+type SwitchRow = { organization_id: string; enabled: boolean };
+
+/** Feature 064 — On / Off for an organisation's Studio 2.0 pilot or Copilot switch (icon + word, never colour alone). */
+function SwitchState({ on }: { on: boolean }) {
+  return on ? (
+    <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+      On
+    </span>
+  ) : (
+    <span className="text-xs text-on-surface-variant">Off</span>
+  );
+}
 
 /**
  * Feature 022 (US1) — every organisation with its product states and Planner connection.
@@ -32,6 +45,9 @@ export default function OrganisationsAdminPage() {
   const [links, setLinks] = useState<LinkRow[]>([]);
   const [eventCounts, setEventCounts] = useState<Record<string, number>>({});
   const [memberCounts, setMemberCounts] = useState<Record<string, number>>({});
+  // Feature 064: null = the switch tables can't be read (e.g. not yet created on this database), so the columns are hidden.
+  const [pilotOn, setPilotOn] = useState<Set<string> | null>(null);
+  const [copilotOn, setCopilotOn] = useState<Set<string> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -40,12 +56,14 @@ export default function OrganisationsAdminPage() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const [orgRes, prodRes, linkRes, eventRes, memberRes] = await Promise.all([
+    const [orgRes, prodRes, linkRes, eventRes, memberRes, pilotRes, aiRes] = await Promise.all([
       supabase.from('organizations').select('id,name,slug,created_at').order('name'),
       supabase.from('organization_products').select('organization_id,product_key,is_active'),
       supabase.from('organization_planner_links').select('organization_id,planner_organization_id,planner_organization_name'),
       supabase.from('events').select('organization_id'),
       supabase.from('organization_members').select('organization_id'),
+      supabase.from('organization_studio2').select('organization_id,enabled'),
+      supabase.from('organization_ai').select('organization_id,enabled'),
     ]);
     const failed = orgRes.error ?? prodRes.error ?? linkRes.error ?? eventRes.error ?? memberRes.error;
     if (failed) {
@@ -60,6 +78,10 @@ export default function OrganisationsAdminPage() {
     setLinks(linkRes.data ?? []);
     setEventCounts(count(eventRes.data));
     setMemberCounts(count(memberRes.data));
+    const onSet = (res: { data: SwitchRow[] | null; error: unknown }) =>
+      res.error ? null : new Set((res.data ?? []).filter((r) => r.enabled).map((r) => r.organization_id));
+    setPilotOn(onSet(pilotRes));
+    setCopilotOn(onSet(aiRes));
     setLoading(false);
   }, []);
 
@@ -81,7 +103,7 @@ export default function OrganisationsAdminPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-lg">
         <div>
           <h1 className="font-headline-lg text-headline-lg text-on-surface">Organisations</h1>
-          <p className="text-body-md font-body-md text-on-surface-variant mt-1">Every client organisation, its products and its Bendie Planner connection.</p>
+          <p className="text-body-md font-body-md text-on-surface-variant mt-1">Every client organisation, its products, its Bendie Planner connection, and whether Studio 2.0 and the Copilot are on. Open one to change them.</p>
         </div>
         <button onClick={() => setCreateOpen(true)} className="btn-primary">
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span> Create organisation
@@ -113,6 +135,8 @@ export default function OrganisationsAdminPage() {
                 <th className="px-4 py-2">Bendie</th>
                 <th className="px-4 py-2">Bendie Planner</th>
                 <th className="px-4 py-2">Planner connection</th>
+                {pilotOn && <th className="px-4 py-2">Studio 2.0</th>}
+                {copilotOn && <th className="px-4 py-2">Copilot</th>}
                 <th className="px-4 py-2 text-right">Events</th>
                 <th className="px-4 py-2 text-right">Members</th>
                 <th className="px-4 py-2">Created</th>
@@ -132,6 +156,8 @@ export default function OrganisationsAdminPage() {
                       <td key={p} className="px-4 py-2.5"><ProductStateChip state={productStateOf(orgProducts, p)} /></td>
                     ))}
                     <td className="px-4 py-2.5 text-on-surface-variant">{link ? link.planner_organization_name ?? `Planner organisation #${link.planner_organization_id}` : 'Not connected'}</td>
+                    {pilotOn && <td className="px-4 py-2.5"><SwitchState on={pilotOn.has(o.id)} /></td>}
+                    {copilotOn && <td className="px-4 py-2.5"><SwitchState on={copilotOn.has(o.id)} /></td>}
                     <td className="px-4 py-2.5 text-right tabular-nums">{eventCounts[o.id] ?? 0}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{memberCounts[o.id] ?? 0}</td>
                     <td className="px-4 py-2.5 text-on-surface-variant whitespace-nowrap">{new Date(o.created_at).toLocaleDateString('en-ZA', { day: '2-digit', month: 'short', year: 'numeric' })}</td>

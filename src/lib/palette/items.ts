@@ -4,6 +4,7 @@
  */
 import { EVENT_SECTIONS, type EventSectionMeta } from '@/lib/eventSectionMeta';
 import { V2_EXTRA_SECTIONS, v2Sections } from '@/lib/eventAreas';
+import { PLATFORM_NAV } from '@/lib/orgNav';
 
 export type PaletteGroup = 'Recent' | 'Go to' | 'Actions' | 'Events' | 'Records' | 'Help';
 export const GROUP_ORDER: PaletteGroup[] = ['Recent', 'Go to', 'Actions', 'Events', 'Records', 'Help'];
@@ -25,6 +26,17 @@ export type PaletteItem = {
   /** An explanation row (doc 18: unavailable features are explained, not hidden). Not selectable. */
   note?: boolean;
 };
+
+/** Feature 064 — platform tools; the palette adds these for platform admins only. */
+export const PLATFORM_DESTINATIONS: PaletteItem[] = PLATFORM_NAV.map((p) => ({
+  id: `platform:${p.href}`,
+  group: 'Go to' as const,
+  label: p.label,
+  hint: 'Platform',
+  icon: p.icon,
+  href: p.href,
+  keywords: [...p.keywords],
+}));
 
 /** Organisation pages (Studio 2.0 names, doc 17). */
 export const ORG_DESTINATIONS: PaletteItem[] = [

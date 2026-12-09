@@ -14,6 +14,7 @@ import {
   eventDestinations,
   norm,
   ORG_DESTINATIONS,
+  PLATFORM_DESTINATIONS,
   pushRecent,
   rankItems,
   recentItems,
@@ -87,7 +88,7 @@ export function PaletteProvider({ m, children }: { m: HeaderModel; children: Rea
   // Recent pages: each organisation page or event page you land on.
   useEffect(() => {
     const path = pathname.replace(/\/+$/, '');
-    const org = ORG_DESTINATIONS.find((d) => d.href === path);
+    const org = [...ORG_DESTINATIONS, ...PLATFORM_DESTINATIONS].find((d) => d.href === path);
     if (org) return remember({ href: org.href!, label: org.label, hint: org.hint, icon: org.icon });
     const m2 = path.match(/^\/portal\/events\/([^/]+)\/([^/]+)$/);
     if (m2 && eventSource && eventSource.eventId === m2[1]) {
@@ -230,12 +231,13 @@ function CommandPalette({ m, eventSource, recent, remember, onClose }: { m: Head
       ...(query.trim() ? [] : recentItems(recent)),
       ...(eventSource ? eventDestinations(eventSource) : []),
       ...ORG_DESTINATIONS,
+      ...(m.isGlobalAdmin ? PLATFORM_DESTINATIONS : []),
       ...(eventSource ? eventActions(eventSource) : []),
       ...(m.canCreateEvent ? [{ id: 'action:new-event', group: 'Actions' as const, label: 'New event', icon: 'add', action: 'create-event' as const }] : []),
       ...events,
       SHORTCUTS_ITEM,
     ];
-  }, [m.events, m.canCreateEvent, eventSource, recent, query]);
+  }, [m.events, m.canCreateEvent, m.isGlobalAdmin, eventSource, recent, query]);
 
   const items = useMemo(() => {
     const ranked = rankItems(base, query);
