@@ -1,0 +1,97 @@
+[
+ {
+  "id": "D1",
+  "ok": true,
+  "note": "Event details shows 'Delete this event' to a platform admin"
+ },
+ {
+  "id": "D2",
+  "ok": true,
+  "note": "confirm: off until the name is typed (True\u2192False)"
+ },
+ {
+  "id": "D3",
+  "ok": true,
+  "note": "event hidden after delete; toast ['\u201cZZ066 Delete test\u201d is in the bin.\\nUndo']"
+ },
+ {
+  "id": "D4",
+  "ok": true,
+  "note": "Undo restores and opens the event (8b-a521faaaf04a/dashboard?product=bendie)"
+ },
+ {
+  "id": "D5",
+  "ok": true,
+  "note": "a binned event can't be opened"
+ },
+ {
+  "id": "B1",
+  "ok": true,
+  "note": "bin row: event | ZZ066 Delete test | (event) | \tBendie Demo Org\t09 Dec 2026 by Test Stawi Admin\t08 Jan 2027 \u00b7 in 30 days\tRestoreDelete now"
+ },
+ {
+  "id": "B2",
+  "ok": true,
+  "note": "Restore from the bin"
+ },
+ {
+  "id": "B3",
+  "ok": true,
+  "note": "Delete now: event and its speaker/session/FAQ gone {'facilitators': [], 'agenda_sessions': [], 'faqs': []}"
+ },
+ {
+  "id": "O1",
+  "ok": true,
+  "note": "an organisation with events can't be deleted (says why)"
+ },
+ {
+  "id": "O2",
+  "ok": true,
+  "note": "organisation hidden after delete"
+ },
+ {
+  "id": "O3",
+  "ok": true,
+  "note": "organisation listed in the bin"
+ },
+ {
+  "id": "O4",
+  "ok": true,
+  "note": "organisation restored"
+ },
+ {
+  "id": "O5",
+  "ok": true,
+  "note": "organisation deleted for good (200)"
+ },
+ {
+  "id": "N1",
+  "ok": true,
+  "note": "Settings \u203a Bin and Platform \u203a Bin"
+ },
+ {
+  "id": "N2",
+  "ok": true,
+  "note": "delete section on a Studio 2.0 event"
+ },
+ {
+  "id": "E1",
+  "ok": true,
+  "note": "page errors []"
+ },
+ {
+  "id": "V1",
+  "ok": true,
+  "note": "delete section in the current layout too"
+ },
+ {
+  "id": "R1",
+  "ok": true,
+  "note": "org admin: can delete own event (1), Settings \u203a Bin (1), no Delete now (0)"
+ },
+ {
+  "id": "R2",
+  "ok": true,
+  "note": "staff: no delete (0), no bin card (0), database refuses (400)"
+ }
+]
