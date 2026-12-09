@@ -146,6 +146,11 @@ export const TOURS: TourDef[] = [
             title: 'Games library',
             body: 'The default Human Bingo prompts and Connects cards. Events without their own copy use these.',
           },
+          {
+            target: 'a[href="/portal/bin"]',
+            title: 'Bin',
+            body: 'Deleted events and organisations stay here for 30 days, so they can be restored. Then they’re deleted for good.',
+          },
         ],
       },
       {

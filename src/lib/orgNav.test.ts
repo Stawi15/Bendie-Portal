@@ -31,8 +31,8 @@ describe('orgBreadcrumbTrail', () => {
 
 describe('platform tools (064)', () => {
   it('lists Organisations, Moderation and Games library under /portal/admin', () => {
-    expect(PLATFORM_NAV.map((p) => p.label)).toEqual(['Organisations', 'Moderation', 'Games library']);
-    expect(PLATFORM_NAV.every((p) => p.href.startsWith('/portal/admin/'))).toBe(true);
+    expect(PLATFORM_NAV.map((p) => p.label)).toEqual(['Organisations', 'Moderation', 'Games library', 'Bin']);
+    expect(PLATFORM_NAV.every((p) => p.href.startsWith('/portal/'))).toBe(true);
   });
 
   it('keeps Organisations active on one organisation’s page, but not on a look-alike path', () => {
@@ -43,7 +43,8 @@ describe('platform tools (064)', () => {
     expect(isPlatformNavActive('/portal/admin/games', '/portal/admin/organisations')).toBe(false);
   });
 
-  it('names the Games library in the breadcrumb', () => {
+  it('names the Games library and the Bin in the breadcrumb', () => {
     expect(labels('/portal/admin/games')).toEqual(['Games library']);
+    expect(labels('/portal/bin')).toEqual(['Bin']);
   });
 });

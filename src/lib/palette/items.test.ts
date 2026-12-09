@@ -67,6 +67,7 @@ describe('command palette items (048d)', () => {
       ['Go to', 'Organisations', 'Platform'],
       ['Go to', 'Moderation', 'Platform'],
       ['Go to', 'Games library', 'Platform'],
+      ['Go to', 'Bin', 'Platform'],
     ]);
     expect(rankItems(PLATFORM_DESTINATIONS, 'copilot')[0].label).toBe('Organisations');
     expect(rankItems(PLATFORM_DESTINATIONS, 'bingo')[0].label).toBe('Games library');

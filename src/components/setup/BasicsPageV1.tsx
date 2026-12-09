@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
+import { DeleteEventSection } from '@/components/bin/DeleteEventSection';
 import { supabase } from '@/lib/supabaseClient';
 import { useEvent } from '@/contexts/EventContext';
 import { SectionHeader } from '@/components/portal/SectionHeader';
@@ -373,6 +374,8 @@ export function BasicsPageV1() {
           <SaveStatus dirty={saveStatus.dirty} phase={saveStatus.phase} onRetry={handleSave} />
         </div>
       </div>
+      {/* Feature 066: delete (to the bin), for the organisation's admins and platform admins. */}
+      <DeleteEventSection eventId={eventId} />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { emailsForUnnamed } from '@/lib/profileContacts';
 import { useAuth } from '@/contexts/AuthContext';
 import { Studio2PilotCard } from '@/components/shell/Studio2Pilot';
 import { CopilotOrgCard } from '@/components/copilot/CopilotOrgCard';
+import { DeleteOrganisationSection } from '@/components/bin/DeleteOrganisationSection';
 import { ProductsCard, type AdminEventItem, type AdminPlannerLink, type AdminProductRow } from '@/components/portal/admin/ProductsCard';
 import { OrganisationHistory, type HistoryEntry } from '@/components/portal/admin/OrganisationHistory';
 import { PRODUCT_KEYS, PRODUCT_LABEL } from '@/lib/orgProductsAdmin';
@@ -185,6 +186,9 @@ export default function OrganisationAdminDetailPage() {
       <div className="mt-4">
         <OrganisationHistory entries={history} names={names} error={historyError} />
       </div>
+
+      {/* Feature 066: delete (to the bin) once it has no events left. */}
+      <DeleteOrganisationSection organizationId={org.id} organizationName={org.name} liveEvents={events.length} />
     </div>
   );
 }
