@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { HeaderOrgSwitcher } from '@/components/header/HeaderParts';
 import { useShellHeaderModel } from '@/components/shell/AppShell';
-import { HELP_HREF, isOrgNavActive } from '@/lib/orgNav';
+import { HELP_HREF, PLATFORM_NAV, isOrgNavActive, isPlatformNavActive } from '@/lib/orgNav';
 
 /*
  * Feature 030 — Studio 2.0 organisation sidebar (IA doc 17): Home, Events,
@@ -76,6 +76,17 @@ export function OrgSidebar() {
             ))}
           </div>
         ))}
+        {/* Feature 064: platform tools, for platform admins only (they used to be at the bottom of the organisation switcher). */}
+        {m.isGlobalAdmin && (
+          <div role="group" aria-labelledby="shell-platform-heading" className="mt-3 pt-3 border-t border-outline-variant space-y-0.5">
+            <p id="shell-platform-heading" className="shell-label px-3 pb-1 text-xs font-semibold text-on-surface-variant truncate">
+              Platform
+            </p>
+            {PLATFORM_NAV.map((p) => (
+              <NavLink key={p.href} item={{ label: p.label, href: p.href, icon: p.icon }} active={isPlatformNavActive(pathname, p.href)} />
+            ))}
+          </div>
+        )}
       </nav>
       <div className="flex-shrink-0 p-3 space-y-0.5 border-t border-outline-variant">
         {FOOTER.map((item) => (

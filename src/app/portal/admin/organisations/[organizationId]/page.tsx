@@ -151,6 +151,12 @@ export default function OrganisationAdminDetailPage() {
         </p>
       </div>
 
+      {/* Feature 049a/054: the Studio 2.0 pilot and Copilot switches. Feature 064: first on the page, so they're found without scrolling. */}
+      <div className="mb-4 grid gap-4 lg:grid-cols-2 items-start">
+        <Studio2PilotCard organizationId={org.id} organizationName={org.name} />
+        <CopilotOrgCard organizationId={org.id} organizationName={org.name} />
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start">
         <ProductsCard organization={org} products={products} link={link} events={events} names={names} onChanged={load} />
 
@@ -175,12 +181,6 @@ export default function OrganisationAdminDetailPage() {
         </section>
       </div>
 
-      {/* Feature 049a: the Studio 2.0 pilot switch for this organisation. */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-2 items-start">
-        <Studio2PilotCard organizationId={org.id} organizationName={org.name} />
-        {/* Feature 054: the Copilot switch and this month's use. */}
-        <CopilotOrgCard organizationId={org.id} organizationName={org.name} />
-      </div>
 
       <div className="mt-4">
         <OrganisationHistory entries={history} names={names} error={historyError} />

@@ -35,6 +35,22 @@ export function isOrgNavActive(pathname: string, href: string): boolean {
   return pathname === href;
 }
 
+/**
+ * Feature 064 — platform tools (platform admins only), shown as a "Platform" section in both
+ * sidebars and in the command palette. They used to sit at the bottom of the organisation switcher.
+ */
+export const PLATFORM_NAV = [
+  { label: 'Organisations', href: '/portal/admin/organisations', icon: 'domain', keywords: ['pilot', 'studio 2.0', 'copilot', 'clients'] },
+  { label: 'Moderation', href: '/portal/admin/moderation', icon: 'flag', keywords: ['reports', 'blocks'] },
+  { label: 'Games library', href: '/portal/admin/games', icon: 'sports_esports', keywords: ['bingo', 'connects'] },
+] as const;
+
+/** A platform item is also active on its own detail pages (e.g. one organisation). */
+export function isPlatformNavActive(pathname: string, href: string): boolean {
+  const path = pathname.replace(/\/+$/, '');
+  return path === href || path.startsWith(`${href}/`);
+}
+
 export type OrgCrumb = { label: string; href?: string };
 
 /**
@@ -62,6 +78,7 @@ export function orgBreadcrumbTrail(pathname: string): OrgCrumb[] {
     '/portal/no-product': [{ label: 'No product' }],
     '/portal/admin/organisations': [{ label: 'Organisations' }],
     '/portal/admin/moderation': [{ label: 'Moderation' }],
+    '/portal/admin/games': [{ label: 'Games library' }],
   };
   if (fixed[path]) return fixed[path];
   if (/^\/portal\/admin\/organisations\/[^/]+$/.test(path)) {

@@ -48,7 +48,6 @@ export function HeaderOrgSwitcher({ m }: { m: HeaderModel }) {
     orgMenuOpen,
     organization,
     organizations,
-    router,
     setCreateOrgOpen,
     setCurrentOrganization,
     setOrgMenuOpen,
@@ -147,37 +146,7 @@ export function HeaderOrgSwitcher({ m }: { m: HeaderModel }) {
                     <span className="material-symbols-outlined text-base">add</span> New
                     Organisation
                   </button>
-                  {/* Feature 022 — platform-admin Organisations area (products and Planner connections). */}
-                  <button
-                    onClick={() => {
-                      setOrgMenuOpen(false);
-                      router.push('/portal/admin/organisations');
-                    }}
-                    className="w-full text-left px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low transition-colors flex items-center gap-2"
-                  >
-                    <span className="material-symbols-outlined text-base">domain</span> Manage
-                    organisations
-                  </button>
-                  {/* Feature 028 — content moderation (reports and blocks from the Bendie app). */}
-                  <button
-                    onClick={() => {
-                      setOrgMenuOpen(false);
-                      router.push('/portal/admin/moderation');
-                    }}
-                    className="w-full text-left px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low transition-colors flex items-center gap-2"
-                  >
-                    <span className="material-symbols-outlined text-base">flag</span> Moderation
-                  </button>
-                  {/* Feature 032 — master Human Bingo prompts and Connects cards. */}
-                  <button
-                    onClick={() => {
-                      setOrgMenuOpen(false);
-                      router.push('/portal/admin/games');
-                    }}
-                    className="w-full text-left px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low transition-colors flex items-center gap-2"
-                  >
-                    <span className="material-symbols-outlined text-base">sports_esports</span> Games library
-                  </button>
+                  {/* Feature 064: Organisations, Moderation and Games library moved to the sidebar's Platform section and ⌘K. */}
                 </div>
               )}
             </div>

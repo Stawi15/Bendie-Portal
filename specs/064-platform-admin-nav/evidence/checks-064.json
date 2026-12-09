@@ -1,0 +1,102 @@
+[
+ {
+  "id": "v2-S1",
+  "ok": true,
+  "note": "sidebar Platform section: [['Organisations', '/portal/admin/organisations'], ['Moderation', '/portal/admin/moderation'], ['Games library', '/portal/admin/games']]"
+ },
+ {
+  "id": "v2-S2",
+  "ok": true,
+  "note": "organisation switcher no longer holds the platform links"
+ },
+ {
+  "id": "v2-S3",
+  "ok": true,
+  "note": "Organisations marked current: ['/portal/admin/organisations']"
+ },
+ {
+  "id": "v2-L1",
+  "ok": true,
+  "note": "list columns: ['Organisation', 'Bendie', 'Bendie Planner', 'Planner connection', 'Studio 2.0', 'Copilot', 'Events', 'Members', 'Created']"
+ },
+ {
+  "id": "v2-L2",
+  "ok": true,
+  "note": "Studio Test org: Studio 2.0 / Copilot = ['check_circle\\nOn', 'check_circle\\nOn']"
+ },
+ {
+  "id": "v2-S4",
+  "ok": true,
+  "note": "Organisations still current on one organisation: ['/portal/admin/organisations']"
+ },
+ {
+  "id": "v2-D1",
+  "ok": true,
+  "note": "switches first, in view without scrolling: {'pilot': 270, 'copilot': 270, 'products': 552, 'vh': 900}"
+ },
+ {
+  "id": "v2-K1",
+  "ok": true,
+  "note": "\u2318K 'copilot': ['domain \u00b7 Organisations \u00b7 Platform \u00b7 keyboard_return']"
+ },
+ {
+  "id": "v2-B1",
+  "ok": true,
+  "note": "breadcrumb: 'Studio Test Org\\nchevron_right\\nGames library'"
+ },
+ {
+  "id": "v2-E0",
+  "ok": true,
+  "note": "page errors []"
+ },
+ {
+  "id": "v1-S1",
+  "ok": true,
+  "note": "sidebar Platform section: [['Organisations', '/portal/admin/organisations'], ['Moderation', '/portal/admin/moderation'], ['Games library', '/portal/admin/games']]"
+ },
+ {
+  "id": "v1-S2",
+  "ok": true,
+  "note": "organisation switcher no longer holds the platform links"
+ },
+ {
+  "id": "v1-S3",
+  "ok": true,
+  "note": "Organisations marked current: ['/portal/admin/organisations']"
+ },
+ {
+  "id": "v1-L1",
+  "ok": true,
+  "note": "list columns: ['Organisation', 'Bendie', 'Bendie Planner', 'Planner connection', 'Studio 2.0', 'Copilot', 'Events', 'Members', 'Created']"
+ },
+ {
+  "id": "v1-L2",
+  "ok": true,
+  "note": "Studio Test org: Studio 2.0 / Copilot = ['check_circle\\nOn', 'check_circle\\nOn']"
+ },
+ {
+  "id": "v1-S4",
+  "ok": true,
+  "note": "Organisations still current on one organisation: ['/portal/admin/organisations']"
+ },
+ {
+  "id": "v1-D1",
+  "ok": true,
+  "note": "switches first, in view without scrolling: {'pilot': 334, 'copilot': 334, 'products': 616, 'vh': 900}"
+ },
+ {
+  "id": "v1-E0",
+  "ok": true,
+  "note": "page errors []"
+ },
+ {
+  "id": "v2-N1",
+  "ok": true,
+  "note": "org admin: no Platform section (0), no platform items in \u2318K ([])"
+ },
+ {
+  "id": "v1-N1",
+  "ok": true,
+  "note": "org admin: no Platform section (0), no platform items in \u2318K ([])"
+ }
+]
