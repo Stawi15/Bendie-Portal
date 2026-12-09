@@ -9,3 +9,4 @@ Test environment, 2026-12-09; production build in a scratch worktree. No data ch
 - Not testable on test data: an "Off" cell (the test database has one organisation, with both switches on). The Off branch is plain text in `SwitchState`.
 - Screenshots: `sidebar-platform-v2.png`, `organisations-list.png`, `organisation-page.png`.
 - Production note: until the runbook migrations are run, the two list columns are hidden and the two cards show "Couldn't read…" (as before).
+- Walk-through vs the 053 runs: v1 and v2 each 252/252 pages load (200); console errors 69 vs 70 on each. Differences are run-to-run noise on pages 064 doesn't touch (dashboard `?product=bendie`, one fewer console error on an event-staff no-access page, a Planner logistics page caught before/after its empty state). No new failures.
