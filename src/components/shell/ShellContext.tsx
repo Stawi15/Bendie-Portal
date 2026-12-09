@@ -42,10 +42,18 @@ export function useShell() {
   return useContext(ShellContext);
 }
 
+/**
+ * Writes the choice. Success is judged by `navigator.cookieEnabled`, not by reading the
+ * cookie back: the cookie is scoped to /portal, and after a client-side navigation into
+ * /portal from /auth (e.g. straight after signing in) Chromium's `document.cookie` still
+ * leaves /portal cookies out until the next full page load. The read-back then failed,
+ * so switching did nothing until a manual refresh.
+ */
 function writeShellCookie(shell: Shell): boolean {
   try {
+    if (!navigator.cookieEnabled) return false;
     document.cookie = shellCookieString(shell);
-    return readShellCookie(document.cookie) === shell;
+    return true;
   } catch {
     return false;
   }
