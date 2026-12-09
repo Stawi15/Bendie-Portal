@@ -2,6 +2,7 @@
 
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { OrgFeaturesSettings, ToursSettings } from '@/components/settings/OrgFeaturesSettings';
+import { BinSettingsCard } from '@/components/bin/BinSettingsCard';
 
 export default function SettingsPage() {
   const { organization, loading } = useOrganization();
@@ -36,6 +37,8 @@ export default function SettingsPage() {
       {/* Feature 065: Studio 2.0 and the Copilot (switches for platform admins, status for everyone else), and the tours. */}
       {organization && <OrgFeaturesSettings organizationId={organization.id} organizationName={organization.name} />}
       <ToursSettings />
+      {/* Feature 066: the bin (organisation admins and platform admins). */}
+      {organization && <BinSettingsCard organizationId={organization.id} />}
     </div>
   );
 }

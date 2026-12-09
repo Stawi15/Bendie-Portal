@@ -43,6 +43,8 @@ export const PLATFORM_NAV = [
   { label: 'Organisations', href: '/portal/admin/organisations', icon: 'domain', keywords: ['pilot', 'studio 2.0', 'copilot', 'clients'] },
   { label: 'Moderation', href: '/portal/admin/moderation', icon: 'flag', keywords: ['reports', 'blocks'] },
   { label: 'Games library', href: '/portal/admin/games', icon: 'sports_esports', keywords: ['bingo', 'connects'] },
+  // Feature 066: every deleted event and organisation (organisation admins reach their own from Settings).
+  { label: 'Bin', href: '/portal/bin', icon: 'delete', keywords: ['deleted', 'restore', 'trash', 'recycle'] },
 ] as const;
 
 /** A platform item is also active on its own detail pages (e.g. one organisation). */
@@ -79,6 +81,7 @@ export function orgBreadcrumbTrail(pathname: string): OrgCrumb[] {
     '/portal/admin/organisations': [{ label: 'Organisations' }],
     '/portal/admin/moderation': [{ label: 'Moderation' }],
     '/portal/admin/games': [{ label: 'Games library' }],
+    '/portal/bin': [{ label: 'Bin' }],
   };
   if (fixed[path]) return fixed[path];
   if (/^\/portal\/admin\/organisations\/[^/]+$/.test(path)) {

@@ -21,6 +21,7 @@ Run each file in the production project's SQL editor. All are additive (new tabl
 | 2 | `supabase/migrations/ai_copilot_foundation.sql` | `organization_ai` (Copilot switch), `ai_action_log` (usage records, no text), `ai_org_usage()` | `select count(*) from organization_ai;` → 0; `select proname from pg_proc where proname='ai_org_usage';` → 1 row |
 | 3 | `supabase/migrations/ai_proposals.sql` | `ai_proposals` (Copilot change proposals) | `select count(*) from pg_policies where tablename='ai_proposals';` → 3; trigger `ai_proposals_freeze` exists |
 | 4 | `supabase/migrations/organiser_faqs_speakers.sql` | Write policies: event hosts/organisers/admins can edit their event's FAQs and speakers | `select policyname from pg_policies where policyname in ('faqs_write_event_organisers','facilitators_write_event_organisers');` → 2 rows |
+| 5 | `supabase/migrations/event_org_bin.sql` (066) | Delete events and organisations with a 30-day bin: `deleted_at`/`deleted_by` columns, 4 restrictive "not in bin" policies, 11 bin functions | The 3 checks at the end of the file → 4, 4, 11 |
 
 Note on 4: it changes who can edit (organisers gain FAQ and speaker editing in the current layout too). That is the developer's decision of 2026-12-07.
 
@@ -34,6 +35,7 @@ Names only (values from the providers' dashboards; never commit them). See `.env
 - [ ] Account menu → "Try the new layout": Studio 2.0 opens; switch back works.
 - [ ] An organisation not in the pilot: its members see no "Try the new layout".
 - [ ] An organisation admin page shows the "Studio 2.0 pilot" and "Copilot" cards, both Off.
+- [ ] Bin (066): Platform › Bin opens and is empty; an event's details page shows "Delete this event" (don't press it on a real event).
 - [ ] Sentry receives a test error from `production` (optional: trigger one from the browser console on a test page).
 
 ## 5. Turn it on for the friendly client
@@ -45,4 +47,4 @@ Names only (values from the providers' dashboards; never commit them). See `.env
 ## Rollback
 - Studio 2.0 for an organisation: its "Studio 2.0 pilot" switch Off (everyone there goes back to the current layout at once).
 - Copilot: the organisation's "Copilot" switch Off, or `AI_ENABLED=false` for everyone.
-- Code: redeploy the previous `main`. The migrations can stay (additive; unused tables are harmless). Migration 4 can be undone with `drop policy faqs_write_event_organisers on faqs; drop policy facilitators_write_event_organisers on facilitators;`.
+- Code: redeploy the previous `main`. The migrations can stay (additive; unused tables are harmless). Migration 5 can be undone by dropping its 4 `*_not_in_bin*` policies (binned items reappear; restore them first). Migration 4 can be undone with `drop policy faqs_write_event_organisers on faqs; drop policy facilitators_write_event_organisers on facilitators;`.

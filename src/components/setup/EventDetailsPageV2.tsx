@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabaseClient';
 import { useEvent } from '@/contexts/EventContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { READ_ONLY_NOTE, canEditEventSettings } from '@/lib/setup/eventRights';
+import { DeleteEventSection } from '@/components/bin/DeleteEventSection';
 import { useDirtyGuard } from '@/components/form/DirtyGuard';
 import { Field } from '@/components/form/Field';
 import { DataTable } from '@/components/data/DataTable';
@@ -294,6 +295,7 @@ export function EventDetailsPageV2() {
   const st = statusInfo(status);
 
   return (
+    <>
     <form onSubmit={(e) => void save(e)} noValidate className="pb-4">
       {header}
       {readOnly && (
@@ -577,6 +579,9 @@ export function EventDetailsPageV2() {
         </SaveBar>
       )}
     </form>
+    {/* Feature 066: delete (to the bin), for the organisation's admins and platform admins. */}
+    <DeleteEventSection eventId={eventId} />
+    </>
   );
 }
 

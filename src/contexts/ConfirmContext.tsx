@@ -8,6 +8,8 @@ type ConfirmOptions = {
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
+  /** Feature 066: the confirm button stays off until this text is typed (e.g. the event's name). */
+  typeToConfirm?: string;
 };
 
 type ConfirmFn = (options: ConfirmOptions | string) => Promise<boolean>;
@@ -33,10 +35,14 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const [typed, setTyped] = useState('');
   const settle = (result: boolean) => {
     pending?.resolve(result);
     setPending(null);
+    setTyped('');
   };
+  const must = pending?.options.typeToConfirm;
+  const matches = !must || typed.trim().toLowerCase() === must.trim().toLowerCase();
 
   return (
     <ConfirmContext.Provider value={confirm}>
@@ -48,12 +54,29 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               {pending.options.title ?? 'Please confirm'}
             </h2>
             <p className="text-sm text-on-surface-variant whitespace-pre-line">{pending.options.message}</p>
+            {must && (
+              <div className="mt-4">
+                <label htmlFor="confirm-type" className="label">
+                  Type <span className="font-semibold text-on-surface">{must}</span> to confirm
+                </label>
+                <input
+                  id="confirm-type"
+                  className="input w-full"
+                  autoFocus
+                  autoComplete="off"
+                  value={typed}
+                  onChange={(e) => setTyped(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && matches && settle(true)}
+                />
+              </div>
+            )}
             <div className="flex justify-end gap-3 mt-6">
               <button className="btn-secondary" onClick={() => settle(false)}>
                 {pending.options.cancelLabel ?? 'Cancel'}
               </button>
               <button
                 className={pending.options.destructive ? 'btn-danger' : 'btn-primary'}
+                disabled={!matches}
                 onClick={() => settle(true)}
               >
                 {pending.options.confirmLabel ?? 'Confirm'}
