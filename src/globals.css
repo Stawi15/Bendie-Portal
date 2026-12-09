@@ -323,3 +323,14 @@ button {
     transition: none;
   }
 }
+
+/* Feature 065 — guided tours: the highlight around the control a step points at dims the rest of the page. */
+.tour-spotlight {
+  box-shadow: 0 0 0 9999px theme('colors.on-surface / 30%');
+  transition: left 200ms ease, top 200ms ease, width 200ms ease, height 200ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-spotlight {
+    transition: none;
+  }
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useOrganization } from '@/contexts/OrganizationContext';
+import { OrgFeaturesSettings, ToursSettings } from '@/components/settings/OrgFeaturesSettings';
 
 export default function SettingsPage() {
   const { organization, loading } = useOrganization();
@@ -31,6 +32,10 @@ export default function SettingsPage() {
           </dl>
         )}
       </div>
+
+      {/* Feature 065: Studio 2.0 and the Copilot (switches for platform admins, status for everyone else), and the tours. */}
+      {organization && <OrgFeaturesSettings organizationId={organization.id} organizationName={organization.name} />}
+      <ToursSettings />
     </div>
   );
 }

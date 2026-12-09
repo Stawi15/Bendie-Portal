@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabaseClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { CreateOrganizationFlow } from '@/components/portal/admin/CreateOrganizationFlow';
+import { OnOffState } from '@/components/form/OnOffState';
 import { ProductStateChip } from '@/components/portal/admin/ProductStateChip';
 import { PRODUCT_KEYS, productStateOf } from '@/lib/orgProductsAdmin';
 
@@ -20,17 +21,6 @@ type ProductRow = { organization_id: string; product_key: string; is_active: boo
 type LinkRow = { organization_id: string; planner_organization_name: string | null; planner_organization_id: number };
 type SwitchRow = { organization_id: string; enabled: boolean };
 
-/** Feature 064 — On / Off for an organisation's Studio 2.0 pilot or Copilot switch (icon + word, never colour alone). */
-function SwitchState({ on }: { on: boolean }) {
-  return on ? (
-    <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
-      On
-    </span>
-  ) : (
-    <span className="text-xs text-on-surface-variant">Off</span>
-  );
-}
 
 /**
  * Feature 022 (US1) — every organisation with its product states and Planner connection.
@@ -135,7 +125,7 @@ export default function OrganisationsAdminPage() {
                 <th className="px-4 py-2">Bendie</th>
                 <th className="px-4 py-2">Bendie Planner</th>
                 <th className="px-4 py-2">Planner connection</th>
-                {pilotOn && <th className="px-4 py-2">Studio 2.0</th>}
+                {pilotOn && <th data-tour="org-switch-columns" className="px-4 py-2">Studio 2.0</th>}
                 {copilotOn && <th className="px-4 py-2">Copilot</th>}
                 <th className="px-4 py-2 text-right">Events</th>
                 <th className="px-4 py-2 text-right">Members</th>
@@ -156,8 +146,8 @@ export default function OrganisationsAdminPage() {
                       <td key={p} className="px-4 py-2.5"><ProductStateChip state={productStateOf(orgProducts, p)} /></td>
                     ))}
                     <td className="px-4 py-2.5 text-on-surface-variant">{link ? link.planner_organization_name ?? `Planner organisation #${link.planner_organization_id}` : 'Not connected'}</td>
-                    {pilotOn && <td className="px-4 py-2.5"><SwitchState on={pilotOn.has(o.id)} /></td>}
-                    {copilotOn && <td className="px-4 py-2.5"><SwitchState on={copilotOn.has(o.id)} /></td>}
+                    {pilotOn && <td className="px-4 py-2.5"><OnOffState on={pilotOn.has(o.id)} /></td>}
+                    {copilotOn && <td className="px-4 py-2.5"><OnOffState on={copilotOn.has(o.id)} /></td>}
                     <td className="px-4 py-2.5 text-right tabular-nums">{eventCounts[o.id] ?? 0}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{memberCounts[o.id] ?? 0}</td>
                     <td className="px-4 py-2.5 text-on-surface-variant whitespace-nowrap">{new Date(o.created_at).toLocaleDateString('en-ZA', { day: '2-digit', month: 'short', year: 'numeric' })}</td>

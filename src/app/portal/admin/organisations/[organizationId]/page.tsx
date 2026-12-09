@@ -152,7 +152,7 @@ export default function OrganisationAdminDetailPage() {
       </div>
 
       {/* Feature 049a/054: the Studio 2.0 pilot and Copilot switches. Feature 064: first on the page, so they're found without scrolling. */}
-      <div className="mb-4 grid gap-4 lg:grid-cols-2 items-start">
+      <div data-tour="org-switches" className="mb-4 grid gap-4 lg:grid-cols-2 items-start">
         <Studio2PilotCard organizationId={org.id} organizationName={org.name} />
         <CopilotOrgCard organizationId={org.id} organizationName={org.name} />
       </div>

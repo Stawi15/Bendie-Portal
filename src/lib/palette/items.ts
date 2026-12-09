@@ -18,7 +18,9 @@ export type PaletteItem = {
   icon: string;
   /** Where it goes; omit for an `action` item. */
   href?: string;
-  action?: 'create-event' | 'shortcuts' | 'go-event';
+  action?: 'create-event' | 'shortcuts' | 'go-event' | 'tour';
+  /** For `tour` (Feature 065). */
+  tourId?: 'studio2' | 'platform';
   /** For `go-event`. */
   eventId?: string;
   /** Extra words it matches (not shown). */
@@ -117,6 +119,11 @@ export const SHORTCUTS: { keys: string; what: string }[] = [
   { keys: 'Enter', what: 'Open the highlighted result' },
   { keys: 'Esc', what: 'Close' },
 ];
+/** Feature 065 — replay a guided tour (the tours this person can take). */
+export function tourItems(tours: { id: 'studio2' | 'platform'; replayLabel: string }[]): PaletteItem[] {
+  return tours.map((t) => ({ id: `help:tour:${t.id}`, group: 'Help' as const, label: t.replayLabel, icon: 'tour', action: 'tour' as const, tourId: t.id, keywords: ['tour', 'help', 'what’s new', 'whats new', 'guide'] }));
+}
+
 export const SHORTCUTS_ITEM: PaletteItem = { id: 'help:shortcuts', group: 'Help', label: 'Keyboard shortcuts', icon: 'keyboard', action: 'shortcuts', keywords: ['keys', 'help'] };
 
 export const norm = (s: string) =>
