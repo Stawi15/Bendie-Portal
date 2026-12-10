@@ -186,3 +186,26 @@ export function usedShare(tokens: number, limit: number): number {
   return limit > 0 ? tokens / limit : 1;
 }
 export const WARN_SHARE = 0.8;
+
+/** Feature 067a — per-person limits (FR-019): requests per rolling 10 minutes and per UTC day. */
+export const USER_LIMITS = { windowMinutes: 10, perWindow: 20, perDay: 200 } as const;
+
+export type UserLimitResult = { ok: true } | { ok: false; retryAfterMinutes: number };
+
+/**
+ * Decides from the person's own counts. `oldestInWindow` is the time of the request that
+ * will leave the 10-minute window first (when known), used to say how long to wait.
+ */
+export function userLimitDecision(raw: unknown, now = new Date(), oldestInWindow?: Date | null): UserLimitResult {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v) || 0);
+  if (n(o.today) >= USER_LIMITS.perDay) {
+    const next = dayStartUtc(now).getTime() + 86_400_000;
+    return { ok: false, retryAfterMinutes: Math.max(1, Math.ceil((next - now.getTime()) / 60_000)) };
+  }
+  if (n(o.recent) >= USER_LIMITS.perWindow) {
+    const frees = oldestInWindow ? oldestInWindow.getTime() + USER_LIMITS.windowMinutes * 60_000 : now.getTime() + USER_LIMITS.windowMinutes * 60_000;
+    return { ok: false, retryAfterMinutes: Math.min(USER_LIMITS.windowMinutes, Math.max(1, Math.ceil((frees - now.getTime()) / 60_000))) };
+  }
+  return { ok: true };
+}

@@ -15,20 +15,113 @@ const MAX_VALUE_CHARS = 2_000;
 const MAX_SOURCE_CHARS = 240;
 
 export type DocumentKind = 'pdf' | 'docx' | 'txt';
-export type FileCheck = { ok: true; kind: DocumentKind } | { ok: false; reason: 'too_large' | 'bad_type' | 'bad_file' };
+export type FileCheck =
+  | { ok: true; kind: DocumentKind }
+  | { ok: false; reason: 'too_large' | 'bad_type' | 'bad_file' | 'password_protected' };
+
+/** OLE compound file ("D0 CF 11 E0"): a password-protected Office file (or legacy .doc/.xls). */
+export function isOleFile(head: Uint8Array): boolean {
+  return [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((b, i) => head[i] === b);
+}
 
 /**
  * Type by extension AND signature (a renamed file is refused): PDF starts with "%PDF-", DOCX is a
- * ZIP ("PK\x03\x04"); text must not contain NUL bytes in its first 4 KB.
+ * ZIP ("PK\x03\x04"); text must not contain NUL bytes in its first 4 KB. 067a: an encrypted
+ * Office file (OLE container) is refused as password-protected.
  */
 export function checkDocumentFile(name: string, size: number, head: Uint8Array): FileCheck {
   if (size > MAX_DOCUMENT_BYTES) return { ok: false, reason: 'too_large' };
   const ext = name.toLowerCase().split('.').pop() ?? '';
   const starts = (bytes: number[]) => bytes.every((b, i) => head[i] === b);
   if (ext === 'pdf') return starts([0x25, 0x50, 0x44, 0x46, 0x2d]) ? { ok: true, kind: 'pdf' } : { ok: false, reason: 'bad_file' };
-  if (ext === 'docx') return starts([0x50, 0x4b, 0x03, 0x04]) ? { ok: true, kind: 'docx' } : { ok: false, reason: 'bad_file' };
+  if (ext === 'docx') {
+    if (isOleFile(head)) return { ok: false, reason: 'password_protected' };
+    return starts([0x50, 0x4b, 0x03, 0x04]) ? { ok: true, kind: 'docx' } : { ok: false, reason: 'bad_file' };
+  }
   if (ext === 'txt') return head.slice(0, 4096).includes(0) ? { ok: false, reason: 'bad_file' } : { ok: true, kind: 'txt' };
   return { ok: false, reason: 'bad_type' };
+}
+
+// ---------------------------------------------------------------------------
+// 067a — ZIP containers (DOCX/XLSX): unpacked-size and ratio caps before anything inflates them.
+// ---------------------------------------------------------------------------
+
+export const MAX_UNPACKED_BYTES = 50 * 1024 * 1024;
+export const MAX_ZIP_RATIO = 100;
+/** Entries this small are ignored for the ratio check (tiny XML compresses very well). */
+const RATIO_MIN_BYTES = 1024 * 1024;
+
+export type ZipEntry = { name: string; method: number; compressedSize: number; size: number; localOffset: number };
+export type ZipInspection = { ok: true; entries: ZipEntry[]; total: number } | { ok: false; reason: 'bad_file' | 'unpacked_too_large' };
+
+/** Reads the ZIP central directory (declared sizes) without inflating anything. */
+export function inspectZip(bytes: Uint8Array): ZipInspection {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  // End of central directory record: signature 0x06054b50 within the last 64 KB + 22 bytes.
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 0xffff); i -= 1) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) return { ok: false, reason: 'bad_file' };
+  const count = view.getUint16(eocd + 10, true);
+  let p = view.getUint32(eocd + 16, true);
+  if (count === 0xffff || p === 0xffffffff) return { ok: false, reason: 'bad_file' }; // ZIP64: not used by Office for files ≤ 10 MB
+  const entries: ZipEntry[] = [];
+  let total = 0;
+  const decoder = new TextDecoder();
+  for (let n = 0; n < count; n += 1) {
+    if (p + 46 > bytes.length || view.getUint32(p, true) !== 0x02014b50) return { ok: false, reason: 'bad_file' };
+    const method = view.getUint16(p + 10, true);
+    const compressedSize = view.getUint32(p + 20, true);
+    const size = view.getUint32(p + 24, true);
+    const nameLen = view.getUint16(p + 28, true);
+    const extraLen = view.getUint16(p + 30, true);
+    const commentLen = view.getUint16(p + 32, true);
+    const localOffset = view.getUint32(p + 42, true);
+    const name = decoder.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    total += size;
+    if (total > MAX_UNPACKED_BYTES) return { ok: false, reason: 'unpacked_too_large' };
+    if (size > RATIO_MIN_BYTES && size > Math.max(1, compressedSize) * MAX_ZIP_RATIO) return { ok: false, reason: 'unpacked_too_large' };
+    entries.push({ name, method, compressedSize, size, localOffset });
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  return { ok: true, entries, total };
+}
+
+/** Where an entry's compressed bytes start (after its local header). */
+export function zipDataStart(bytes: Uint8Array, entry: ZipEntry): number {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const p = entry.localOffset;
+  if (p + 30 > bytes.length || view.getUint32(p, true) !== 0x04034b50) return -1;
+  return p + 30 + view.getUint16(p + 26, true) + view.getUint16(p + 28, true);
+}
+
+/**
+ * 067a — removes Word runs a reader can't see before the text is read: hidden (w:vanish), under
+ * 2 pt (w:sz < 4 half-points) or white (w:color FFFFFF). Returns the 1-based paragraphs touched.
+ */
+export function stripHiddenRuns(xml: string): { xml: string; paragraphs: number[] } {
+  const paragraphs = new Set<number>();
+  const paraStarts: number[] = [];
+  for (const m of xml.matchAll(/<w:p[\s>]/g)) paraStarts.push(m.index ?? 0);
+  const paraOf = (at: number) => {
+    let i = 0;
+    while (i < paraStarts.length && paraStarts[i] <= at) i += 1;
+    return Math.max(1, i);
+  };
+  const out = xml.replace(/<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g, (run, offset: number) => {
+    const rpr = run.match(/<w:rPr>([\s\S]*?)<\/w:rPr>/)?.[1] ?? '';
+    const vanish = /<w:(vanish|specVanish|webHidden)(\s+w:val="(true|1|on)")?\s*\/>/.test(rpr);
+    const sz = Number(rpr.match(/<w:sz\s+w:val="(\d+)"/)?.[1] ?? NaN);
+    const white = /<w:color\s+w:val="(FFFFFF|ffffff)"/.test(rpr);
+    if (!(vanish || sz < 4 || white)) return run;
+    if (/<w:t[\s>]/.test(run)) paragraphs.add(paraOf(offset));
+    return '';
+  });
+  return { xml: out, paragraphs: [...paragraphs].sort((a, b) => a - b) };
 }
 
 /** Keep the first part of a long text, cut at a line break where possible. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GEMINI_SIGNATURE_PLACEHOLDER, busyWaitSeconds, dayStartUtc, providersFromEnv, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
+import { GEMINI_SIGNATURE_PLACEHOLDER, busyWaitSeconds, userLimitDecision, dayStartUtc, providersFromEnv, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
 
 const P: ProviderSettings[] = [
   { id: 'groq', baseUrl: 'g', apiKey: 'k1', model: 'q' },
@@ -93,5 +93,20 @@ describe('058 defaults', () => {
   it('uses only evaluated models by default', () => {
     const p = providersFromEnv({ QWEN_API_KEY: 'g', GEMINI_API_KEY: 'm' });
     expect(p.map((x) => `${x.id}:${x.model}`)).toEqual(['groq:qwen/qwen3.8-27b', 'gemini:gemini-3.1-flash-lite', 'openai:gpt-5.4-mini']);
+  });
+});
+
+describe('067a per-person limits', () => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  it('allows under the limits', () => {
+    expect(userLimitDecision({ recent: 19, today: 199 }, now)).toEqual({ ok: true });
+    expect(userLimitDecision(null, now)).toEqual({ ok: true });
+  });
+  it('refuses at 20 per 10 minutes with minutes to wait', () => {
+    expect(userLimitDecision({ recent: 20, today: 20 }, now, new Date('2026-12-10T11:53:30Z'))).toEqual({ ok: false, retryAfterMinutes: 4 });
+    expect(userLimitDecision({ recent: 25, today: 25 }, now)).toEqual({ ok: false, retryAfterMinutes: 10 });
+  });
+  it('refuses at 200 per day until the next UTC day', () => {
+    expect(userLimitDecision({ recent: 0, today: 200 }, now)).toEqual({ ok: false, retryAfterMinutes: 720 });
   });
 });

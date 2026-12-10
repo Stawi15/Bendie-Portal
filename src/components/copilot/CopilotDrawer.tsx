@@ -9,12 +9,18 @@ import toast from 'react-hot-toast';
 import { EVENT_SECTIONS } from '@/lib/eventSectionMeta';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import { useCopilot } from '@/components/copilot/CopilotProvider';
+import { AttachmentChips, useAttachmentTray } from '@/components/copilot/AttachmentChips';
+import { ATTACH_ACCEPT, pasteIsAttachment } from '@/lib/ai/attachments';
 
 /*
  * Feature 036 — the Copilot drawer (doc 31, prototype). A non-modal side drawer:
  * the page stays usable, links in answers navigate within the event, Escape closes.
  * Replies are plain text (never HTML); drafts are labelled and copyable; links come
  * from the server's tool results only.
+ *
+ * Feature 067a: attach up to 3 files (button, drag and drop, or a long paste). Documents are
+ * read by the server (cleaned, never stored); spreadsheets are summarised here and their rows
+ * never leave the browser. Attachments are cleared after sending and when the drawer closes.
  */
 
 const SUGGESTIONS = ['Is this event ready?', 'Which sessions clash?', 'Which speakers have no bio?', 'Where do I add emergency contacts?'];
@@ -68,7 +74,15 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
   }, [c?.composed]);
   const listRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const open = !!c?.enabled && !!c?.open;
+  const tray = useAttachmentTray(eventId);
+  const [dragging, setDragging] = useState(false);
+  // Attachments never outlive the drawer: cleared on close or when Copilot becomes unavailable.
+  const clearTray = tray.clear;
+  useEffect(() => {
+    if (!open) clearTray();
+  }, [open, clearTray]);
 
   const [offset, setOffset] = useState(0);
   const wasOpen = useRef(false);
@@ -111,10 +125,14 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
   if (!open || !c || typeof document === 'undefined') return null;
   const pageLabel = EVENT_SECTIONS.find((s) => s.key === c.page)?.label ?? null;
 
+  const canSend = !c.pending && !tray.reading && (!!text.trim() || tray.payload.length > 0);
   const submit = async () => {
+    if (!canSend) return;
     const t = text;
+    const attachments = tray.payload;
     setText('');
-    await c.send(t);
+    tray.clear();
+    await c.send(t, attachments);
   };
 
   return createPortal(
@@ -126,7 +144,26 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
       aria-label="Copilot"
       style={offset ? { right: offset } : undefined}
       className="fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] flex flex-col bg-surface-container-lowest border-l border-outline-variant shadow-elev-3"
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes('Files')) return;
+        e.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={(e) => {
+        if (!e.dataTransfer.files.length) return;
+        e.preventDefault();
+        setDragging(false);
+        tray.addFiles(Array.from(e.dataTransfer.files));
+      }}
     >
+      {dragging && (
+        <div className="pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-ui-lg border-2 border-dashed border-primary bg-primary/5 text-sm font-medium text-primary">
+          Drop to attach (up to 3 files)
+        </div>
+      )}
       <header className="flex items-center gap-2 px-4 h-row border-b border-outline-variant">
         <span className="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">
           auto_awesome
@@ -181,6 +218,18 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
           m.role === 'user' ? (
             <p key={i} className="ml-8 rounded-ui-md bg-primary/10 text-on-surface text-sm px-3 py-2 whitespace-pre-wrap break-words">
               {m.content}
+              {!!m.attachments?.length && (
+                <span className="mt-1 flex flex-wrap gap-1">
+                  {m.attachments.map((a, j) => (
+                    <span key={j} className="inline-flex items-center gap-1 rounded-ui-sm bg-surface-container-lowest/70 px-1.5 py-0.5 text-[11px] text-on-surface-variant">
+                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                        {a.type === 'sheet' ? 'table_chart' : 'description'}
+                      </span>
+                      {a.name}
+                    </span>
+                  ))}
+                </span>
+              )}
             </p>
           ) : (
             <div key={i} className="mr-4 space-y-2">
@@ -232,10 +281,12 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
           <div role="alert" className="rounded-ui-md border border-status-warning-border bg-status-warning-bg text-status-warning-fg text-sm p-3">
             {c.failed === 'limit'
               ? 'This organisation has reached its Copilot limit for this month. A Stawi admin can raise it.'
-              : c.failed === 'busy'
+              : c.failed === 'user_limit'
+                ? `You’ve reached your Copilot limit for now. Try again in ${c.retryAfterMinutes ?? 10} minute${c.retryAfterMinutes === 1 ? '' : 's'}.`
+                : c.failed === 'busy'
                 ? 'Copilot is busy. Try again in a few seconds.'
                 : 'Copilot is unavailable right now; everything else works.'}
-            {c.failed !== 'limit' && (
+            {c.failed !== 'limit' && c.failed !== 'user_limit' && (
               <button type="button" onClick={() => void c.retry()} className="ml-2 font-medium underline">
                 Try again
               </button>
@@ -251,6 +302,7 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
           void submit();
         }}
       >
+        <AttachmentChips tray={tray} />
         <label htmlFor="copilot-input" className="sr-only">
           Ask Copilot
         </label>
@@ -261,6 +313,14 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
           value={text}
           maxLength={2000}
           onChange={(e) => setText(e.target.value)}
+          onPaste={(e) => {
+            // A long paste becomes an attachment (read and checked like a file).
+            const pasted = e.clipboardData.getData('text/plain');
+            if (pasted && pasteIsAttachment(pasted)) {
+              e.preventDefault();
+              tray.addPaste(pasted);
+            }
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
@@ -271,9 +331,39 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
           className="input resize-none text-sm"
           data-ignore-dirty
         />
+        {tray.hasDocument && (
+          <p className="text-[11px] text-on-surface-variant inline-flex items-start gap-1">
+            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+              info
+            </span>
+            The text of attached documents is sent to the AI provider. Spreadsheet rows never are.
+          </p>
+        )}
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] text-on-surface-variant">Preview on test data. Answers can be wrong; check before relying on them.</p>
-          <button type="submit" className="btn-primary" disabled={c.pending || !text.trim()}>
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            aria-label="Attach file"
+            title="Attach a CSV, Excel, PDF, Word or text file (up to 3)"
+            className="h-control aspect-square inline-flex items-center justify-center rounded-ui-sm text-on-surface-variant hover:bg-surface-container-low flex-shrink-0"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              attach_file
+            </span>
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            accept={ATTACH_ACCEPT}
+            className="hidden"
+            onChange={(e) => {
+              tray.addFiles(Array.from(e.target.files ?? []));
+              e.target.value = '';
+            }}
+          />
+          <p className="flex-1 text-[11px] text-on-surface-variant">Preview on test data. Answers can be wrong; check before relying on them.</p>
+          <button type="submit" className="btn-primary" disabled={!canSend}>
             Ask
           </button>
         </div>

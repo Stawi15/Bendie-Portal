@@ -35,7 +35,7 @@ export async function answer(
   chain: Chain,
   onMeta?: (meta: AnswerMeta) => void,
   /** 059: the proposal tools this person may use (only kinds they can actually save). */
-  opts: { organizationId?: string | null; proposalTools?: string[] } = {}
+  opts: { organizationId?: string | null; proposalTools?: string[]; attachments?: string } = {}
 ): Promise<CopilotReply> {
   const chat = chain.chat;
   // The organiser's own words are the only source proposed text may come from (proposals.ts).
@@ -57,6 +57,12 @@ export async function answer(
     },
     ...trimHistory(history).map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
   ];
+  // 067a: attachments ride on this turn's question only, fenced as untrusted data. They are not
+  // part of `source`, so proposals can still only quote the organiser's own words.
+  if (opts.attachments) {
+    const last = messages[messages.length - 1];
+    if (last?.role === 'user') last.content = `${last.content}\n\n${opts.attachments}`;
+  }
   const tools: CopilotReply['tools'] = [];
   const links: CopilotLink[] = [];
   const skippedNotes: string[] = [];
@@ -74,7 +80,8 @@ export async function answer(
         const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
         const isDraft = (res.message.content ?? '').includes('DRAFT:') || DRAFT_REQUEST.test(lastUser);
         const freeDraft = isDraft && !draftNeedsData(lastUser);
-        if (!freeDraft && !SMALL_TALK.test(lastUser)) {
+        // 067a: a question about an attached file can be answered from the attachment itself.
+        if (!freeDraft && !SMALL_TALK.test(lastUser) && !opts.attachments) {
           usage.prompt += res.usage.prompt;
           usage.completion += res.usage.completion;
           res = await chat(messages, offered, { requireTool: true });

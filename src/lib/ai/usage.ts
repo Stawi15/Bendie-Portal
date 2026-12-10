@@ -1,6 +1,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { dayStartUtc, monthStartUtc, parseUsage, type OrgUsage, type ProviderId } from './chain';
+import { dayStartUtc, monthStartUtc, parseUsage, userLimitDecision, USER_LIMITS, type OrgUsage, type ProviderId, type UserLimitResult } from './chain';
+import type { AttachmentCounts } from './attachments';
 
 /**
  * Feature 054 — the Copilot switch, usage and records, all through the caller's own client
@@ -35,6 +36,8 @@ export type UsageRecord = {
   tokens_out: number;
   ms: number;
   outcome: 'answered' | 'limit' | 'unavailable' | 'failed';
+  /** 067a: counts only, never names or text. Omitted when nothing was attached. */
+  attachments?: AttachmentCounts;
 };
 
 /** Never throws: a failed record is logged (without content) and the answer still goes back. */
@@ -48,9 +51,34 @@ export async function recordUse(client: SupabaseClient, row: UsageRecord): Promi
       tokens_in: Math.max(0, Math.round(row.tokens_in)),
       tokens_out: Math.max(0, Math.round(row.tokens_out)),
       ms: Math.max(0, Math.round(row.ms)),
+      ...(row.attachments ? { attachments: row.attachments } : {}),
     });
     if (error) console.error('copilot: usage record failed', error.code ?? '');
   } catch {
     console.error('copilot: usage record failed');
   }
+}
+
+/**
+ * Feature 067a — the person's own limits (20 per 10 minutes, 200 per UTC day) across every AI
+ * request that records usage. Throws when the counts can't be read: callers fail closed (503).
+ */
+export async function checkUserLimits(client: SupabaseClient, userId: string, now = new Date()): Promise<UserLimitResult> {
+  const since = new Date(now.getTime() - USER_LIMITS.windowMinutes * 60_000);
+  const { data, error } = await client.rpc('ai_user_usage', { p_since: since.toISOString(), p_day_start: dayStartUtc(now).toISOString() });
+  if (error) throw error;
+  const decision = userLimitDecision(data, now);
+  if (decision.ok || decision.retryAfterMinutes > USER_LIMITS.windowMinutes) return decision;
+  // Over the 10-minute limit: wait until the oldest counted request in the window drops out.
+  const { data: rows } = await client
+    .from('ai_action_log')
+    .select('created_at')
+    .eq('user_id', userId)
+    .neq('outcome', 'limit')
+    .or('page.is.null,page.not.like.proposal:*')
+    .gte('created_at', since.toISOString())
+    .order('created_at', { ascending: false })
+    .range(USER_LIMITS.perWindow - 1, USER_LIMITS.perWindow - 1);
+  const oldest = (rows as { created_at: string }[] | null)?.[0]?.created_at;
+  return userLimitDecision(data, now, oldest ? new Date(oldest) : null);
 }

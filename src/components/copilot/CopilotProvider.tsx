@@ -4,6 +4,7 @@ import type { ProposalView } from '@/lib/ai/proposals';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import type { CopilotLink, CopilotMessage, CopilotReply } from '@/lib/ai/shared';
+import type { Attachment } from '@/lib/ai/attachments';
 
 /*
  * Feature 036 — Copilot state for one event (Studio 2.0 layout). Lives in the event
@@ -11,7 +12,16 @@ import type { CopilotLink, CopilotMessage, CopilotReply } from '@/lib/ai/shared'
  * cleared on reload. Asks the server whether the Copilot is on for this event.
  */
 
-export type ShownMessage = CopilotMessage & { links?: CopilotLink[]; isDraft?: boolean; tools?: string[]; proposals?: ProposalView[] };
+export type ShownMessage = CopilotMessage & {
+  links?: CopilotLink[];
+  isDraft?: boolean;
+  tools?: string[];
+  proposals?: ProposalView[];
+  /** 067a: what was attached to this question (sent with this turn only; kept in memory for "Try again"). */
+  attachments?: Attachment[];
+};
+
+export type CopilotFailure = false | 'busy' | 'limit' | 'unavailable' | 'user_limit';
 
 type Ctx = {
   enabled: boolean;
@@ -19,8 +29,10 @@ type Ctx = {
   setOpen: (open: boolean) => void;
   messages: ShownMessage[];
   pending: boolean;
-  failed: false | 'busy' | 'limit' | 'unavailable';
-  send: (text: string) => Promise<void>;
+  failed: CopilotFailure;
+  /** 067a: minutes until the person's own limit frees up (with failed = 'user_limit'). */
+  retryAfterMinutes: number | null;
+  send: (text: string, attachments?: Attachment[]) => Promise<void>;
   retry: () => Promise<void>;
   clear: () => void;
   page: string | null;
@@ -57,7 +69,8 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ShownMessage[]>([]);
   const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState<false | 'busy' | 'limit' | 'unavailable'>(false);
+  const [failed, setFailed] = useState<CopilotFailure>(false);
+  const [retryAfterMinutes, setRetryAfterMinutes] = useState<number | null>(null);
   const inflight = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -80,16 +93,26 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
       inflight.current = controller;
       setPending(true);
       setFailed(false);
+      setRetryAfterMinutes(null);
+      // 067a: only the last question's attachments go with the request.
+      const last = history[history.length - 1];
+      const attachments = last?.role === 'user' && last.attachments?.length ? last.attachments : undefined;
       try {
         const res = await fetch(`/api/events/${eventId}/copilot`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })), page }),
+          body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })), page, ...(attachments ? { attachments } : {}) }),
           signal: controller.signal,
         });
         if (res.status === 429) {
           // 054: the organisation's monthly limit is a different message from "busy".
-          const j = (await res.json().catch(() => null)) as { error?: string } | null;
+          // 067a: the person's own limit says how long to wait.
+          const j = (await res.json().catch(() => null)) as { error?: string; retryAfterMinutes?: number } | null;
+          if (j?.error === 'copilot_user_limit') {
+            setRetryAfterMinutes(typeof j.retryAfterMinutes === 'number' ? j.retryAfterMinutes : null);
+            setFailed('user_limit');
+            return;
+          }
           setFailed(j?.error === 'copilot_limit' ? 'limit' : 'busy');
           return;
         }
@@ -106,10 +129,12 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
   );
 
   const send = useCallback(
-    async (text: string) => {
-      const content = text.trim();
+    async (text: string, attachments?: Attachment[]) => {
+      const files = attachments?.length ? attachments : undefined;
+      // A question with only attachments still needs words for the model.
+      const content = text.trim() || (files ? 'I’ve attached a file. What did you receive?' : '');
       if (!content || pending) return;
-      const next = [...messages, { role: 'user' as const, content }];
+      const next = [...messages, { role: 'user' as const, content, ...(files ? { attachments: files } : {}) }];
       setMessages(next);
       await ask(next);
     },
@@ -124,6 +149,7 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
     inflight.current?.abort();
     setMessages([]);
     setFailed(false);
+    setRetryAfterMinutes(null);
     setPending(false);
   }, []);
 
@@ -134,8 +160,8 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
   }, []);
 
   const value = useMemo(
-    () => ({ enabled, open, setOpen, messages, pending, failed, send, retry, clear, page, compose, composed }),
-    [enabled, open, messages, pending, failed, send, retry, clear, page, compose, composed]
+    () => ({ enabled, open, setOpen, messages, pending, failed, retryAfterMinutes, send, retry, clear, page, compose, composed }),
+    [enabled, open, messages, pending, failed, retryAfterMinutes, send, retry, clear, page, compose, composed]
   );
   return <CopilotCtx.Provider value={value}>{children}</CopilotCtx.Provider>;
 }

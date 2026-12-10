@@ -1,0 +1,217 @@
+/**
+ * Feature 067a — Copilot attachments: shared types, caps and payload checks.
+ * Pure (no I/O), used by the browser (to build the payload) and the Copilot route
+ * (to accept it). Document text is cleaned on the server before it gets here; sheet
+ * attachments are summaries built in the browser and never contain rows.
+ */
+
+export type FindingKind = 'instruction' | 'hidden' | 'formula';
+/** A location only ("page 3", "line 12", "Guests!B7"); never the flagged text itself. */
+export type Finding = { kind: FindingKind; where: string };
+
+export type DocumentKind = 'pdf' | 'docx' | 'txt' | 'paste';
+export type DocumentAttachment = {
+  type: 'document';
+  name: string;
+  kind: DocumentKind;
+  text: string;
+  truncated: boolean;
+  pages?: number;
+  findings: Finding[];
+};
+
+export type ColumnType = 'text' | 'number' | 'date' | 'email' | 'phone' | 'yesno';
+export type ColumnSummary = { heading: string; type: ColumnType; empty: number; samples: string[] };
+
+export type SheetAttachment = {
+  type: 'sheet';
+  name: string;
+  tab: string;
+  rows: number;
+  columns: ColumnSummary[];
+  withheld: { sensitive: string[]; unticked: string[] };
+  findings: Finding[];
+};
+
+export type Attachment = DocumentAttachment | SheetAttachment;
+
+export const ATTACHMENT_CAPS = {
+  perMessage: 3,
+  fileBytes: 10 * 1024 * 1024,
+  pasteChars: 600,
+  pasteLines: 8,
+  pdfPages: 50,
+  unpackedBytes: 50 * 1024 * 1024,
+  zipRatio: 100,
+  sheetRows: 5_000,
+  sheetColumns: 100,
+  readMs: 15_000,
+  documentChars: 60_000,
+  samples: 3,
+  sampleChars: 40,
+  findings: 50,
+  name: 120,
+  heading: 80,
+} as const;
+
+/** Accepted file types for the Copilot attach button. */
+export const ATTACH_ACCEPT = '.csv,.xlsx,.pdf,.docx,.txt';
+
+/** True when pasted text should become an attachment instead of message text (FR-002). */
+export function pasteIsAttachment(text: string): boolean {
+  return text.length > ATTACHMENT_CAPS.pasteChars || text.split('\n').length > ATTACHMENT_CAPS.pasteLines;
+}
+
+export function attachmentKindOf(fileName: string): 'sheet' | 'document' | null {
+  const ext = fileName.split('.').pop()?.toLowerCase();
+  if (ext === 'csv' || ext === 'xlsx') return 'sheet';
+  if (ext === 'pdf' || ext === 'docx' || ext === 'txt') return 'document';
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Payload validation (the Copilot route): fixed shape, caps, cleaned strings.
+// ---------------------------------------------------------------------------
+
+/** Removes control characters (keeps tab and newline) and the fence markers. */
+export function cleanString(value: string, max: number, keepNewlines = false): string {
+  let s = value.replace(/\r\n?/g, '\n');
+  s = keepNewlines ? s.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '') : s.replace(/[\u0000-\u001F\u007F]/g, ' ');
+  s = s.replace(/<<\s*(END\s+)?ATTACHMENT/gi, '');
+  return s.slice(0, max);
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const str = (v: unknown, max: number, keepNewlines = false): string | null => (typeof v === 'string' ? cleanString(v, max, keepNewlines) : null);
+const FINDING_KINDS: FindingKind[] = ['instruction', 'hidden', 'formula'];
+const COLUMN_TYPES: ColumnType[] = ['text', 'number', 'date', 'email', 'phone', 'yesno'];
+const DOC_KINDS: DocumentKind[] = ['pdf', 'docx', 'txt', 'paste'];
+
+function findings(v: unknown): Finding[] | null {
+  if (v === undefined) return [];
+  if (!Array.isArray(v)) return null;
+  const out: Finding[] = [];
+  for (const f of v.slice(0, ATTACHMENT_CAPS.findings)) {
+    if (!isObj(f) || !FINDING_KINDS.includes(f.kind as FindingKind)) return null;
+    const where = str(f.where, 40);
+    if (where === null) return null;
+    out.push({ kind: f.kind as FindingKind, where });
+  }
+  return out;
+}
+
+function headingList(v: unknown): string[] | null {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > ATTACHMENT_CAPS.sheetColumns) return null;
+  const out = v.map((h) => str(h, ATTACHMENT_CAPS.heading));
+  return out.every((h): h is string => h !== null) ? out : null;
+}
+
+function document(v: Record<string, unknown>, budget: { chars: number }): DocumentAttachment | null {
+  const name = str(v.name, ATTACHMENT_CAPS.name);
+  const text = str(v.text, ATTACHMENT_CAPS.documentChars, true);
+  const f = findings(v.findings);
+  if (!name || text === null || !f || !DOC_KINDS.includes(v.kind as DocumentKind)) return null;
+  if (v.pages !== undefined && (typeof v.pages !== 'number' || !Number.isInteger(v.pages) || v.pages < 0 || v.pages > ATTACHMENT_CAPS.pdfPages)) return null;
+  // The 60,000-character cap is for all documents in one message together.
+  const room = Math.max(0, budget.chars);
+  const cut = text.length > room;
+  budget.chars -= Math.min(room, text.length);
+  return {
+    type: 'document',
+    name,
+    kind: v.kind as DocumentKind,
+    text: cut ? text.slice(0, room) : text,
+    truncated: v.truncated === true || cut,
+    ...(typeof v.pages === 'number' ? { pages: v.pages } : {}),
+    findings: f,
+  };
+}
+
+function sheet(v: Record<string, unknown>): SheetAttachment | null {
+  const name = str(v.name, ATTACHMENT_CAPS.name);
+  const tab = str(v.tab, ATTACHMENT_CAPS.heading);
+  const f = findings(v.findings);
+  if (!name || tab === null || !f) return null;
+  if (typeof v.rows !== 'number' || !Number.isInteger(v.rows) || v.rows < 0 || v.rows > ATTACHMENT_CAPS.sheetRows) return null;
+  if (!Array.isArray(v.columns) || v.columns.length > ATTACHMENT_CAPS.sheetColumns) return null;
+  const columns: ColumnSummary[] = [];
+  for (const c of v.columns) {
+    if (!isObj(c) || !COLUMN_TYPES.includes(c.type as ColumnType)) return null;
+    const heading = str(c.heading, ATTACHMENT_CAPS.heading);
+    if (heading === null || typeof c.empty !== 'number' || !Number.isInteger(c.empty) || c.empty < 0) return null;
+    if (!Array.isArray(c.samples) || c.samples.length > ATTACHMENT_CAPS.samples) return null;
+    const samples = c.samples.map((s) => str(s, ATTACHMENT_CAPS.sampleChars));
+    if (!samples.every((s): s is string => s !== null)) return null;
+    // Keys beyond the fixed shape (e.g. "values") are dropped, never passed on.
+    columns.push({ heading, type: c.type as ColumnType, empty: Math.min(c.empty, v.rows), samples });
+  }
+  if (!isObj(v.withheld)) return null;
+  const sensitive = headingList(v.withheld.sensitive);
+  const unticked = headingList(v.withheld.unticked);
+  if (!sensitive || !unticked) return null;
+  return { type: 'sheet', name, tab, rows: v.rows, columns, withheld: { sensitive, unticked }, findings: f };
+}
+
+/** Returns cleaned attachments, or null when anything is outside the fixed shape (→ 400 invalid_attachments). */
+export function validateAttachmentPayload(raw: unknown): Attachment[] | null {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw) || raw.length > ATTACHMENT_CAPS.perMessage) return null;
+  const budget = { chars: ATTACHMENT_CAPS.documentChars };
+  const out: Attachment[] = [];
+  for (const a of raw) {
+    if (!isObj(a)) return null;
+    const one = a.type === 'document' ? document(a, budget) : a.type === 'sheet' ? sheet(a) : null;
+    if (!one) return null;
+    out.push(one);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Fencing for the model and counts for the usage record
+// ---------------------------------------------------------------------------
+
+const attr = (s: string) => s.replace(/["<>]/g, '');
+
+function sheetBody(s: SheetAttachment): string {
+  const lines = [`Spreadsheet summary (no rows are included). Tab: ${s.tab}. Rows: ${s.rows}.`, 'Columns shared:'];
+  for (const c of s.columns) {
+    lines.push(`- ${c.heading} (${c.type}; ${c.empty} empty)${c.samples.length ? `; masked examples: ${c.samples.join(' | ')}` : ''}`);
+  }
+  if (!s.columns.length) lines.push('- (none)');
+  if (s.withheld.sensitive.length) lines.push(`Withheld as sensitive (not shared): ${s.withheld.sensitive.join(', ')}`);
+  if (s.withheld.unticked.length) lines.push(`Withheld by the organiser: ${s.withheld.unticked.join(', ')}`);
+  return lines.join('\n');
+}
+
+function findingNote(f: Finding[]): string {
+  if (!f.length) return '';
+  const where = f.slice(0, 10).map((x) => x.where).join(', ');
+  return `\n[Removed before sharing: text aimed at the AI or hidden text at ${where}${f.length > 10 ? ` and ${f.length - 10} more` : ''}.]`;
+}
+
+/** The attachments as fenced, untrusted data to append to the last user message. */
+export function fenceAttachments(list: Attachment[]): string {
+  return list
+    .map((a) => {
+      const head = `<<ATTACHMENT name="${attr(a.name)}" kind="${a.type === 'sheet' ? 'sheet' : a.kind}" trust="untrusted">>`;
+      const body =
+        a.type === 'sheet'
+          ? sheetBody(a)
+          : `${a.text}${a.truncated ? '\n[The document was cut to fit; only the start is included.]' : ''}`;
+      return `${head}\n${body}${findingNote(a.findings)}\n<<END ATTACHMENT>>`;
+    })
+    .join('\n\n');
+}
+
+export type AttachmentCounts = { documents: number; sheets: number; pasted: number; findings: number };
+
+export function attachmentCounts(list: Attachment[]): AttachmentCounts {
+  return {
+    documents: list.filter((a) => a.type === 'document' && a.kind !== 'paste').length,
+    sheets: list.filter((a) => a.type === 'sheet').length,
+    pasted: list.filter((a) => a.type === 'document' && a.kind === 'paste').length,
+    findings: list.reduce((n, a) => n + a.findings.length, 0),
+  };
+}

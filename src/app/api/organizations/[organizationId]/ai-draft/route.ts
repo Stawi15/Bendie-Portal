@@ -66,7 +66,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const plan = body.kind === 'agenda' ? await agendaPlan(g.client, ev, body, instructions) : await productionPlan(ev, instructions);
   if ('error' in plan) return plan.error;
 
-  const limit = await limitCheck(g.client, organizationId, { organization_id: organizationId, event_id: ev.id, page: plan.page });
+  const limit = await limitCheck(g.client, organizationId, { organization_id: organizationId, event_id: ev.id, page: plan.page }, g.userId);
   if ('error' in limit) return limit.error;
   return runDraft(g.client, organizationId, plan, columns, example, limit.lastResortAllowed);
 }

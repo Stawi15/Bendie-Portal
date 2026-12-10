@@ -58,6 +58,16 @@ export function documentReadError(code: string | undefined, itemLabel: string): 
       return 'Choose a PDF, Word (.docx) or text (.txt) file. Spreadsheets go in “Upload file”.';
     case 'bad_file':
       return 'We couldn’t read that file. Check it opens on your computer, or paste its text instead.';
+    case 'password_protected':
+      return 'This file is password-protected. Remove the password, or paste the text instead.';
+    case 'too_many_pages':
+      return 'That PDF has more than 50 pages. Split it, or paste the part you need.';
+    case 'unpacked_too_large':
+      return 'That file unpacks to more than 50 MB, so it wasn’t opened. Save a smaller copy, or paste the text instead.';
+    case 'too_slow':
+      return 'That file took too long to read. Try a smaller file, or paste the text instead.';
+    case 'copilot_unavailable':
+      return 'Copilot is unavailable right now. Try again in a few minutes.';
     case 'no_text':
       return 'This PDF has no text to read (it may be a scan). Scanned documents aren’t supported yet; paste the text instead.';
     case 'nothing_found':

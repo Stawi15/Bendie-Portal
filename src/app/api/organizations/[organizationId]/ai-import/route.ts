@@ -93,7 +93,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const rawEventId = String(form.get('eventId') ?? '');
   const eventId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawEventId) ? rawEventId : null;
   const base = { organization_id: organizationId, event_id: eventId, page: `import:${screen}`.slice(0, 60) };
-  const limit = await limitCheck(g.client, organizationId, base);
+  const limit = await limitCheck(g.client, organizationId, base, g.userId);
   if ('error' in limit) return limit.error;
   const { lastResortAllowed } = limit;
 
