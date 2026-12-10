@@ -1,51 +1,65 @@
-# Memory: Bendie Studio 2.0 redesign (063–066 merged, tester environment live)
+# Memory: 067a Copilot attachments and security foundations (built, converged, not merged)
 
 Last updated: 2026-12-10
 
 ## What was built
 
-- 063 Save bar (shared `src/components/form/SaveBar.tsx`, glass only while content scrolls under it) and the preview pill centred.
-- 064 Platform tools: "Platform" sidebar section and ⌘K items for platform admins (Organisations, Moderation, Games library, Bin; `PLATFORM_NAV` in `src/lib/orgNav.ts`), Studio 2.0 / Copilot columns on the Organisations list, switches first on an organisation's page.
-- 065 Tester handover: Bendie Demo Org on TEST (`docs/bendie-revamp/tools/seed_demo_org.py`, re-runnable; 3 events), Studio 2.0 and Copilot in organisation Settings (switches for platform admins, On/Off for others), guided tours (`src/lib/tours/tours.ts`, `src/components/tour/TourProvider.tsx`; "What's new in Studio 2.0" and "Platform tools").
-- 066 Delete events and organisations with a 30-day bin (`supabase/migrations/event_org_bin.sql`, applied to TEST; runbook migration 5), `src/lib/bin.ts`, Bin page `/portal/bin`, type-to-confirm in the shared confirm dialog.
-- Fix (2026-12-10): switching layout did nothing straight after signing in. Cause: the `studio_shell` cookie is scoped to `/portal`; after the client-side navigation from `/auth/login`, Chromium's `document.cookie` leaves `/portal` cookies out until a full page load, so the read-back check failed. `writeShellCookie` in `src/components/shell/ShellContext.tsx` now uses `navigator.cookieEnabled`. Verified locally and on the test site.
-- `.env.vercel` added to `.gitignore`.
-
-## Tester environment (set up 2026-12-09/10)
-
-- Vercel project `bendie-portal` (team stawi15's projects). Vercel MCP added for this project (local scope).
-- Environment variables: the 5 database settings are Production-only (live values). Preview copies for branch `redesign` hold TEST values plus `AI_ENABLED`, the AI keys and Sentry (`NEXT_PUBLIC_SENTRY_ENVIRONMENT=preview`). Not marked Sensitive yet (optional tidy-up).
-- `test.studio.bendie.app` → branch `redesign` (DNS at GoDaddy: TXT `_vercel` + CNAME `test.studio`). Vercel Authentication turned OFF; all old previews that used the live database were deleted first. Every push to `redesign` updates the test site.
-- Test Supabase redirect URL includes `https://test.studio.bendie.app/**`.
-- Tester accounts on TEST (platform admins, land in Bendie Demo Org): esther.mwangi@, luther@, edwin@stawiexperiences.com. Passwords live only in `~/.bendie-env/tester-passwords.txt` (outside the repo). Test Supabase uses the built-in mailer, so password-reset emails may not arrive; reset passwords by hand if asked.
-- Production (`studio.bendie.app`, built from `main`) is unchanged.
+- Branch `067-copilot-assistant` (local only, not pushed). Commits: d9d5e3e (spec/plan/tasks), 48e6a67 (build), e35848a (review fixes), a3be2b9 (convergence T028–T034), a598b2a (text sample masking). `specs/067-copilot-assistant/tasks.md` T001–T034 all [X].
+- In the Copilot drawer, organisers can attach up to 3 files per message (CSV, XLSX, PDF, DOCX, TXT), or paste long text.
+  - **Documents:** read by the new read-only route `src/app/api/events/[eventId]/copilot/attachments/route.ts`. It makes no AI call and stores nothing.
+  - **Spreadsheets:** summarised in the browser through a Web Worker (`src/lib/sheetParse.worker.ts`). Rows never leave the browser.
+- Core modules in `src/lib/ai/`: `attachments.ts`, `attachmentGuard.ts`, `sensitiveColumns.ts`, `sheetSummary.ts`, `documentText.ts`/`documentImport.ts`, plus per-person limits in `chain.ts`/`usage.ts`/`orgGate.ts`.
+- UI in `src/components/copilot/`: `AttachmentChips.tsx`, `SheetColumnsPanel.tsx`, `FindingsList.tsx`. `CopilotDrawer.tsx` and `CopilotProvider.tsx` were changed.
+- CSV formula escaping for every Studio CSV download: `src/lib/csvSafe.ts`.
+- Migration `supabase/migrations/copilot_attachments_limits.sql`:
+  - adds `ai_action_log.attachments` (counts only) and the `ai_user_usage()` RPC;
+  - applied to Bendie TEST and verified;
+  - added to the runbook as migration 6. Order matters: it must run before the code deploys, otherwise the Copilot returns 503.
+- Convergence additions:
+  - DB types in `src/types/database.ts`;
+  - sheets with no heading row get "Column A/B/C";
+  - refused files reach the Copilot as name and fixed reason only;
+  - duplicate files are refused;
+  - "Try again tomorrow" when the daily limit is reached;
+  - the dependencies are recorded in `context/code-standards.md`.
 
 ## Decisions made
 
-- Testers use the TEST databases only; live data stays untouched until the runbook.
-- Preview settings are branch-scoped to `redesign` (Vercel only allows Preview for a branch-scoped setting).
-- Vercel Authentication off instead of per-build share links (custom preview domains are protected under Standard Protection; the exception is a paid add-on).
-- 066: deleting an event keeps its Planner side and unlinks it; expired bin items are purged when the bin opens (no pg_cron on test).
+- **Approved limits:**
+  - documents are uploaded only up to 4 MB, because Vercel accepts about 4.5 MB per request;
+  - document text defaults to 12,000 characters (`AI_ATTACHMENT_MAX_CHARS`, range 2,000–60,000), because Groq's on-demand limit is 7,000 input tokens per minute.
+- **Per-person limits:** 20 requests per 10 minutes and 200 per UTC day. They fail closed (503), and Proposal calls don't count towards them.
+- **Masking:** each sample is masked by what it looks like (emails, phones, IDs, name-like values). Person headings and lettered columns always show first letters only. Accepted trade-offs: place names like "Main Hall" get masked, and a single first name under a neutral heading still shows in full.
+- **Attachment trust:** attachments are fenced as untrusted data on the last user message, in the orchestrator only. When text in a file asks for an action, the AI says a line was ignored and doesn't restate it.
+- **exceljs advisories:** cleared with npm overrides (uuid, unzipper, archiver/glob). jszip 3.10.2 is a direct dependency. A webpack alias stops `@aws-sdk/client-s3` from being bundled.
 
 ## Problems solved
 
-- Branch-scoped Vercel variables can't also tick Production: pick the branch only.
-- GoDaddy TXT value lost its `vc-domain-` prefix once; check with `dig TXT _vercel.bendie.app @ns77.domaincontrol.com`.
-- The Vercel MCP has no "delete deployment"; use `npx vercel remove --yes --scope stawi15s-projects <urls>`.
+- Full-size documents (62k characters) failed on every provider: Groq 413 (TPM), Gemini 503, and OpenAI credit is exhausted. That's why the 12,000-character cap exists.
+- `pdf.destroy` isn't a function in unpdf, so the code uses `destroy ?? cleanup`.
+- The build failed on `@aws-sdk/client-s3` (unzipper optional import). Fixed with the alias in `next.config.js`.
+- The eval caught the model repeating a planted password line. Fixed by tightening the prompt rule; the adversarial eval now passes 12/12.
 
 ## Current state
 
-- `redesign` is pushed and in sync with GitHub (last commit `00bb894`). The test site serves it.
-- Known 066 limits: uploaded photos stay in storage after a permanent delete; no scheduled purge.
+- **Verified:**
+  - 402 unit tests, tsc, lint and build pass;
+  - browser checks on TEST pass 29/29 (067a) and 6/6 (convergence);
+  - the adversarial eval passes 12/12.
+- **Evidence:** `specs/067-copilot-assistant/evidence/` and `verification.md`. Browser scripts are in the scratchpad: `v067.py`, `v067c.py`.
+- **Leftover data and setup:**
+  - TEST `ai_action_log` still holds `zz067-limit-check` rows (test data; can be deleted);
+  - the main folder needs `npm install`, because the dependencies changed.
+- **Unchanged from before:** the tester site `test.studio.bendie.app` serves branch `redesign` (TEST databases). Tester passwords are only in `~/.bendie-env/tester-passwords.txt`. Production is unchanged.
 
 ## Next session starts with
 
-- Testers use `test.studio.bendie.app`; collect their feedback.
-- Pilot stage 1 sessions (`specs/049-pilot/session-guide.md`).
-- When asked: PR `redesign` → `main` and the production runbook (`specs/062-rollout/runbook.md`: 5 migrations, then AI and Sentry settings in Production).
+- The developer merges `067-copilot-assistant` (into `redesign`, then push so testers see it) when ready. Remind them to run `npm install` in the main folder.
+- Then 067b (analysis answers on attachments) and 067c (the "Where this goes" sorter, which reuses 059 proposals and the 055 import preview). Each goes through `/speckit.specify` → plan → tasks → analyze → implement.
+- The production runbook now has 6 migrations (`specs/062-rollout/runbook.md`).
 
 ## Open questions
 
-- Re-run the organisation-admin event-details proposal check (`specs/061-organiser-content-rights/evidence/v061-event-details.py`) when AI capacity allows.
-- Rotate the AI keys and test service keys (they passed through a chat session on 2026-12-09) if the developer wants to be strict.
-- Optional: mark the Preview secrets as Sensitive in Vercel; delete the local `.env.vercel`.
+- Whether to add a 'limit' refused reason: today the attachments route's user-limit refusal reaches the Copilot as "could not be read".
+- Whether to delete the `zz067-limit-check` test rows on TEST.
+- Carried over: re-run the 061 event-details proposal check when AI capacity allows. Rotate the AI and test service keys if being strict. Optionally mark the Preview secrets as Sensitive in Vercel and delete the local `.env.vercel`.
