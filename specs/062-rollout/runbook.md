@@ -22,6 +22,9 @@ Run each file in the production project's SQL editor. All are additive (new tabl
 | 3 | `supabase/migrations/ai_proposals.sql` | `ai_proposals` (Copilot change proposals) | `select count(*) from pg_policies where tablename='ai_proposals';` → 3; trigger `ai_proposals_freeze` exists |
 | 4 | `supabase/migrations/organiser_faqs_speakers.sql` | Write policies: event hosts/organisers/admins can edit their event's FAQs and speakers | `select policyname from pg_policies where policyname in ('faqs_write_event_organisers','facilitators_write_event_organisers');` → 2 rows |
 | 5 | `supabase/migrations/event_org_bin.sql` (066) | Delete events and organisations with a 30-day bin: `deleted_at`/`deleted_by` columns, 4 restrictive "not in bin" policies, 11 bin functions | The 3 checks at the end of the file → 4, 4, 11 |
+| 6 | `supabase/migrations/copilot_attachments_limits.sql` (067a) | `ai_action_log.attachments` (counts only), index `ai_action_log_user_created`, `ai_user_usage()` (per-person limits; without it every AI request is refused with 503) | `select proname from pg_proc where proname='ai_user_usage';` → 1 row; `select column_name from information_schema.columns where table_name='ai_action_log' and column_name='attachments';` → 1 row |
+
+**Order matters for migration 6:** apply it to production **before** the 067a code is deployed. The code checks each person's limits through `ai_user_usage()` and fails closed: without the function every Copilot, Read a document, brief and draft request is refused ("Copilot is unavailable"), and the server log says `ai_user_usage() is missing`. Run its two checks first, then merge.
 
 Note on 4: it changes who can edit (organisers gain FAQ and speaker editing in the current layout too). That is the developer's decision of 2026-12-07.
 

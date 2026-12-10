@@ -47,7 +47,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const base = { organization_id: organizationId, event_id: null, page: 'brief:new-event' };
-  const limit = await limitCheck(g.client, organizationId, base);
+  const limit = await limitCheck(g.client, organizationId, base, g.userId);
   if ('error' in limit) return limit.error;
 
   // Every optional module of both products; the sheet keeps only those of the chosen products.

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "C1",
+  "ok": true,
+  "note": "cols=['Column A', 'Column B', 'Column C']"
+ },
+ {
+  "id": "C2",
+  "ok": true,
+  "note": "duplicate refused"
+ },
+ {
+  "id": "C3",
+  "ok": true,
+  "note": "refused sent: [{'type': 'refused', 'name': 'guests.xls', 'reason': 'wrong_type', 'findings': []}]"
+ },
+ {
+  "id": "C4",
+  "ok": true,
+  "note": "summary headings are letters, not data"
+ },
+ {
+  "id": "C5",
+  "ok": true,
+  "note": "Copilot mentions the refused file"
+ },
+ {
+  "id": "C6",
+  "ok": true,
+  "note": "page errors: []"
+ }
+]

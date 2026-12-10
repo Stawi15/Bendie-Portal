@@ -81,6 +81,13 @@ Two layouts wrap the same pages, chosen per browser by the `studio_shell` cookie
 
 ---
 
+## Copilot and attachments (054–067a)
+
+- The Copilot (`src/lib/ai/*`, `app/api/events/[eventId]/copilot/**`) runs as the signed-in person under RLS, reads through read-only tools and can only *propose* changes (059); nothing is saved without the organiser's approval.
+- Attachments (067a): documents (PDF/DOCX/TXT/paste) are read on the server by `copilot/attachments` (no AI call, nothing stored; hidden text and text aimed at the AI removed, located findings only). Spreadsheets are read and summarised **in the browser** (`sheetSummary.ts`): rows never leave it, sensitive headings (`sensitiveColumns.ts`) are never shared. The Copilot route accepts only the fixed shape in `attachments.ts` and fences it as untrusted data.
+- Limits: the organisation's monthly limit (054) and the person's own limits (20 per 10 minutes, 200 per day, `ai_user_usage()`), checked before every AI call and failing closed. `ai_action_log` keeps metadata and counts only, never text.
+- Every CSV download escapes formula-like values (`src/lib/csvSafe.ts`).
+
 ## Authentication & Authorization
 
 ### Identity & Session

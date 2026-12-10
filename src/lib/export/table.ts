@@ -5,19 +5,14 @@
  */
 import Papa from 'papaparse';
 import { downloadBlob } from '@/lib/csvImport';
+import { escapeCsvCell } from '@/lib/csvSafe';
 
 export type ExportTable = { headers: string[]; rows: string[][] };
 export type ExportFormat = 'csv' | 'xlsx';
 
-/**
- * Spreadsheet formula injection: a cell that starts with = + - @ (or a tab / carriage return)
- * can run as a formula when the file is opened. Such values get a leading apostrophe, which
- * spreadsheets show as plain text. Negative numbers like "-5" stay as they are.
- */
+/** Spreadsheet formula injection: the shared rule (src/lib/csvSafe.ts, 067a). */
 export function safeCell(value: string | number | null | undefined): string {
-  const s = value == null ? '' : String(value);
-  if (/^-?\d+(\.\d+)?$/.test(s)) return s;
-  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return escapeCsvCell(value);
 }
 
 export function sanitizeTable(t: ExportTable): ExportTable {

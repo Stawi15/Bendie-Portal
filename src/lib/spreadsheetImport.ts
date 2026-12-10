@@ -17,6 +17,7 @@
  *   R6 — Excel rows keep their real worksheet row number.
  */
 import { parseCsvFile, validateHeaders, type ColumnSpec, type ParsedCsv } from './csvImport';
+import { inspectZip, isOleFile } from './ai/documentImport';
 
 /** Excel only (research R4): CSV and pasted rows keep today's behaviour. */
 export const MAX_SPREADSHEET_BYTES = 10 * 1024 * 1024;
@@ -31,6 +32,10 @@ export type ParsedSheet = ParsedCsv & {
   name: string;
   /** Excel only: the real worksheet row of each entry in `rows` (same length). */
   rowNumbers?: number[];
+  /** 067a, Excel only: cells that hold a formula ("B7"); their cached value is what `rows` shows. */
+  formulaCells?: string[];
+  /** 067a, Excel only: the worksheet row the headings were read from. */
+  headerRow?: number;
 };
 
 export type ParsedWorkbook = { filename: string; sheets: ParsedSheet[] };
@@ -50,6 +55,9 @@ export type SpreadsheetImportErrorCode =
   | 'empty'
   | 'duplicate_headers'
   | 'too_many_rows'
+  | 'too_many_columns'
+  | 'password_protected'
+  | 'unpacked_too_large'
   | 'unreadable';
 
 /** A failure whose `message` is safe and meant to be shown to the user (FR-019). */
@@ -360,8 +368,15 @@ export function readWorksheet(worksheet: WorksheetLike): ParsedSheet | null {
 
   const rows: Record<string, string>[] = [];
   const rowNumbers: number[] = [];
+  const formulaCells: string[] = [];
+  const isFormula = (v: unknown) => !!v && typeof v === 'object' && ('formula' in v || 'sharedFormula' in v);
   for (let r = headerRow.row + 1; r <= worksheet.rowCount; r += 1) {
     const values = rowValues(r);
+    const row = worksheet.getRow(r);
+    for (const { index } of activeColumns) {
+      const cell = row.getCell(index + 1);
+      if (isFormula(cell.value) && formulaCells.length < 500) formulaCells.push(cell.address ?? '');
+    }
     const record = Object.fromEntries(activeColumns.map(({ header, index }) => [header, values[index] ?? '']));
     if (!Object.values(record).some(Boolean)) continue; // blank rows are skipped, not reported
     rows.push(record);
@@ -374,19 +389,32 @@ export function readWorksheet(worksheet: WorksheetLike): ParsedSheet | null {
       `The sheet “${worksheet.name}” has ${rows.length.toLocaleString()} rows. Split it into files of ${MAX_SPREADSHEET_ROWS.toLocaleString()} rows or fewer.`
     );
   }
-  return { name: worksheet.name, headers, rows, rowNumbers };
+  return { name: worksheet.name, headers, rows, rowNumbers, headerRow: headerRow.row, ...(formulaCells.length ? { formulaCells: formulaCells.filter(Boolean) } : {}) };
+}
+
+/** 067a: the Copilot reads at most this many columns per sheet. */
+export const MAX_COPILOT_COLUMNS = 100;
+
+function assertColumns(workbook: ParsedWorkbook, maxColumns?: number): ParsedWorkbook {
+  if (maxColumns && workbook.sheets.some((s) => s.headers.length > maxColumns)) {
+    throw new SpreadsheetImportError('too_many_columns', `This sheet has more than ${maxColumns} columns. Remove the columns you don’t need, then try again.`);
+  }
+  return workbook;
 }
 
 /**
  * Reads a chosen file. CSV goes through today's `parseCsvFile` unchanged
  * (research R4); Excel is read with exceljs, loaded only now (research R8).
+ * 067a: an Excel file must be a ZIP (an encrypted one is refused as password-protected) whose
+ * unpacked size and compression ratio are within the caps, checked before exceljs opens it.
+ * `maxColumns` (the Copilot passes 100) refuses wider sheets.
  */
-export async function parseSpreadsheetFile(file: File): Promise<ParsedWorkbook> {
+export async function parseSpreadsheetFile(file: File, opts: { maxColumns?: number } = {}): Promise<ParsedWorkbook> {
   const extension = file.name.split('.').pop()?.toLowerCase();
 
   if (extension === 'csv') {
     const { headers, rows } = await parseCsvFile(file);
-    return { filename: file.name, sheets: [{ name: 'CSV data', headers, rows }] };
+    return assertColumns({ filename: file.name, sheets: [{ name: 'CSV data', headers, rows }] }, opts.maxColumns);
   }
   if (extension === 'xls') {
     throw new SpreadsheetImportError('legacy_excel', 'Legacy .xls files aren’t supported. In Excel, save the file as .xlsx or CSV, then try again.');
@@ -398,10 +426,22 @@ export async function parseSpreadsheetFile(file: File): Promise<ParsedWorkbook> 
     throw new SpreadsheetImportError('too_large', 'This file is larger than 10 MB. Remove unused sheets or split the data, then try again.');
   }
 
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  if (isOleFile(bytes)) {
+    throw new SpreadsheetImportError('password_protected', 'This workbook is password-protected. Remove the password or save it as CSV, then try again.');
+  }
+  const zip = bytes[0] === 0x50 && bytes[1] === 0x4b ? inspectZip(bytes) : ({ ok: false, reason: 'bad_file' } as const);
+  if (!zip.ok) {
+    throw zip.reason === 'unpacked_too_large'
+      ? new SpreadsheetImportError('unpacked_too_large', 'This workbook unpacks to more than 50 MB, so it wasn’t opened. Remove unused sheets or images, or save it as CSV.')
+      : new SpreadsheetImportError('unreadable', 'We couldn’t open this workbook. Check it opens in Excel, or save it as CSV first.');
+  }
+
   try {
     const ExcelJS = await import('exceljs');
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(await file.arrayBuffer());
+    await workbook.xlsx.load(buffer);
 
     const sheets: ParsedSheet[] = [];
     workbook.eachSheet((worksheet) => {
@@ -411,7 +451,7 @@ export async function parseSpreadsheetFile(file: File): Promise<ParsedWorkbook> 
     if (sheets.length === 0) {
       throw new SpreadsheetImportError('empty', 'No sheet with data was found. Include a heading row and at least one row of data.');
     }
-    return { filename: file.name, sheets };
+    return assertColumns({ filename: file.name, sheets }, opts.maxColumns);
   } catch (error) {
     if (error instanceof SpreadsheetImportError) throw error;
     console.error('[spreadsheet import]', error);

@@ -1,4 +1,5 @@
 import Papa from 'papaparse';
+import { escapeCsvCell, unescapeCsvCell } from './csvSafe';
 
 export type ColumnSpec = {
   key: string;
@@ -26,7 +27,8 @@ export function parseCsvFile(file: File): Promise<ParsedCsv> {
       header: true,
       skipEmptyLines: true,
       transformHeader: (h) => h.trim(),
-      transform: (value) => value.trim(),
+      // 067a: undo our own download escaping ("'=…" → "=…") so exported files re-import cleanly.
+      transform: (value) => unescapeCsvCell(value.trim()),
       complete: (result) => {
         resolve({ headers: result.meta.fields ?? [], rows: result.data });
       },
@@ -71,7 +73,7 @@ export function getField(raw: Record<string, string>, key: string): string {
 export function buildCsvTemplate(columns: ColumnSpec[], sampleRows: Record<string, string>[]): Blob {
   const csv = Papa.unparse({
     fields: columns.map((c) => c.key),
-    data: sampleRows.map((row) => columns.map((c) => row[c.key] ?? '')),
+    data: sampleRows.map((row) => columns.map((c) => escapeCsvCell(row[c.key] ?? ''))),
   });
   return new Blob([csv], { type: 'text/csv;charset=utf-8;' });
 }
@@ -82,7 +84,8 @@ export function downloadCsvTemplate(filename: string, columns: ColumnSpec[], sam
 
 /** Feature 023 — downloads any table as a CSV in the browser (corrected data, error reports). Nothing is sent over the network. */
 export function downloadCsv(filename: string, headers: string[], rows: Record<string, string>[]) {
-  const csv = Papa.unparse({ fields: headers, data: rows.map((row) => headers.map((h) => row[h] ?? '')) });
+  // 067a: values that would run as formulas are escaped (csvSafe).
+  const csv = Papa.unparse({ fields: headers.map(escapeCsvCell), data: rows.map((row) => headers.map((h) => escapeCsvCell(row[h] ?? ''))) });
   downloadBlob(filename, new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
 }
 

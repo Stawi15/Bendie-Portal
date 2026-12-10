@@ -154,6 +154,12 @@ Never skip step 3 because "the UI already checks this" — the route must re-ver
 
 Installed **and actively used**: `@supabase/ssr`, `@supabase/supabase-js`, `react-hot-toast`, `papaparse`, `exceljs` (lazy-loaded for `.xlsx` import, Feature 023), `clsx`, `tailwind-merge`, `@tanstack/react-table` **9.3.1, pinned exact** (Feature 031: headless sorting and row models for `components/data/DataTable`; filtering and search stay in pure domain functions), `react-hook-form` (Feature 031: new inspectors, with a resolver around the domain module's own validator).
 
+Feature 067a additions:
+- `jszip` **3.10.2, pinned exact, direct dependency**: reads DOCX/XLSX ZIP entries for the Copilot (zip-bomb checks run on the central directory first, in `src/lib/ai/documentImport.ts`). It was already installed through `exceljs`; now it's declared directly.
+- `exceljs` **overrides** in `package.json` (`uuid` 11.1.1, `unzipper` 0.12.5, `archiver` 7.0.1 with `glob` 14.0.9) clear the high-severity Zip Slip and `cross-spawn` advisories. Keep them until exceljs ships fixed versions. `npm audit --omit=dev` must stay at 0.
+- The `@aws-sdk/client-s3` webpack alias in `next.config.js` (`false`) stops the build from bundling unzipper's optional S3 code.
+- **Web Worker for spreadsheets** (`src/lib/sheetParse.worker.ts`, loaded with `new Worker(new URL(..., import.meta.url))`): Copilot sheet parsing runs off the main thread, so a large or hostile file can't freeze the page and the 15-second limit really stops it (`worker.terminate()`). Reuse this pattern for any other heavy parsing in the browser.
+
 Installed **but not yet wired up anywhere** — available for future features, don't assume they're the current convention until something actually uses them:
 - `@hookform/resolvers` — unused; inspectors use `components/form/resolverFrom.ts`. Note: `zod` is **not** installed (earlier docs assumed it was). Add it, pinned, only when a form needs nested or async schemas.
 - `@dnd-kit/*` — intended for drag-to-reorder (e.g. the Networking Questionnaire Builder), not used yet.

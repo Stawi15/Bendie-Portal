@@ -1,4 +1,6 @@
+import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
+import { inspectZip, isOleFile, stripHiddenRuns } from './documentImport';
 import { capText, checkDocumentFile, dateFound, extractionPrompt, extractionTool, normaliseForMatch, parseExtraction, verifyRows } from './documentImport';
 
 const COLS = [
@@ -109,5 +111,40 @@ describe('055 document import helpers', () => {
     expect(dateFound('2027-03-11', 'the 10th and 11th March')).toBe(true);
     expect(dateFound('2027-03-12', 'on 10–11 March 2027')).toBe(false);
     expect(dateFound('2027-04-10', 'on 10–11 March 2027')).toBe(false);
+  });
+});
+
+describe('067a file checks', () => {
+  it('refuses password-protected Office files', () => {
+    const ole = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]);
+    expect(checkDocumentFile('a.docx', 10, ole)).toEqual({ ok: false, reason: 'password_protected' });
+    expect(isOleFile(ole)).toBe(true);
+  });
+
+  it('reads ZIP sizes without inflating and refuses bombs', async () => {
+    const make = (pad: number) => {
+      const z = new JSZip();
+      z.file('word/document.xml', '<w:document/>');
+      if (pad) z.file('word/media/pad.bin', new Uint8Array(pad));
+      return z.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+    };
+    expect(inspectZip(await make(60 * 1024 * 1024))).toEqual({ ok: false, reason: 'unpacked_too_large' });
+    expect(inspectZip(await make(5 * 1024 * 1024))).toEqual({ ok: false, reason: 'unpacked_too_large' }); // ratio > 100:1
+    const r = inspectZip(await make(0));
+    expect(r.ok && r.entries.map((e) => e.name)).toContain('word/document.xml');
+    expect(inspectZip(bytes('not a zip at all'))).toEqual({ ok: false, reason: 'bad_file' });
+  });
+
+  it('removes hidden, tiny and white Word runs and says which paragraphs', () => {
+    const xml =
+      '<w:body><w:p><w:r><w:t>Visible</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>secret</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:t>tiny</w:t></w:r><w:r><w:t>ok</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:rPr><w:color w:val="FFFFFF"/></w:rPr><w:t>white</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:rPr><w:sz w:val="24"/><w:color w:val="000000"/></w:rPr><w:t>normal</w:t></w:r></w:p></w:body>';
+    const r = stripHiddenRuns(xml);
+    expect(r.paragraphs).toEqual([2, 3, 4]);
+    expect(r.xml).not.toMatch(/secret|tiny|white/);
+    expect(r.xml).toMatch(/Visible[\s\S]*ok[\s\S]*normal/);
   });
 });

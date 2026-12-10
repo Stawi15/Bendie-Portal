@@ -27,6 +27,12 @@ export type ChooseBreakoutRoomResult =
 export type SaveBreakoutRoomsResult =
   | { ok: true; rooms: { id: string; name: string }[]; removed_assignments: number }
   | { ok: false; reason: 'validation' | 'no_event'; message?: string };
+/** Feature 067a — outcome recorded for each Copilot request. */
+export type AiActionOutcome = 'answered' | 'limit' | 'unavailable' | 'failed';
+/** Feature 067a — attachment counts kept on ai_action_log (counts only, never content). */
+export type AiAttachmentCounts = { documents?: number; sheets?: number; pasted?: number; findings?: number };
+/** Feature 067a — result of the ai_user_usage(p_since, p_day_start) RPC. */
+export type AiUserUsageResult = { recent: number; today: number };
 
 export interface Database {
   public: {
@@ -685,6 +691,25 @@ export interface Database {
           used_at: string | null;
           is_active: boolean;
           attempt_count: number;
+        };
+      };
+      /** Feature 067a — Copilot use log: metadata only, never document text or answers. */
+      ai_action_log: {
+        Row: {
+          id: number;
+          created_at: string;
+          organization_id: string;
+          event_id: string | null;
+          user_id: string;
+          page: string | null;
+          tools: { name: string; ok: boolean }[];
+          provider: string | null;
+          model: string | null;
+          tokens_in: number;
+          tokens_out: number;
+          ms: number;
+          outcome: AiActionOutcome;
+          attachments: AiAttachmentCounts;
         };
       };
     };
