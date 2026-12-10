@@ -29,6 +29,18 @@ describe('067a sheet summary', () => {
     expect(maskSample('text', 'Hall A', 'Room')).toBe('Hall A');
   });
 
+  it('masks each text value by what it looks like (names, emails, phones in any column)', () => {
+    expect(maskSample('text', 'Amina Otieno', 'Notes')).toBe('A••• O•••');
+    expect(maskSample('text', 'Brian', 'Guest')).toBe('B•••');
+    expect(maskSample('text', 'brian@example.com', 'Notes')).toBe('b•••@example.com');
+    expect(maskSample('text', '+254 700 111 222', 'Notes')).toBe('•••22');
+    expect(maskSample('text', 'Nairobi', 'City')).toBe('Nairobi');
+    expect(maskSample('text', 'VIP', 'Ticket')).toBe('VIP');
+    // No heading row: we can't tell what the column holds, so every word is cut to a letter.
+    expect(maskSample('text', 'Kisumu', 'Column A')).toBe('K•••');
+    expect(maskSample('text', 'Brian', 'Column B')).toBe('B•••');
+  });
+
   it('never shares rows, sensitive or unticked columns, or flagged cells', () => {
     const decisions = { ...defaultDecisions(HEAD), Company: 'unticked' as const };
     const s = summarise({ name: 'guests.xlsx', tab: 'Guests', headers: HEAD, rows: ROWS, decisions: { ...decisions, 'Passport No': 'shared' } });
@@ -81,6 +93,8 @@ describe('withColumnLetters (T029)', () => {
     expect(out.rowNumbers).toEqual([1, 2]);
     const summary = summarise({ name: 'f.csv', tab: 'f', headers: out.headers, rows: out.rows, rowNumbers: out.rowNumbers, decisions: defaultDecisions(out.headers) });
     expect(summary.columns.map((c) => c.heading)).toEqual(['Column A', 'Column B', 'Column C']);
+    const shared = JSON.stringify(summary.columns);
+    for (const raw of ['Amina Otieno', 'Brian', 'amina@example.com', '712 345 678', '0712']) expect(shared).not.toContain(raw);
     expect(summary.rows).toBe(2);
   });
 

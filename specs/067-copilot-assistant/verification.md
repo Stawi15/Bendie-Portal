@@ -87,3 +87,8 @@ Browser checks: 29 of 29 pass (`evidence/browser-checks.json`). Unit tests 395 p
   - C3–C5: a refused file goes to the Copilot as its name and reason only, and the answer names it.
   - C6: no page errors.
 - Screenshots: `evidence/columns-no-heading.png`, `evidence/drawer-refused.png`.
+
+## Text sample masking (follow-up, 2026-12-10)
+
+- `maskSample` now masks each value by what it looks like. Emails, phone numbers, ID-like values and name-like values are masked in any text column. Person headings (Guest, Attendee, Contact, Speaker, Jina, Mgeni…) and lettered columns from sheets with no heading row always show first letters only.
+- Unit tests: 402 passed. tsc, lint and build pass. Browser checks: 29/29 (067a) and 6/6 (convergence) on TEST.

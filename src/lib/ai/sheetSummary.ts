@@ -38,9 +38,14 @@ export function detectType(values: string[]): ColumnType {
   return n / filled.length >= 0.8 ? best : 'text';
 }
 
-const NAME_HEADING = /\b(name|names|first|last|surname|jina)\b/i;
+/** Headings whose values are people: every word is cut to its first letter. */
+const NAME_HEADING = /\b(name|names|first|last|surname|full ?name|guest|guests|attendee|participant|delegate|person|contact|speaker|organi[sz]er|host|jina|mgeni|wageni)\b/i;
+/** Columns named by letter (no heading row, T029): we can't tell what they hold, so mask as names. */
+const LETTERED_HEADING = /^Column [A-Z]{1,3}$/;
 /** Looks like an ID, account or document number: 5+ digits in a row, or letters followed by 5+ digits. */
 const ID_LIKE = /\d{5,}|\b[A-Z]{1,3}[-\s]?\d{5,}\b/i;
+/** Looks like a person's name: 2–4 capitalised words of letters ("Amina Otieno", "Mary-Jane O’Neil"). */
+const PERSON_LIKE = /^[A-ZÀ-Ý][a-zà-ÿ'’-]+( [A-ZÀ-Ý][a-zà-ÿ'’.-]+){1,3}$/;
 
 /** Digits kept only at the end: "A1234567" → "A•••••67". */
 const maskDigits = (v: string) => {
@@ -48,27 +53,29 @@ const maskDigits = (v: string) => {
   const total = (v.match(/\d/g) ?? []).length;
   return v.replace(/\d/g, (d) => (++seen > total - 2 ? d : '•'));
 };
+const maskEmail = (v: string) => {
+  const at = v.lastIndexOf('@');
+  return at > 0 ? `${v[0]}•••@${v.slice(at + 1)}` : '•••';
+};
+const maskPhone = (v: string) => `•••${v.replace(/\D/g, '').slice(-2)}`;
+const initials = (v: string) => v.split(' ').map((w) => `${w[0]}•••`).join(' ');
 
 /**
- * A masked example (FR-014): emails a•••@domain, phones keep the last 2 digits, names the first
- * letter, anything that looks like an ID number keeps only its last 2 digits, other text at most
+ * A masked example (FR-014). Each value is masked by what it looks like, not only by its
+ * column's type, so a stray email, phone number or name in a text column is never shared whole:
+ * emails a•••@domain, phones and ID-like values keep their last 2 digits, names keep each
+ * word's first letter (always for person headings and lettered columns), other text at most
  * 12 characters.
  */
 export function maskSample(type: ColumnType, value: string, heading = ''): string {
   const v = value.trim().replace(/\s+/g, ' ');
   const cap = (s: string) => s.slice(0, ATTACHMENT_CAPS.sampleChars);
   if (!v) return '';
+  if (type === 'email' || EMAIL.test(v)) return cap(maskEmail(v));
+  if (type === 'phone' || (type === 'text' && PHONE.test(v) && v.replace(/\D/g, '').length >= 7)) return maskPhone(v);
   if ((type === 'text' || type === 'number') && ID_LIKE.test(v)) return cap(maskDigits(v.length > 12 ? `${v.slice(0, 12)}…` : v));
-  if (type === 'email') {
-    const at = v.lastIndexOf('@');
-    return cap(at > 0 ? `${v[0]}•••@${v.slice(at + 1)}` : '•••');
-  }
-  if (type === 'phone') {
-    const digits = v.replace(/\D/g, '');
-    return `•••${digits.slice(-2)}`;
-  }
   if (type === 'number' || type === 'date' || type === 'yesno') return cap(v);
-  if (NAME_HEADING.test(heading)) return v.split(' ').map((w) => `${w[0]}•••`).join(' ').slice(0, ATTACHMENT_CAPS.sampleChars);
+  if (NAME_HEADING.test(heading) || LETTERED_HEADING.test(heading) || PERSON_LIKE.test(v)) return cap(initials(v.length > 40 ? v.slice(0, 40) : v));
   return v.length > 12 ? `${v.slice(0, 12)}…` : v;
 }
 
