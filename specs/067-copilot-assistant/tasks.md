@@ -61,3 +61,13 @@ Format: `- [ ] T### [P] [US#] description (path)`. [P] = can run in parallel (di
 ## Dependencies
 
 Setup → Foundational → US4 (file checks feed US1) → US1 → US2, US3 (parallel) → US5, US6 (parallel, need only T009/T008) → Polish. T003 must be applied to TEST before T024.
+
+## Phase 10: Convergence
+
+- [X] T028 CRITICAL: Add `ai_action_log` (including `attachments`) and the `ai_user_usage` function to the hand-maintained types, matching the live TEST schema per Constitution III (contradicts) (src/types/database.ts)
+- [X] T029 When a sheet has no heading row, name its columns "Column A", "Column B"… and keep the first row as data so no row values are sent as headings per Edge case "no heading row" / FR-011 (contradicts) (src/lib/spreadsheetImport.ts, src/lib/ai/sheetSummary.ts, src/components/copilot/SheetColumnsPanel.tsx)
+- [X] T030 Tell the Copilot which attachments were refused (file name and reason only) so it can say so per FR-018 (partial) (src/components/copilot/CopilotProvider.tsx, src/lib/ai/attachments.ts, src/app/api/events/[eventId]/copilot/route.ts)
+- [X] T031 Refuse the same file attached twice in one message per Edge case "same file twice" (missing) (src/components/copilot/AttachmentChips.tsx)
+- [X] T032 Say "Try again tomorrow" when the daily limit is reached instead of a minute count per US5/AC2 (partial) (src/components/copilot/CopilotDrawer.tsx, src/components/copilot/AttachmentChips.tsx)
+- [X] T033 Record `jszip` 3.10.2 (direct, pinned), the exceljs overrides (unzipper 0.12.5, archiver 7.0.1, glob 14.0.9) and the sheet-parsing Web Worker in the library list per Constitution V (partial) (context/code-standards.md)
+- [X] T034 With developer approval, record the 4 MB document upload cap and the 12,000-character default (`AI_ATTACHMENT_MAX_CHARS`) in the spec Assumptions and plan Caps per plan: Caps (contradicts) (specs/067-copilot-assistant/spec.md, plan.md)

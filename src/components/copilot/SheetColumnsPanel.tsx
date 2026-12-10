@@ -2,7 +2,7 @@
 
 import { FindingsList } from '@/components/copilot/FindingsList';
 import type { SheetState, TrayItem } from '@/components/copilot/AttachmentChips';
-import { defaultDecisions, headingsLookLikeData, type ColumnDecision } from '@/lib/ai/sheetSummary';
+import { defaultDecisions, type ColumnDecision } from '@/lib/ai/sheetSummary';
 
 /*
  * Feature 067a — "Columns shared with Copilot" (FR-012–FR-014). The organiser sees each column,
@@ -17,7 +17,7 @@ export function SheetColumnsPanel({ item, onChange }: { item: TrayItem; onChange
   const tab = sheet.workbook.sheets[sheet.tab];
   const summary = item.summary;
   const byHeading = new Map(summary?.columns.map((c) => [c.heading, c]) ?? []);
-  const noHeader = headingsLookLikeData(tab.headers);
+  const noHeader = tab.lettered;
 
   const set = (heading: string, decision: ColumnDecision) => onChange({ ...sheet, decisions: { ...sheet.decisions, [heading]: decision } });
   const shared = tab.headers.filter((h) => sheet.decisions[h] === 'shared').length;
@@ -52,7 +52,7 @@ export function SheetColumnsPanel({ item, onChange }: { item: TrayItem; onChange
       </p>
       {noHeader && (
         <p role="note" className="rounded-ui-sm border border-status-warning-border bg-status-warning-bg px-2 py-1.5 text-status-warning-fg">
-          The first row looks like data, not headings. Add a heading row to the file so Copilot can tell what each column is.
+          The first row looks like data, so columns are named by letter and that row is counted as data. Add a heading row to the file so Copilot can tell what each column is.
         </p>
       )}
       <ul className="divide-y divide-outline-variant/60 max-h-64 overflow-y-auto custom-scrollbar">

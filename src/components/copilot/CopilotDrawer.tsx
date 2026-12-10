@@ -11,6 +11,7 @@ import { StatusBadge } from '@/components/data/StatusBadge';
 import { useCopilot } from '@/components/copilot/CopilotProvider';
 import { AttachmentChips, useAttachmentTray } from '@/components/copilot/AttachmentChips';
 import { ATTACH_ACCEPT, pasteIsAttachment } from '@/lib/ai/attachments';
+import { userLimitMessage } from '@/lib/ai/chain';
 
 /*
  * Feature 036 — the Copilot drawer (doc 31, prototype). A non-modal side drawer:
@@ -125,7 +126,7 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
   if (!open || !c || typeof document === 'undefined') return null;
   const pageLabel = EVENT_SECTIONS.find((s) => s.key === c.page)?.label ?? null;
 
-  const canSend = !c.pending && !tray.reading && (!!text.trim() || tray.payload.length > 0);
+  const canSend = !c.pending && !tray.reading && (!!text.trim() || tray.hasUsable);
   const submit = async () => {
     if (!canSend) return;
     const t = text;
@@ -223,9 +224,10 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
                   {m.attachments.map((a, j) => (
                     <span key={j} className="inline-flex items-center gap-1 rounded-ui-sm bg-surface-container-lowest/70 px-1.5 py-0.5 text-[11px] text-on-surface-variant">
                       <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                        {a.type === 'sheet' ? 'table_chart' : 'description'}
+                        {a.type === 'sheet' ? 'table_chart' : a.type === 'refused' ? 'block' : 'description'}
                       </span>
                       {a.name}
+                      {a.type === 'refused' && <span className="sr-only"> (not shared)</span>}
                     </span>
                   ))}
                 </span>
@@ -282,7 +284,7 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
             {c.failed === 'limit'
               ? 'This organisation has reached its Copilot limit for this month. A Stawi admin can raise it.'
               : c.failed === 'user_limit'
-                ? `You’ve reached your Copilot limit for now. Try again in ${c.retryAfterMinutes ?? 10} minute${c.retryAfterMinutes === 1 ? '' : 's'}.`
+                ? userLimitMessage(c.retryAfterMinutes)
                 : c.failed === 'busy'
                 ? 'Copilot is busy. Try again in a few seconds.'
                 : 'Copilot is unavailable right now; everything else works.'}

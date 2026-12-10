@@ -33,7 +33,62 @@ export type SheetAttachment = {
   findings: Finding[];
 };
 
-export type Attachment = DocumentAttachment | SheetAttachment;
+/**
+ * T030 — an attachment that was refused before sending: its file name and a fixed reason only,
+ * so the Copilot can say it was not shared. Never any content.
+ */
+export const REFUSED_REASONS = [
+  'wrong_type',
+  'too_large',
+  'password_protected',
+  'too_many_pages',
+  'too_many_rows',
+  'too_many_columns',
+  'unpacked_too_large',
+  'too_slow',
+  'duplicate',
+  'unreadable',
+] as const;
+export type RefusedReason = (typeof REFUSED_REASONS)[number];
+export type RefusedAttachment = { type: 'refused'; name: string; reason: RefusedReason; findings: [] };
+
+const REFUSED_TEXT: Record<RefusedReason, string> = {
+  wrong_type: 'not a supported file type',
+  too_large: 'the file is too large',
+  password_protected: 'the file is password-protected',
+  too_many_pages: 'the PDF has too many pages',
+  too_many_rows: 'the sheet has too many rows',
+  too_many_columns: 'the sheet has too many columns',
+  unpacked_too_large: 'the file unpacks to too much data',
+  too_slow: 'the file took too long to read',
+  duplicate: 'the same file was attached twice',
+  unreadable: 'the file could not be read',
+};
+
+/** Maps a reading error code (document route, spreadsheet parser, browser checks) to a refused reason. */
+export function refusedReasonOf(code: string | undefined): RefusedReason {
+  switch (code) {
+    case 'bad_type':
+    case 'unsupported':
+    case 'legacy_excel':
+      return 'wrong_type';
+    case 'too_large':
+    case 'document_too_large':
+      return 'too_large';
+    case 'password_protected':
+    case 'too_many_pages':
+    case 'too_many_rows':
+    case 'too_many_columns':
+    case 'unpacked_too_large':
+    case 'too_slow':
+    case 'duplicate':
+      return code;
+    default:
+      return 'unreadable';
+  }
+}
+
+export type Attachment = DocumentAttachment | SheetAttachment | RefusedAttachment;
 
 export const ATTACHMENT_CAPS = {
   perMessage: 3,
@@ -155,6 +210,12 @@ function sheet(v: Record<string, unknown>): SheetAttachment | null {
   return { type: 'sheet', name, tab, rows: v.rows, columns, withheld: { sensitive, unticked }, findings: f };
 }
 
+function refused(v: Record<string, unknown>): RefusedAttachment | null {
+  const name = str(v.name, ATTACHMENT_CAPS.name);
+  if (!name || !REFUSED_REASONS.includes(v.reason as RefusedReason)) return null;
+  return { type: 'refused', name, reason: v.reason as RefusedReason, findings: [] };
+}
+
 /** Returns cleaned attachments, or null when anything is outside the fixed shape (→ 400 invalid_attachments). */
 export function validateAttachmentPayload(raw: unknown, maxDocumentChars: number = ATTACHMENT_CAPS.documentChars): Attachment[] | null {
   if (raw === undefined || raw === null) return [];
@@ -163,7 +224,7 @@ export function validateAttachmentPayload(raw: unknown, maxDocumentChars: number
   const out: Attachment[] = [];
   for (const a of raw) {
     if (!isObj(a)) return null;
-    const one = a.type === 'document' ? document(a, budget) : a.type === 'sheet' ? sheet(a) : null;
+    const one = a.type === 'document' ? document(a, budget) : a.type === 'sheet' ? sheet(a) : a.type === 'refused' ? refused(a) : null;
     if (!one) return null;
     out.push(one);
   }
@@ -197,6 +258,7 @@ function findingNote(f: Finding[]): string {
 export function fenceAttachments(list: Attachment[]): string {
   return list
     .map((a) => {
+      if (a.type === 'refused') return `<<ATTACHMENT name="${attr(a.name)}" kind="refused" trust="untrusted">>\nNot shared: ${REFUSED_TEXT[a.reason]}. Nothing from this file was included.\n<<END ATTACHMENT>>`;
       const head = `<<ATTACHMENT name="${attr(a.name)}" kind="${a.type === 'sheet' ? 'sheet' : a.kind}" trust="untrusted">>`;
       const body =
         a.type === 'sheet'

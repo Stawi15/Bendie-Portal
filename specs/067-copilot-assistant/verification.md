@@ -76,3 +76,14 @@ Migration applied to TEST (`baqivpboykobrqlxxoph`) by the developer on 2026-12-1
 | 11 Full-size documents untested with the AI | Found a real failure: Groq's on-demand tier allows 7,000 input tokens a minute, so a 60,000-character document was refused by every provider. Shared document text is now capped at 12,000 characters per message (setting `AI_ATTACHMENT_MAX_CHARS`, 2,000–60,000) and the chip says "Only the start is shared" | F5: 62,000-character document answered |
 
 Browser checks: 29 of 29 pass (`evidence/browser-checks.json`). Unit tests 395 pass; type check and build pass. The adversarial evaluation was not re-run (prompt unchanged).
+
+## Convergence (T028–T034), 2026-12-10
+
+- T028: `ai_action_log` row type (with `attachments`) and `AiUserUsageResult` added to `src/types/database.ts`, matched against the TEST schema.
+- Unit tests: 401 passed. `tsc`, lint (no new warnings) and build pass.
+- Browser checks on TEST (`evidence/browser-checks-convergence.json`): 6/6 passed.
+  - C1: a CSV with no heading row shows "Column A, B, C" and 3 rows.
+  - C2: the same file attached twice is refused.
+  - C3–C5: a refused file goes to the Copilot as its name and reason only, and the answer names it.
+  - C6: no page errors.
+- Screenshots: `evidence/columns-no-heading.png`, `evidence/drawer-refused.png`.

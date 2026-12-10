@@ -34,6 +34,8 @@ export type ParsedSheet = ParsedCsv & {
   rowNumbers?: number[];
   /** 067a, Excel only: cells that hold a formula ("B7"); their cached value is what `rows` shows. */
   formulaCells?: string[];
+  /** 067a, Excel only: the worksheet row the headings were read from. */
+  headerRow?: number;
 };
 
 export type ParsedWorkbook = { filename: string; sheets: ParsedSheet[] };
@@ -387,7 +389,7 @@ export function readWorksheet(worksheet: WorksheetLike): ParsedSheet | null {
       `The sheet “${worksheet.name}” has ${rows.length.toLocaleString()} rows. Split it into files of ${MAX_SPREADSHEET_ROWS.toLocaleString()} rows or fewer.`
     );
   }
-  return { name: worksheet.name, headers, rows, rowNumbers, ...(formulaCells.length ? { formulaCells: formulaCells.filter(Boolean) } : {}) };
+  return { name: worksheet.name, headers, rows, rowNumbers, headerRow: headerRow.row, ...(formulaCells.length ? { formulaCells: formulaCells.filter(Boolean) } : {}) };
 }
 
 /** 067a: the Copilot reads at most this many columns per sheet. */

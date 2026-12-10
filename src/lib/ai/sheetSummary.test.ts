@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultDecisions, detectType, headingsLookLikeData, maskSample, summarise } from './sheetSummary';
+import { defaultDecisions, detectType, headingsLookLikeData, maskSample, summarise, withColumnLetters } from './sheetSummary';
 
 const HEAD = ['Full name', 'Email', 'Phone', 'Company', 'Passport No', 'Dietary requirements', 'Notes'];
 const ROWS = [
@@ -66,5 +66,27 @@ describe('067a samples come from different rows per column', () => {
     const s = summarise({ name: 'a.csv', tab: 'T', headers, rows, decisions: {} });
     const firstRowOf = s.columns.map((c) => c.samples[0].match(/\d+/)?.[0] ?? c.samples[0]);
     expect(new Set(firstRowOf.slice(1)).size).toBe(3);
+  });
+});
+
+describe('withColumnLetters (T029)', () => {
+  it('names columns by letter and keeps the first row as data when it is not headings', () => {
+    const headers = ['Amina Otieno', 'amina@example.com', '+254 712 345 678'];
+    const out = withColumnLetters({ headers, rowNumbers: [2], rows: [{ [headers[0]]: 'Brian', [headers[1]]: 'b@x.io', [headers[2]]: '0712' }] });
+    expect(out.lettered).toBe(true);
+    expect(out.headers).toEqual(['Column A', 'Column B', 'Column C']);
+    expect(out.rows).toHaveLength(2);
+    expect(out.rows[0]['Column B']).toBe('amina@example.com');
+    expect(out.rows[1]['Column A']).toBe('Brian');
+    expect(out.rowNumbers).toEqual([1, 2]);
+    const summary = summarise({ name: 'f.csv', tab: 'f', headers: out.headers, rows: out.rows, rowNumbers: out.rowNumbers, decisions: defaultDecisions(out.headers) });
+    expect(summary.columns.map((c) => c.heading)).toEqual(['Column A', 'Column B', 'Column C']);
+    expect(summary.rows).toBe(2);
+  });
+
+  it('leaves a sheet with real headings alone', () => {
+    const out = withColumnLetters({ headers: ['Name', 'Email'], rows: [{ Name: 'A', Email: 'a@x.io' }] });
+    expect(out.lettered).toBe(false);
+    expect(out.headers).toEqual(['Name', 'Email']);
   });
 });

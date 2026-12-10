@@ -23,13 +23,14 @@ Add safe attachments to the Studio 2.0 Copilot panel. Documents (PDF, DOCX, TXT,
 | Cap | Value |
 |---|---|
 | File size | 10 MB (as 055) |
+| Document upload (PDF, DOCX, TXT) | 4 MB, checked in the browser: documents go to the server and the host accepts about 4.5 MB per request (approved by the developer 2026-12-10) |
 | Attachments per message | 3 (pasted text counts as one) |
 | Paste becomes an attachment | over 600 characters or 8 lines |
 | PDF pages | 50 |
 | DOCX/XLSX unpacked size | 50 MB, and compression ratio ≤ 100:1 per entry |
 | Sheet rows / columns | 5,000 (existing) / 100 |
 | Reading time | 15 s (server route; browser parse in a cancellable step) |
-| Document text shared | 60,000 characters per message in total (existing cap) |
+| Document text shared | 12,000 characters per message in total by default (`AI_ATTACHMENT_MAX_CHARS`, 2,000–60,000; 60,000 is the hard ceiling). The default fits the smallest provider's input-per-minute limit with the base prompt (approved by the developer 2026-12-10) |
 | Masked samples | 3 per column, each ≤ 40 characters |
 | Per-person limits | 20 requests per rolling 10 minutes; 200 per server day |
 

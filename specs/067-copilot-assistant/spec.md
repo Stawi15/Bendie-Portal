@@ -203,7 +203,7 @@ An organiser downloads a CSV from any Studio list or import screen. Values that 
 ## Assumptions
 
 - Studio 2.0 and the organisation's Copilot switch decide availability, as for the Copilot today; permissions to see event data are unchanged.
-- Caps: 10 MB per file (as 055); suggested starting values for the rest, to be fixed in the plan: 50 PDF pages, 50 MB unpacked for Word and Excel, 5,000 rows and 100 columns per sheet, 15 seconds reading time; document text shared up to the existing 60,000-character limit.
+- Caps: 10 MB per file (as 055); suggested starting values for the rest, to be fixed in the plan: 50 PDF pages, 50 MB unpacked for Word and Excel, 5,000 rows and 100 columns per sheet, 15 seconds reading time; document text shared up to the existing 60,000-character limit. Approved by the developer 2026-12-10 after the build: documents are uploaded only up to 4 MB (the hosting platform accepts about 4.5 MB per request), and by default up to 12,000 characters of document text are shared per message (an administrator setting, 2,000–60,000), so a long document fits the AI provider's per-minute limit; the organiser sees "Only the start is shared" when text is cut.
 - Sensitive-column detection works on headings (English wordings, abbreviations, Swahili equivalents); vague headings rely on the organiser unticking, which the panel prompts for.
 - "Day" for the daily limit is the server's day; per-person limits use the existing usage records (a small database change may be needed and is applied to the test database by the developer).
 - Shared document text may be used by the Copilot in ordinary answers and drafts within its current abilities; analysis over sheets (067b) and sorting into destinations (067c) come later.

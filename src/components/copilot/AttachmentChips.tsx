@@ -4,10 +4,11 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { SheetColumnsPanel } from '@/components/copilot/SheetColumnsPanel';
 import { FindingsList, findingsHeadline } from '@/components/copilot/FindingsList';
-import { ATTACHMENT_CAPS, attachmentKindOf, type Attachment, type DocumentAttachment, type Finding, type SheetAttachment } from '@/lib/ai/attachments';
-import { defaultDecisions, summarise, type ColumnDecision } from '@/lib/ai/sheetSummary';
+import { ATTACHMENT_CAPS, attachmentKindOf, refusedReasonOf, type Attachment, type RefusedReason, type DocumentAttachment, type Finding, type SheetAttachment } from '@/lib/ai/attachments';
+import { defaultDecisions, summarise, withColumnLetters, type ColumnDecision } from '@/lib/ai/sheetSummary';
+import { userLimitMessage } from '@/lib/ai/chain';
 import { documentReadError } from '@/lib/ai/useDocumentImport';
-import type { ParsedWorkbook } from '@/lib/spreadsheetImport';
+import type { ParsedSheet, ParsedWorkbook } from '@/lib/spreadsheetImport';
 
 /*
  * Feature 067a — Copilot attachments in the drawer (FR-001–FR-004, FR-016).
@@ -15,7 +16,9 @@ import type { ParsedWorkbook } from '@/lib/spreadsheetImport';
  * spreadsheets are read and summarised here in the browser and their rows never leave it.
  */
 
-export type SheetState = { workbook: ParsedWorkbook; tab: number; decisions: Record<string, ColumnDecision> };
+/** `lettered`: the file had no heading row, so columns are named "Column A"… (T029). */
+export type CopilotSheet = ParsedSheet & { lettered: boolean };
+export type SheetState = { workbook: { filename: string; sheets: CopilotSheet[] }; tab: number; decisions: Record<string, ColumnDecision> };
 export type TrayItem = {
   id: string;
   name: string;
@@ -23,6 +26,8 @@ export type TrayItem = {
   size?: number;
   status: 'reading' | 'ready' | 'refused';
   error?: string;
+  /** T030: the fixed reason sent to the Copilot (never the file's content). */
+  reason?: RefusedReason;
   doc?: DocumentAttachment;
   sheet?: SheetState;
   /** Worked out once whenever the sheet, tab or ticks change (never on every render). */
@@ -33,7 +38,7 @@ const formatSize = (n?: number) => (n === undefined ? '' : n < 1024 * 1024 ? `${
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 function readError(code: string | undefined, minutes?: number): string {
-  if (code === 'copilot_user_limit') return `You’ve reached your Copilot limit for now. Try again in ${minutes ?? 10} minute${minutes === 1 ? '' : 's'}.`;
+  if (code === 'copilot_user_limit') return userLimitMessage(minutes);
   if (code === 'bad_type') return 'Attach a CSV, Excel (.xlsx), PDF, Word (.docx) or text (.txt) file.';
   if (code === 'document_too_large') return 'Documents over 4 MB can’t be read yet. Paste the part you need, or save a smaller copy.';
   return documentReadError(code, 'items');
@@ -50,25 +55,31 @@ export function findingsOf(item: TrayItem): Finding[] {
 }
 
 /** Reads a spreadsheet in a worker; terminating it is a real stop after the time limit (FR-008). */
+class SheetReadError extends Error {
+  constructor(message: string, public code?: string) {
+    super(message);
+  }
+}
+
 function parseInWorker(file: File): Promise<ParsedWorkbook> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('../../lib/sheetParse.worker.ts', import.meta.url));
     const timer = window.setTimeout(() => {
       worker.terminate();
-      reject(new Error('That file took too long to read. Try a smaller file, or save it as CSV.'));
+      reject(new SheetReadError('That file took too long to read. Try a smaller file, or save it as CSV.', 'too_slow'));
     }, ATTACHMENT_CAPS.readMs);
     const done = () => {
       window.clearTimeout(timer);
       worker.terminate();
     };
-    worker.onmessage = (e: MessageEvent<{ ok: true; workbook: ParsedWorkbook } | { ok: false; message: string }>) => {
+    worker.onmessage = (e: MessageEvent<{ ok: true; workbook: ParsedWorkbook } | { ok: false; code?: string; message: string }>) => {
       done();
       if (e.data.ok) resolve(e.data.workbook);
-      else reject(new Error(e.data.message));
+      else reject(new SheetReadError(e.data.message, e.data.code));
     };
     worker.onerror = () => {
       done();
-      reject(new Error('We couldn’t read that file. Check it opens on your computer.'));
+      reject(new SheetReadError('We couldn’t read that file. Check it opens on your computer.', 'unreadable'));
     };
     worker.postMessage(file);
   });
@@ -92,14 +103,14 @@ export function useAttachmentTray(eventId: string) {
         const json = (await res.json().catch(() => null)) as (Omit<DocumentAttachment, 'type'> & { error?: string; retryAfterMinutes?: number }) | null;
         if (gen !== generation.current) return;
         // A 413 from the hosting platform itself has no JSON body.
-        if (res.status === 413 && !json) return update(id, { status: 'refused', error: readError('document_too_large') });
-        if (!res.ok || !json || json.error) return update(id, { status: 'refused', error: readError(json?.error, json?.retryAfterMinutes) });
+        if (res.status === 413 && !json) return update(id, { status: 'refused', error: readError('document_too_large'), reason: 'too_large' });
+        if (!res.ok || !json || json.error) return update(id, { status: 'refused', error: readError(json?.error, json?.retryAfterMinutes), reason: refusedReasonOf(json?.error) });
         update(id, {
           status: 'ready',
           doc: { type: 'document', name: json.name, kind: json.kind, text: json.text, truncated: json.truncated, findings: json.findings ?? [], ...(json.pages ? { pages: json.pages } : {}) },
         });
       } catch {
-        if (gen === generation.current) update(id, { status: 'refused', error: readError(undefined) });
+        if (gen === generation.current) update(id, { status: 'refused', error: readError(undefined), reason: 'unreadable' });
       }
     },
     [eventId, update]
@@ -109,13 +120,18 @@ export function useAttachmentTray(eventId: string) {
     async (id: string, file: File) => {
       const gen = generation.current;
       try {
-        const workbook = await parseInWorker(file);
+        const parsed = await parseInWorker(file);
         if (gen !== generation.current) return;
+        const workbook = { filename: parsed.filename, sheets: parsed.sheets.map((s) => withColumnLetters(s)) };
         const sheet = { workbook, tab: 0, decisions: defaultDecisions(workbook.sheets[0].headers) };
         update(id, { status: 'ready', sheet, summary: summaryFor(file.name, sheet) });
       } catch (err) {
         if (gen !== generation.current) return;
-        update(id, { status: 'refused', error: err instanceof Error ? err.message : 'We couldn’t read that file. Check it opens on your computer.' });
+        update(id, {
+          status: 'refused',
+          error: err instanceof Error ? err.message : 'We couldn’t read that file. Check it opens on your computer.',
+          reason: refusedReasonOf(err instanceof SheetReadError ? err.code : undefined),
+        });
       }
     },
     [update]
@@ -130,12 +146,17 @@ export function useAttachmentTray(eventId: string) {
   const addFiles = useCallback(
     (files: File[]) => {
       if (!files.length || !room(items.length, files.length)) return;
+      // T031: the same file (name and size) twice in one message is refused, not read again.
+      const seen = new Set(items.filter((i) => i.source !== 'paste').map((i) => `${i.name}\u0000${i.size}`));
       const added: TrayItem[] = files.map((f) => {
+        const key = `${f.name}\u0000${f.size}`;
+        if (seen.has(key)) return { id: uid(), name: f.name, source: attachmentKindOf(f.name) ?? 'document', size: f.size, status: 'refused', error: 'This file is already attached.', reason: 'duplicate' };
+        seen.add(key);
         const kind = attachmentKindOf(f.name);
-        if (!kind) return { id: uid(), name: f.name, source: 'document', size: f.size, status: 'refused', error: readError('bad_type') };
-        if (f.size > ATTACHMENT_CAPS.fileBytes) return { id: uid(), name: f.name, source: kind, size: f.size, status: 'refused', error: readError('too_large') };
+        if (!kind) return { id: uid(), name: f.name, source: 'document', size: f.size, status: 'refused', error: readError('bad_type'), reason: 'wrong_type' };
+        if (f.size > ATTACHMENT_CAPS.fileBytes) return { id: uid(), name: f.name, source: kind, size: f.size, status: 'refused', error: readError('too_large'), reason: 'too_large' };
         // Documents are uploaded to the server, whose hosting accepts about 4.5 MB per request.
-        if (kind === 'document' && f.size > ATTACHMENT_CAPS.documentUploadBytes) return { id: uid(), name: f.name, source: kind, size: f.size, status: 'refused', error: readError('document_too_large') };
+        if (kind === 'document' && f.size > ATTACHMENT_CAPS.documentUploadBytes) return { id: uid(), name: f.name, source: kind, size: f.size, status: 'refused', error: readError('document_too_large'), reason: 'too_large' };
         return { id: uid(), name: f.name, source: kind, size: f.size, status: 'reading' };
       });
       setItems((list) => [...list, ...added]);
@@ -150,7 +171,7 @@ export function useAttachmentTray(eventId: string) {
       });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [items.length, readDocument, readSheet]
+    [items, readDocument, readSheet]
   );
 
   const addPaste = useCallback(
@@ -171,14 +192,22 @@ export function useAttachmentTray(eventId: string) {
   }, []);
   const setSheet = useCallback((id: string, sheet: SheetState) => setItems((list) => list.map((i) => (i.id === id ? { ...i, sheet, summary: summaryFor(i.name, sheet) } : i))), []);
 
+  // Refused files go too, as name and reason only, so the Copilot can say they weren't shared (T030).
   const payload = useMemo<Attachment[]>(
-    () => items.filter((i) => i.status === 'ready').map((i) => i.doc ?? i.summary).filter((a): a is Attachment => !!a),
+    () =>
+      items
+        .map((i): Attachment | undefined =>
+          i.status === 'refused' ? { type: 'refused', name: i.name, reason: i.reason ?? 'unreadable', findings: [] } : i.status === 'ready' ? (i.doc ?? i.summary) : undefined
+        )
+        .filter((a): a is Attachment => !!a),
     [items]
   );
 
   return {
     items,
     payload,
+    /** At least one attachment that will actually be shared. */
+    hasUsable: items.some((i) => i.status === 'ready'),
     reading: items.some((i) => i.status === 'reading'),
     hasDocument: items.some((i) => i.status === 'ready' && (i.source === 'document' || i.source === 'paste')),
     addFiles,

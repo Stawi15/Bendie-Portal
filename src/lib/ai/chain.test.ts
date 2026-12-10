@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GEMINI_SIGNATURE_PLACEHOLDER, busyWaitSeconds, userLimitDecision, dayStartUtc, providersFromEnv, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
+import { GEMINI_SIGNATURE_PLACEHOLDER, busyWaitSeconds, userLimitDecision, userLimitMessage, dayStartUtc, providersFromEnv, monthStartUtc, parseUsage, requestBody, retrySameProvider, shouldFallBack, usableProviders, usedShare, type ProviderSettings } from './chain';
 
 const P: ProviderSettings[] = [
   { id: 'groq', baseUrl: 'g', apiKey: 'k1', model: 'q' },
@@ -108,5 +108,14 @@ describe('067a per-person limits', () => {
   });
   it('refuses at 200 per day until the next UTC day', () => {
     expect(userLimitDecision({ recent: 0, today: 200 }, now)).toEqual({ ok: false, retryAfterMinutes: 720 });
+  });
+});
+
+describe('userLimitMessage (T032)', () => {
+  it('says tomorrow for the daily limit and minutes for the 10-minute limit', () => {
+    expect(userLimitMessage(300)).toBe('You’ve reached today’s Copilot limit. Try again tomorrow.');
+    expect(userLimitMessage(4)).toBe('You’ve reached your Copilot limit for now. Try again in 4 minutes.');
+    expect(userLimitMessage(1)).toMatch(/1 minute\.$/);
+    expect(userLimitMessage(null)).toMatch(/10 minutes\.$/);
   });
 });

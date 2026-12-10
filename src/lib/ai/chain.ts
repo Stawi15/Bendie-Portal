@@ -2,6 +2,7 @@
  * Feature 054 — pure parts of the Copilot provider chain (no network, no settings), so they can
  * be unit tested. The chain itself is in provider.ts; the order and models come from config.ts.
  */
+import type { AiUserUsageResult } from '@/types/database';
 
 export type ProviderId = 'groq' | 'gemini' | 'openai';
 
@@ -190,6 +191,16 @@ export const WARN_SHARE = 0.8;
 /** Feature 067a — per-person limits (FR-019): requests per rolling 10 minutes and per UTC day. */
 export const USER_LIMITS = { windowMinutes: 10, perWindow: 20, perDay: 200 } as const;
 
+/**
+ * T032 — the words shown when a person's limit is reached. A wait longer than the 10-minute
+ * window means the daily limit was reached, so the message says "tomorrow", not a minute count.
+ */
+export function userLimitMessage(retryAfterMinutes: number | null | undefined): string {
+  const m = retryAfterMinutes ?? USER_LIMITS.windowMinutes;
+  if (m > USER_LIMITS.windowMinutes) return 'You’ve reached today’s Copilot limit. Try again tomorrow.';
+  return `You’ve reached your Copilot limit for now. Try again in ${m} minute${m === 1 ? '' : 's'}.`;
+}
+
 export type UserLimitResult = { ok: true } | { ok: false; retryAfterMinutes: number };
 
 /**
@@ -197,7 +208,7 @@ export type UserLimitResult = { ok: true } | { ok: false; retryAfterMinutes: num
  * will leave the 10-minute window first (when known), used to say how long to wait.
  */
 export function userLimitDecision(raw: unknown, now = new Date(), oldestInWindow?: Date | null): UserLimitResult {
-  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof AiUserUsageResult, unknown>>;
   const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v) || 0);
   if (n(o.today) >= USER_LIMITS.perDay) {
     const next = dayStartUtc(now).getTime() + 86_400_000;

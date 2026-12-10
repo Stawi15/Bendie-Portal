@@ -2,6 +2,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { dayStartUtc, monthStartUtc, parseUsage, userLimitDecision, USER_LIMITS, type OrgUsage, type ProviderId, type UserLimitResult } from './chain';
 import type { AttachmentCounts } from './attachments';
+import type { AiActionOutcome } from '@/types/database';
 
 /**
  * Feature 054 — the Copilot switch, usage and records, all through the caller's own client
@@ -35,7 +36,7 @@ export type UsageRecord = {
   tokens_in: number;
   tokens_out: number;
   ms: number;
-  outcome: 'answered' | 'limit' | 'unavailable' | 'failed';
+  outcome: AiActionOutcome;
   /** 067a: counts only, never names or text. Omitted when nothing was attached. */
   attachments?: AttachmentCounts;
 };

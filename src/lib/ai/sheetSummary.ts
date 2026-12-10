@@ -94,6 +94,27 @@ export function headingsLookLikeData(headers: string[]): boolean {
   return dataLike >= Math.max(1, Math.ceil(headers.length / 3));
 }
 
+/**
+ * When the first row is data, not headings (T029), name the columns "Column A", "Column B"… and
+ * keep that row as data, so no cell value is ever sent as a heading.
+ */
+export function withColumnLetters<T extends { headers: string[]; rows: Record<string, string>[]; rowNumbers?: number[]; headerRow?: number }>(
+  sheet: T
+): T & { lettered: boolean } {
+  if (!headingsLookLikeData(sheet.headers)) return { ...sheet, lettered: false };
+  const names = sheet.headers.map((_, i) => `Column ${columnLetter(i)}`);
+  const relabel = (row: Record<string, string>) => Object.fromEntries(sheet.headers.map((h, i) => [names[i], row[h] ?? '']));
+  const first = Object.fromEntries(sheet.headers.map((h, i) => [names[i], h]));
+  const firstRow = sheet.headerRow ?? 1;
+  return {
+    ...sheet,
+    headers: names,
+    rows: [first, ...sheet.rows.map(relabel)],
+    rowNumbers: [firstRow, ...(sheet.rowNumbers ?? sheet.rows.map((_, r) => r + 2))],
+    lettered: true,
+  };
+}
+
 /** Default decisions: sensitive headings locked out, everything else shared. */
 export function defaultDecisions(headers: string[]): Record<string, ColumnDecision> {
   return Object.fromEntries(headers.map((h) => [h, classifyHeading(h) === 'sensitive' ? 'sensitive' : 'shared']));
