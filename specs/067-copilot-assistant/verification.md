@@ -63,3 +63,16 @@ Migration applied to TEST (`baqivpboykobrqlxxoph`) by the developer on 2026-12-1
 ## Pending
 
 - Main folder: run `npm install` once (package-lock changed) before the next dev-server start.
+
+## Review fixes (2026-12-10, after /review)
+
+| Review item | Fix | Check |
+|---|---|---|
+| 1 Uploads over ~4.5 MB fail on Vercel | Documents over 4 MB are refused in the browser with a clear message (spreadsheets, read in the browser, keep 10 MB); a platform 413 without JSON shows the same message. The 055 "Read a document" path still has the old limit (pre-existing, not changed). | F1 |
+| 2 Big Excel files froze the page | Copilot sheets are read in a Web Worker (`src/lib/sheetParse.worker.ts`); the 15 s limit terminates it | F2: 5,000 × 30 sheet in 1.0 s, page kept running |
+| 3 Samples could line up into one record | Each column takes examples from a different row; ID-like values keep only their last 2 digits | Unit tests; F4 |
+| 6 Typing lag with a big sheet | The summary is worked out once per change to the sheet, tab or ticks | F3: 45 characters typed in 38 ms |
+| 10 Code before migration takes the Copilot down | Still fails closed; the server log now names the missing migration; runbook says to apply migration 6 before deploying | Runbook |
+| 11 Full-size documents untested with the AI | Found a real failure: Groq's on-demand tier allows 7,000 input tokens a minute, so a 60,000-character document was refused by every provider. Shared document text is now capped at 12,000 characters per message (setting `AI_ATTACHMENT_MAX_CHARS`, 2,000–60,000) and the chip says "Only the start is shared" | F5: 62,000-character document answered |
+
+Browser checks: 29 of 29 pass (`evidence/browser-checks.json`). Unit tests 395 pass; type check and build pass. The adversarial evaluation was not re-run (prompt unchanged).

@@ -219,22 +219,23 @@ export async function documentText(kind: DocumentKind, bytes: Uint8Array): Promi
 /** 067a: a Copilot attachment — visible text with lines aimed at the AI removed, and findings. */
 export async function readAttachment(
   kind: DocumentKind,
-  bytes: Uint8Array
+  bytes: Uint8Array,
+  maxChars?: number
 ): Promise<{ text: string; truncated: boolean; pages?: number; findings: Finding[] }> {
   const located = await locate(kind, bytes);
   assertHasText(located.lines.join('\n'), located.pages);
-  return guardLocated(located);
+  return guardLocated(located, maxChars);
 }
 
 /** 067a: pasted text — same guard and cap, located by line. */
-export function readPasted(text: string): { text: string; truncated: boolean; findings: Finding[] } {
+export function readPasted(text: string, maxChars?: number): { text: string; truncated: boolean; findings: Finding[] } {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
-  return guardLocated({ lines, where: lines.map((_, i) => `line ${i + 1}`), hidden: [] });
+  return guardLocated({ lines, where: lines.map((_, i) => `line ${i + 1}`), hidden: [] }, maxChars);
 }
 
-function guardLocated(located: Located) {
+function guardLocated(located: Located, maxChars?: number) {
   const guarded = guardText(located.lines.join('\n'), (i) => located.where[i] ?? `line ${i + 1}`);
-  const capped = capText(guarded.text.replace(/\n{3,}/g, '\n\n'));
+  const capped = capText(guarded.text.replace(/\n{3,}/g, '\n\n'), maxChars);
   const findings = [...located.hidden, ...guarded.findings].slice(0, 50);
   return { text: capped.text, truncated: capped.truncated, ...(located.pages ? { pages: located.pages } : {}), findings };
 }

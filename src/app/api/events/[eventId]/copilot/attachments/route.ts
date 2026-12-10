@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { eventGate, fail, noStore, userLimitGate } from '@/lib/ai/orgGate';
+import { aiConfig } from '@/lib/ai/config';
 import { checkDocumentFile } from '@/lib/ai/documentImport';
 import { readAttachment, readPasted, DocumentTextError, type DocumentTextReason } from '@/lib/ai/documentText';
 
@@ -30,12 +31,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const personal = await userLimitGate(ctx.client, ctx.userId);
   if (personal) return personal;
 
+  const maxChars = aiConfig().attachmentChars;
   try {
     if ((request.headers.get('content-type') ?? '').includes('application/json')) {
       const body = (await request.json().catch(() => null)) as { text?: unknown } | null;
       if (typeof body?.text !== 'string' || !body.text.trim()) return fail('bad_request', 400);
       if (body.text.length > MAX_PASTE_CHARS) return fail('too_large', 413);
-      return NextResponse.json({ name: 'Pasted text', kind: 'paste', ...readPasted(body.text) }, noStore);
+      return NextResponse.json({ name: 'Pasted text', kind: 'paste', ...readPasted(body.text, maxChars) }, noStore);
     }
 
     const form = await request.formData().catch(() => null);
@@ -45,7 +47,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const check = checkDocumentFile(file.name, file.size, head);
     if (!check.ok) return fail(check.reason, check.reason === 'too_large' ? 413 : 400);
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const read = await readAttachment(check.kind, bytes);
+    const read = await readAttachment(check.kind, bytes, maxChars);
     return NextResponse.json({ name: file.name.slice(0, 120), kind: check.kind, ...read }, noStore);
   } catch (err) {
     if (err instanceof DocumentTextError) return fail(err.reason, STATUS[err.reason]);

@@ -39,12 +39,26 @@ export function detectType(values: string[]): ColumnType {
 }
 
 const NAME_HEADING = /\b(name|names|first|last|surname|jina)\b/i;
+/** Looks like an ID, account or document number: 5+ digits in a row, or letters followed by 5+ digits. */
+const ID_LIKE = /\d{5,}|\b[A-Z]{1,3}[-\s]?\d{5,}\b/i;
 
-/** A masked example: emails a•••@domain, phones keep the last 2 digits, names the first letter. */
+/** Digits kept only at the end: "A1234567" → "A•••••67". */
+const maskDigits = (v: string) => {
+  let seen = 0;
+  const total = (v.match(/\d/g) ?? []).length;
+  return v.replace(/\d/g, (d) => (++seen > total - 2 ? d : '•'));
+};
+
+/**
+ * A masked example (FR-014): emails a•••@domain, phones keep the last 2 digits, names the first
+ * letter, anything that looks like an ID number keeps only its last 2 digits, other text at most
+ * 12 characters.
+ */
 export function maskSample(type: ColumnType, value: string, heading = ''): string {
   const v = value.trim().replace(/\s+/g, ' ');
   const cap = (s: string) => s.slice(0, ATTACHMENT_CAPS.sampleChars);
   if (!v) return '';
+  if ((type === 'text' || type === 'number') && ID_LIKE.test(v)) return cap(maskDigits(v.length > 12 ? `${v.slice(0, 12)}…` : v));
   if (type === 'email') {
     const at = v.lastIndexOf('@');
     return cap(at > 0 ? `${v[0]}•••@${v.slice(at + 1)}` : '•••');
@@ -136,7 +150,11 @@ export function summarise(input: SummaryInput): SheetAttachment {
     const values = input.rows.map((row) => row[h] ?? '');
     const type = detectType(values);
     const samples: string[] = [];
-    for (let r = 0; r < values.length && samples.length < ATTACHMENT_CAPS.samples; r += 1) {
+    // Each column starts its examples at a different row, so the examples of different columns
+    // don't line up into one person's record (FR-014).
+    const start = values.length ? (c * 7 + Math.floor(values.length / 3)) % values.length : 0;
+    for (let k = 0; k < values.length && samples.length < ATTACHMENT_CAPS.samples; k += 1) {
+      const r = (start + k) % values.length;
       const v = values[r].trim();
       if (!v || flagged.has(ref(c, r))) continue;
       const masked = maskSample(type, v, h);

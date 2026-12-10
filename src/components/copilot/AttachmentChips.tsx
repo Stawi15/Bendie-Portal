@@ -2,12 +2,12 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { StatusBadge } from '@/components/data/StatusBadge';
 import { SheetColumnsPanel } from '@/components/copilot/SheetColumnsPanel';
-import { ATTACHMENT_CAPS, attachmentKindOf, type Attachment, type DocumentAttachment, type Finding } from '@/lib/ai/attachments';
+import { FindingsList, findingsHeadline } from '@/components/copilot/FindingsList';
+import { ATTACHMENT_CAPS, attachmentKindOf, type Attachment, type DocumentAttachment, type Finding, type SheetAttachment } from '@/lib/ai/attachments';
 import { defaultDecisions, summarise, type ColumnDecision } from '@/lib/ai/sheetSummary';
 import { documentReadError } from '@/lib/ai/useDocumentImport';
-import { MAX_COPILOT_COLUMNS, parseSpreadsheetFile, SpreadsheetImportError, type ParsedWorkbook } from '@/lib/spreadsheetImport';
+import type { ParsedWorkbook } from '@/lib/spreadsheetImport';
 
 /*
  * Feature 067a — Copilot attachments in the drawer (FR-001–FR-004, FR-016).
@@ -15,7 +15,7 @@ import { MAX_COPILOT_COLUMNS, parseSpreadsheetFile, SpreadsheetImportError, type
  * spreadsheets are read and summarised here in the browser and their rows never leave it.
  */
 
-type SheetState = { workbook: ParsedWorkbook; tab: number; decisions: Record<string, ColumnDecision> };
+export type SheetState = { workbook: ParsedWorkbook; tab: number; decisions: Record<string, ColumnDecision> };
 export type TrayItem = {
   id: string;
   name: string;
@@ -25,6 +25,8 @@ export type TrayItem = {
   error?: string;
   doc?: DocumentAttachment;
   sheet?: SheetState;
+  /** Worked out once whenever the sheet, tab or ticks change (never on every render). */
+  summary?: SheetAttachment;
 };
 
 const formatSize = (n?: number) => (n === undefined ? '' : n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / (1024 * 1024)).toFixed(1)} MB`);
@@ -33,26 +35,43 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 function readError(code: string | undefined, minutes?: number): string {
   if (code === 'copilot_user_limit') return `You’ve reached your Copilot limit for now. Try again in ${minutes ?? 10} minute${minutes === 1 ? '' : 's'}.`;
   if (code === 'bad_type') return 'Attach a CSV, Excel (.xlsx), PDF, Word (.docx) or text (.txt) file.';
+  if (code === 'document_too_large') return 'Documents over 4 MB can’t be read yet. Paste the part you need, or save a smaller copy.';
   return documentReadError(code, 'items');
 }
 
 /** The sheet summary for the chosen tab and column decisions (never contains rows). */
-export function sheetSummaryOf(item: TrayItem) {
-  if (!item.sheet) return null;
-  const s = item.sheet.workbook.sheets[item.sheet.tab];
-  return summarise({
-    name: item.name,
-    tab: s.name,
-    headers: s.headers,
-    rows: s.rows,
-    rowNumbers: s.rowNumbers,
-    formulaCells: s.formulaCells,
-    decisions: item.sheet.decisions,
-  });
+function summaryFor(name: string, sheet: SheetState): SheetAttachment {
+  const s = sheet.workbook.sheets[sheet.tab];
+  return summarise({ name, tab: s.name, headers: s.headers, rows: s.rows, rowNumbers: s.rowNumbers, formulaCells: s.formulaCells, decisions: sheet.decisions });
 }
 
 export function findingsOf(item: TrayItem): Finding[] {
-  return item.doc?.findings ?? sheetSummaryOf(item)?.findings ?? [];
+  return item.doc?.findings ?? item.summary?.findings ?? [];
+}
+
+/** Reads a spreadsheet in a worker; terminating it is a real stop after the time limit (FR-008). */
+function parseInWorker(file: File): Promise<ParsedWorkbook> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../../lib/sheetParse.worker.ts', import.meta.url));
+    const timer = window.setTimeout(() => {
+      worker.terminate();
+      reject(new Error('That file took too long to read. Try a smaller file, or save it as CSV.'));
+    }, ATTACHMENT_CAPS.readMs);
+    const done = () => {
+      window.clearTimeout(timer);
+      worker.terminate();
+    };
+    worker.onmessage = (e: MessageEvent<{ ok: true; workbook: ParsedWorkbook } | { ok: false; message: string }>) => {
+      done();
+      if (e.data.ok) resolve(e.data.workbook);
+      else reject(new Error(e.data.message));
+    };
+    worker.onerror = () => {
+      done();
+      reject(new Error('We couldn’t read that file. Check it opens on your computer.'));
+    };
+    worker.postMessage(file);
+  });
 }
 
 /** Attachment state for one drawer: add, read, remove, build the payload, clear. */
@@ -72,6 +91,8 @@ export function useAttachmentTray(eventId: string) {
         });
         const json = (await res.json().catch(() => null)) as (Omit<DocumentAttachment, 'type'> & { error?: string; retryAfterMinutes?: number }) | null;
         if (gen !== generation.current) return;
+        // A 413 from the hosting platform itself has no JSON body.
+        if (res.status === 413 && !json) return update(id, { status: 'refused', error: readError('document_too_large') });
         if (!res.ok || !json || json.error) return update(id, { status: 'refused', error: readError(json?.error, json?.retryAfterMinutes) });
         update(id, {
           status: 'ready',
@@ -87,20 +108,14 @@ export function useAttachmentTray(eventId: string) {
   const readSheet = useCallback(
     async (id: string, file: File) => {
       const gen = generation.current;
-      let timer: number | undefined;
       try {
-        const timeout = new Promise<never>((_, reject) => {
-          timer = window.setTimeout(() => reject(new SpreadsheetImportError('unreadable', 'That file took too long to read. Try a smaller file.')), ATTACHMENT_CAPS.readMs);
-        });
-        const workbook = await Promise.race([parseSpreadsheetFile(file, { maxColumns: MAX_COPILOT_COLUMNS }), timeout]);
+        const workbook = await parseInWorker(file);
         if (gen !== generation.current) return;
-        const first = workbook.sheets[0];
-        update(id, { status: 'ready', sheet: { workbook, tab: 0, decisions: defaultDecisions(first.headers) } });
+        const sheet = { workbook, tab: 0, decisions: defaultDecisions(workbook.sheets[0].headers) };
+        update(id, { status: 'ready', sheet, summary: summaryFor(file.name, sheet) });
       } catch (err) {
         if (gen !== generation.current) return;
-        update(id, { status: 'refused', error: err instanceof SpreadsheetImportError ? err.message : 'We couldn’t read that file. Check it opens on your computer.' });
-      } finally {
-        window.clearTimeout(timer);
+        update(id, { status: 'refused', error: err instanceof Error ? err.message : 'We couldn’t read that file. Check it opens on your computer.' });
       }
     },
     [update]
@@ -119,6 +134,8 @@ export function useAttachmentTray(eventId: string) {
         const kind = attachmentKindOf(f.name);
         if (!kind) return { id: uid(), name: f.name, source: 'document', size: f.size, status: 'refused', error: readError('bad_type') };
         if (f.size > ATTACHMENT_CAPS.fileBytes) return { id: uid(), name: f.name, source: kind, size: f.size, status: 'refused', error: readError('too_large') };
+        // Documents are uploaded to the server, whose hosting accepts about 4.5 MB per request.
+        if (kind === 'document' && f.size > ATTACHMENT_CAPS.documentUploadBytes) return { id: uid(), name: f.name, source: kind, size: f.size, status: 'refused', error: readError('document_too_large') };
         return { id: uid(), name: f.name, source: kind, size: f.size, status: 'reading' };
       });
       setItems((list) => [...list, ...added]);
@@ -152,10 +169,10 @@ export function useAttachmentTray(eventId: string) {
     generation.current += 1; // late answers for removed items are ignored
     setItems([]);
   }, []);
-  const setSheet = useCallback((id: string, sheet: SheetState) => update(id, { sheet }), [update]);
+  const setSheet = useCallback((id: string, sheet: SheetState) => setItems((list) => list.map((i) => (i.id === id ? { ...i, sheet, summary: summaryFor(i.name, sheet) } : i))), []);
 
   const payload = useMemo<Attachment[]>(
-    () => items.filter((i) => i.status === 'ready').map((i) => (i.doc ? i.doc : sheetSummaryOf(i))).filter((a): a is Attachment => !!a),
+    () => items.filter((i) => i.status === 'ready').map((i) => i.doc ?? i.summary).filter((a): a is Attachment => !!a),
     [items]
   );
 
@@ -214,9 +231,13 @@ export function AttachmentChips({ tray }: { tray: ReturnType<typeof useAttachmen
                     Reading…
                   </span>
                 )}
-                {item.status === 'ready' && item.doc?.truncated && <span className="text-on-surface-variant">Cut to fit</span>}
+                {item.status === 'ready' && item.doc?.truncated && (
+                  <span className="text-on-surface-variant" title="Long documents are cut so the question fits what the AI can take at once. Paste the part you need to share a later section.">
+                    Only the start is shared
+                  </span>
+                )}
                 {findings.length > 0 && (
-                  <span className="material-symbols-outlined text-[16px] text-status-warning-fg" aria-label="Text aimed at the AI was found" role="img">
+                  <span className="material-symbols-outlined text-[16px] text-status-warning-fg" aria-label={`Warning: ${findingsHeadline(findings)}`} title={findingsHeadline(findings)} role="img">
                     warning
                   </span>
                 )}
@@ -244,30 +265,6 @@ export function AttachmentChips({ tray }: { tray: ReturnType<typeof useAttachmen
         if (item.sheet) return <SheetColumnsPanel key={item.id} item={item} onChange={(sheet) => tray.setSheet(item.id, sheet)} />;
         return <FindingsList key={item.id} findings={findingsOf(item)} />;
       })}
-    </div>
-  );
-}
-
-const FINDING_LABELS: Record<Finding['kind'], string> = { instruction: 'Text aimed at the AI', hidden: 'Hidden text', formula: 'Formula' };
-
-/** Where text aimed at the AI was found (locations only). */
-export function FindingsList({ findings }: { findings: Finding[] }) {
-  if (!findings.length) return null;
-  return (
-    <div className="rounded-ui-md border border-status-warning-border bg-status-warning-bg p-2 text-xs text-status-warning-fg space-y-1">
-      <p className="font-medium inline-flex items-center gap-1">
-        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-          warning
-        </span>
-        Text aimed at the AI was found and will be ignored. It isn’t shared with Copilot.
-      </p>
-      <ul className="flex flex-wrap gap-1">
-        {findings.map((f, i) => (
-          <li key={i}>
-            <StatusBadge.Neutral icon="location_on">{`${FINDING_LABELS[f.kind]}: ${f.where}`}</StatusBadge.Neutral>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

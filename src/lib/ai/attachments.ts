@@ -38,6 +38,8 @@ export type Attachment = DocumentAttachment | SheetAttachment;
 export const ATTACHMENT_CAPS = {
   perMessage: 3,
   fileBytes: 10 * 1024 * 1024,
+  /** Documents go to the server; Vercel accepts about 4.5 MB per request body (067a review). */
+  documentUploadBytes: 4 * 1024 * 1024,
   pasteChars: 600,
   pasteLines: 8,
   pdfPages: 50,
@@ -154,10 +156,10 @@ function sheet(v: Record<string, unknown>): SheetAttachment | null {
 }
 
 /** Returns cleaned attachments, or null when anything is outside the fixed shape (→ 400 invalid_attachments). */
-export function validateAttachmentPayload(raw: unknown): Attachment[] | null {
+export function validateAttachmentPayload(raw: unknown, maxDocumentChars: number = ATTACHMENT_CAPS.documentChars): Attachment[] | null {
   if (raw === undefined || raw === null) return [];
   if (!Array.isArray(raw) || raw.length > ATTACHMENT_CAPS.perMessage) return null;
-  const budget = { chars: ATTACHMENT_CAPS.documentChars };
+  const budget = { chars: Math.min(maxDocumentChars, ATTACHMENT_CAPS.documentChars) };
   const out: Attachment[] = [];
   for (const a of raw) {
     if (!isObj(a)) return null;

@@ -55,7 +55,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     (raw[raw.length - 1] as CopilotMessage).role === 'user';
   if (!valid) return NextResponse.json({ error: 'invalid_messages' }, { status: 400 });
   const page = typeof body?.page === 'string' ? body.page.slice(0, 60) : null;
-  const attachments = validateAttachmentPayload(body?.attachments);
+  const attachments = validateAttachmentPayload(body?.attachments, aiConfig().attachmentChars);
   if (!attachments) return NextResponse.json({ error: 'invalid_attachments' }, { status: 400, ...noStore });
   const counts = attachments.length ? attachmentCounts(attachments) : undefined;
 

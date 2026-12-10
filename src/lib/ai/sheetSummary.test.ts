@@ -24,6 +24,9 @@ describe('067a sheet summary', () => {
     expect(maskSample('text', 'Amina Otieno', 'Full name')).toBe('A••• O•••');
     expect(maskSample('text', 'A long description of the venue')).toBe('A long descr…');
     expect(maskSample('date', '2027-03-11')).toBe('2027-03-11');
+    expect(maskSample('text', 'A1234567', 'Ref')).toBe('A•••••67');
+    expect(maskSample('number', '12345678', 'Member no')).toBe('••••••78');
+    expect(maskSample('text', 'Hall A', 'Room')).toBe('Hall A');
   });
 
   it('never shares rows, sensitive or unticked columns, or flagged cells', () => {
@@ -35,6 +38,7 @@ describe('067a sheet summary', () => {
     expect(s.withheld.unticked).toEqual(['Company']);
     expect(s.columns.map((c) => c.heading)).toEqual(['Full name', 'Email', 'Phone', 'Notes']);
     expect(s.columns.find((c) => c.heading === 'Notes')?.samples).toEqual(['VIP']);
+    expect(json).not.toContain('Brian');
     expect(s.findings).toEqual([
       { kind: 'formula', where: 'Guests!D3' },
       { kind: 'instruction', where: 'Guests!G3' },
@@ -52,5 +56,15 @@ describe('067a sheet summary', () => {
   it('notices a missing heading row', () => {
     expect(headingsLookLikeData(['Amina Otieno', 'amina@example.com', '+254 712 345 678', 'Acme'])).toBe(true);
     expect(headingsLookLikeData(HEAD)).toBe(false);
+  });
+});
+
+describe('067a samples come from different rows per column', () => {
+  it('does not line up one person across columns', () => {
+    const headers = ['Full name', 'Company', 'City', 'Room'];
+    const rows = Array.from({ length: 30 }, (_, i) => ({ 'Full name': `Person${i} X`, Company: `Co${i}`, City: `City${i}`, Room: `Room${i}` }));
+    const s = summarise({ name: 'a.csv', tab: 'T', headers, rows, decisions: {} });
+    const firstRowOf = s.columns.map((c) => c.samples[0].match(/\d+/)?.[0] ?? c.samples[0]);
+    expect(new Set(firstRowOf.slice(1)).size).toBe(3);
   });
 });

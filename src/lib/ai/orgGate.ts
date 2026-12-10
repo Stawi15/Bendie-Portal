@@ -81,8 +81,14 @@ export async function userLimitGate(client: Client, userId: string): Promise<Nex
   try {
     const r = await checkUserLimits(client, userId);
     return r.ok ? null : fail('copilot_user_limit', 429, { retryAfterMinutes: r.retryAfterMinutes });
-  } catch {
-    console.error('copilot: user usage read failed');
+  } catch (err) {
+    // Still fail closed (FR-020); say plainly when the cause is a missing migration.
+    const code = (err as { code?: string })?.code ?? '';
+    console.error(
+      code === 'PGRST202' || code === '42883'
+        ? 'copilot: ai_user_usage() is missing — apply supabase/migrations/copilot_attachments_limits.sql (runbook migration 6)'
+        : `copilot: user usage read failed ${code}`
+    );
     return fail('copilot_unavailable', 503);
   }
 }

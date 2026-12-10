@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
-import { FindingsList, sheetSummaryOf, type TrayItem } from '@/components/copilot/AttachmentChips';
+import { FindingsList } from '@/components/copilot/FindingsList';
+import type { SheetState, TrayItem } from '@/components/copilot/AttachmentChips';
 import { defaultDecisions, headingsLookLikeData, type ColumnDecision } from '@/lib/ai/sheetSummary';
 
 /*
@@ -12,10 +12,10 @@ import { defaultDecisions, headingsLookLikeData, type ColumnDecision } from '@/l
 
 const TYPE_LABELS: Record<string, string> = { text: 'Text', number: 'Number', date: 'Date', email: 'Email', phone: 'Phone', yesno: 'Yes/no' };
 
-export function SheetColumnsPanel({ item, onChange }: { item: TrayItem; onChange: (sheet: NonNullable<TrayItem['sheet']>) => void }) {
+export function SheetColumnsPanel({ item, onChange }: { item: TrayItem; onChange: (sheet: SheetState) => void }) {
   const sheet = item.sheet!;
   const tab = sheet.workbook.sheets[sheet.tab];
-  const summary = useMemo(() => sheetSummaryOf(item), [item]);
+  const summary = item.summary;
   const byHeading = new Map(summary?.columns.map((c) => [c.heading, c]) ?? []);
   const noHeader = headingsLookLikeData(tab.headers);
 
@@ -59,7 +59,7 @@ export function SheetColumnsPanel({ item, onChange }: { item: TrayItem; onChange
         {tab.headers.map((h) => {
           const decision = sheet.decisions[h] ?? 'shared';
           const col = byHeading.get(h.slice(0, 80));
-          const id = `col-${item.id}-${h}`;
+          const id = `col-${item.id}-${tab.headers.indexOf(h)}`;
           if (decision === 'sensitive') {
             return (
               <li key={h} className="flex items-center gap-2 py-1.5 text-on-surface-variant">
