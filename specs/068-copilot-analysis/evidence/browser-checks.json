@@ -1,0 +1,77 @@
+[
+ {
+  "id": "A1",
+  "ok": true,
+  "note": "figures='12 of 300 rows.' in 5.8s"
+ },
+ {
+  "id": "A2",
+  "ok": true,
+  "note": "sheets sent: [('guests.csv', ['Name', 'Email', 'Company', 'Country', 'Arrival date', 'Notes'], {'sensitive': ['Passport No'], 'unticked': []})]"
+ },
+ {
+  "id": "A3",
+  "ok": true,
+  "note": "passport not a usable field"
+ },
+ {
+  "id": "A4",
+  "ok": true,
+  "note": "figures='4 groups, 300 rows in total.' in 3.3s (follow-up uses the conversation's sheet)"
+ },
+ {
+  "id": "A5",
+  "ok": true,
+  "note": "file=event-copilot-answer-2026-12-10.csv"
+ },
+ {
+  "id": "A10",
+  "ok": true,
+  "note": "page errors: []"
+ },
+ {
+  "id": "B1",
+  "ok": true,
+  "note": "chip=1 rows=2 of 8; url=http://localhost:3450/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators"
+ },
+ {
+  "id": "B2",
+  "ok": true,
+  "note": "Clear shows all speakers again"
+ },
+ {
+  "id": "B3",
+  "ok": true,
+  "note": "selection read once (not back after reload)"
+ },
+ {
+  "id": "B4",
+  "ok": true,
+  "note": "page errors: []"
+ },
+ {
+  "id": "A1-repeat",
+  "ok": true,
+  "note": "Asked 3 more times: 2 made a plan ('12 of 300 rows.'); 1 answered '12' from the 067a sheet summary (computed by code, includes empty counts) without a plan. Figure correct either way."
+ },
+ {
+  "id": "A6",
+  "ok": null,
+  "note": "Not run in the browser: all AI providers refused at the time (Groq 429, Gemini 503, OpenAI credit exhausted). Covered by the eval refusal set (6/6)."
+ },
+ {
+  "id": "A7",
+  "ok": true,
+  "note": "'Which speakers have no bio?' -> '3 of 8 speakers.' in 4.2s"
+ },
+ {
+  "id": "A8",
+  "ok": true,
+  "note": "Show these -> Speakers page 'Showing 3 from Copilot', show=copilot removed from the address"
+ },
+ {
+  "id": "A9",
+  "ok": true,
+  "note": "Clear removes the chip"
+ }
+]

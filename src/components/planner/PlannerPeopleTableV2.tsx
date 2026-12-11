@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useCopilotSelection } from '@/lib/copilotSelection';
+import { CopilotSelectionChip } from '@/components/copilot/CopilotSelectionChip';
 import Link from 'next/link';
 import { CellControls, FilterTabs, useRecordAddress } from '@/components/planner/plannerTableParts';
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
@@ -78,9 +80,12 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
   const [filter, setFilter] = useState<ParticipantFilter>('all');
   // undefined = travel not loaded yet → no travel filters until it is.
   const travelLoaded = logisticsById !== undefined;
+  // 067b: opened from the Copilot's "Show these" → only those participants until cleared.
+  const selection = useCopilotSelection(eventId, 'participants');
+  const picked = useMemo(() => (selection.ids ? participants.filter((p) => selection.ids!.has(String(p.id))) : participants), [participants, selection.ids]);
   const shown = useMemo(
-    () => participants.filter((p) => matchesParticipant(p, search, travelLoaded ? filter : 'all', logisticsById?.get(p.id))),
-    [participants, search, filter, travelLoaded, logisticsById]
+    () => picked.filter((p) => matchesParticipant(p, search, travelLoaded ? filter : 'all', logisticsById?.get(p.id))),
+    [picked, search, filter, travelLoaded, logisticsById]
   );
   // Review fix 1 (044a): the open participant lives in the address (?participant=<id>).
   useRecordAddress({
@@ -158,6 +163,7 @@ export function PlannerPeopleTableV2({ eventId, participants, canManage, busyId,
   return (
     <>
       <div className="flex flex-wrap items-end gap-2 mb-3">
+        {selection.ids && <CopilotSelectionChip count={picked.length} onClear={selection.clear} />}
         {travelLoaded && (
           <FilterTabs label="Travel gaps" options={FILTERS} value={filter} onChange={setFilter} />
         )}

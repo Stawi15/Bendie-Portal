@@ -1,6 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useParams } from 'next/navigation';
+import { useCopilotSelection } from '@/lib/copilotSelection';
+import { CopilotSelectionChip } from '@/components/copilot/CopilotSelectionChip';
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import { CellControls, FilterTabs, useRecordAddress } from '@/components/planner/plannerTableParts';
@@ -41,9 +44,10 @@ function Empty({ icon, title, text, canManage, addLabel, onAdd, onImportCsv }: {
   );
 }
 
-function Toolbar<F extends string>({ id, label, filters, filter, setFilter, search, setSearch, placeholder }: { id: string; label: string; filters: { value: F; label: string }[]; filter: F; setFilter: (f: F) => void; search: string; setSearch: (s: string) => void; placeholder: string }) {
+function Toolbar<F extends string>({ id, label, filters, filter, setFilter, search, setSearch, placeholder, lead }: { id: string; label: string; filters: { value: F; label: string }[]; filter: F; setFilter: (f: F) => void; search: string; setSearch: (s: string) => void; placeholder: string; lead?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end gap-2 mb-3">
+      {lead}
       <FilterTabs label={label} options={filters} value={filter} onChange={setFilter} />
       <div className="w-full sm:w-72">
         <label htmlFor={id} className="sr-only">
@@ -92,7 +96,11 @@ const flightName = (f: PlannerFlightClient) => `${f.passengerName} — ${legLabe
 export function PlannerFlightTableV2({ flights, canManage, busyId, onEdit, onDelete, onToggleMarked, onAdd, onImportCsv, selectedId }: FlightProps) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<FlightFilter>('all');
-  const shown = useMemo(() => flights.filter((f) => matchesFlight(f, search, filter)), [flights, search, filter]);
+  // 067b: opened from the Copilot's "Show these" → only those flights until cleared.
+  const { eventId } = useParams<{ eventId: string }>();
+  const selection = useCopilotSelection(eventId, 'flights');
+  const picked = useMemo(() => (selection.ids ? flights.filter((f) => selection.ids!.has(String(f.id))) : flights), [flights, selection.ids]);
+  const shown = useMemo(() => picked.filter((f) => matchesFlight(f, search, filter)), [picked, search, filter]);
   useRecordAddress({ param: 'flight', items: flights, getId: (f) => String(f.id), selectedId: selectedId != null ? String(selectedId) : null, canOpen: canManage, onOpen: onEdit, notFoundMessage: 'That flight couldn’t be found.' });
 
   if (flights.length === 0)
@@ -135,7 +143,7 @@ export function PlannerFlightTableV2({ flights, canManage, busyId, onEdit, onDel
 
   return (
     <>
-      <Toolbar id="flights-search" label="Which flights" filters={FLIGHT_FILTERS} filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} placeholder="Search participant or flight…" />
+      <Toolbar id="flights-search" label="Which flights" filters={FLIGHT_FILTERS} filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} placeholder="Search participant or flight…" lead={selection.ids && <CopilotSelectionChip count={picked.length} onClear={selection.clear} />} />
       {shown.length === 0 ? (
         <DataTable.Empty icon="search" title="No flights match" />
       ) : (
@@ -184,7 +192,10 @@ const bookingName = (b: PlannerHotelBookingClient) => `${b.passengerName}${b.hot
 export function PlannerHotelTableV2({ bookings, canManage, busyId, onEdit, onDelete, onAdd, onImportCsv, selectedId }: HotelProps) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<HotelFilter>('all');
-  const shown = useMemo(() => bookings.filter((b) => matchesHotel(b, search, filter)), [bookings, search, filter]);
+  const { eventId } = useParams<{ eventId: string }>();
+  const selection = useCopilotSelection(eventId, 'hotels');
+  const picked = useMemo(() => (selection.ids ? bookings.filter((b) => selection.ids!.has(String(b.id))) : bookings), [bookings, selection.ids]);
+  const shown = useMemo(() => picked.filter((b) => matchesHotel(b, search, filter)), [picked, search, filter]);
   useRecordAddress({ param: 'booking', items: bookings, getId: (b) => String(b.id), selectedId: selectedId != null ? String(selectedId) : null, canOpen: canManage, onOpen: onEdit, notFoundMessage: 'That hotel booking couldn’t be found.' });
 
   if (bookings.length === 0)
@@ -218,7 +229,7 @@ export function PlannerHotelTableV2({ bookings, canManage, busyId, onEdit, onDel
 
   return (
     <>
-      <Toolbar id="hotels-search" label="Which bookings" filters={HOTEL_FILTERS} filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} placeholder="Search participant, hotel or room…" />
+      <Toolbar id="hotels-search" label="Which bookings" filters={HOTEL_FILTERS} filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} placeholder="Search participant, hotel or room…" lead={selection.ids && <CopilotSelectionChip count={picked.length} onClear={selection.clear} />} />
       {shown.length === 0 ? (
         <DataTable.Empty icon="search" title="No bookings match" />
       ) : (

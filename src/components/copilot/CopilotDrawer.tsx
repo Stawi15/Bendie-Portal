@@ -9,7 +9,8 @@ import toast from 'react-hot-toast';
 import { EVENT_SECTIONS } from '@/lib/eventSectionMeta';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import { useCopilot } from '@/components/copilot/CopilotProvider';
-import { AttachmentChips, useAttachmentTray } from '@/components/copilot/AttachmentChips';
+import { AttachmentChips, analysisSheetsOf, useAttachmentTray } from '@/components/copilot/AttachmentChips';
+import { AnalysisAnswer } from '@/components/copilot/AnalysisAnswer';
 import { ATTACH_ACCEPT, pasteIsAttachment } from '@/lib/ai/attachments';
 import { userLimitMessage } from '@/lib/ai/chain';
 
@@ -36,6 +37,8 @@ const TOOL_LABELS: Record<string, string> = {
   propose_faqs: 'FAQs (proposal)',
   propose_event_details: 'event details (proposal)',
 };
+/** 067b: usage names are `plan_analysis:<source>:<ops>`; the panel only says it counted. */
+const toolLabel = (t: string) => (t.startsWith('plan_analysis') ? 'event lists (counting)' : TOOL_LABELS[t] ?? t);
 
 export function CopilotLauncher() {
   const c = useCopilot();
@@ -131,9 +134,10 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
     if (!canSend) return;
     const t = text;
     const attachments = tray.payload;
+    const sheets = analysisSheetsOf(tray.items);
     setText('');
     tray.clear();
-    await c.send(t, attachments);
+    await c.send(t, attachments, sheets);
   };
 
   return createPortal(
@@ -255,6 +259,7 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
               {m.proposals?.map((p) => (
                 <ProposalCard key={p.id} eventId={eventId} initial={p} />
               ))}
+              {m.analysis && <AnalysisAnswer eventId={eventId} analysis={m.analysis} sheets={c.analysisSheets()} />}
               {!!m.links?.length && (
                 <div className="flex flex-wrap gap-1.5">
                   {m.links.map((l) => (
@@ -268,7 +273,7 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
                 </div>
               )}
               {!!m.tools?.length && (
-                <p className="text-[11px] text-on-surface-variant">Checked: {[...new Set(m.tools.map((t) => TOOL_LABELS[t] ?? t))].join(', ')}</p>
+                <p className="text-[11px] text-on-surface-variant">Checked: {[...new Set(m.tools.map(toolLabel))].join(', ')}</p>
               )}
             </div>
           )

@@ -7,6 +7,7 @@ import { FindingsList, findingsHeadline } from '@/components/copilot/FindingsLis
 import { ATTACHMENT_CAPS, attachmentKindOf, refusedReasonOf, type Attachment, type RefusedReason, type DocumentAttachment, type Finding, type SheetAttachment } from '@/lib/ai/attachments';
 import { defaultDecisions, summarise, withColumnLetters, type ColumnDecision } from '@/lib/ai/sheetSummary';
 import { userLimitMessage } from '@/lib/ai/chain';
+import { analysisSheetFrom, type AnalysisSheet } from '@/lib/ai/analysis/load';
 import { documentReadError } from '@/lib/ai/useDocumentImport';
 import type { ParsedSheet, ParsedWorkbook } from '@/lib/spreadsheetImport';
 
@@ -48,6 +49,11 @@ function readError(code: string | undefined, minutes?: number): string {
 function summaryFor(name: string, sheet: SheetState): SheetAttachment {
   const s = sheet.workbook.sheets[sheet.tab];
   return summarise({ name, tab: s.name, headers: s.headers, rows: s.rows, rowNumbers: s.rowNumbers, formulaCells: s.formulaCells, decisions: sheet.decisions });
+}
+
+/** 067b: the ready sheets as analysis sources (shared columns only), handed to the Copilot on send. */
+export function analysisSheetsOf(items: TrayItem[]): AnalysisSheet[] {
+  return items.flatMap((i) => (i.status === 'ready' && i.sheet && i.summary ? [analysisSheetFrom(i.sheet.workbook.sheets[i.sheet.tab], i.summary)] : []));
 }
 
 export function findingsOf(item: TrayItem): Finding[] {

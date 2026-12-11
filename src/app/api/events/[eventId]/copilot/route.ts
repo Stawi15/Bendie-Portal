@@ -6,6 +6,7 @@ import { createChain } from '@/lib/ai/provider';
 import { orgUsage, recordUse } from '@/lib/ai/usage';
 import { eventGate, userLimitGate } from '@/lib/ai/orgGate';
 import { attachmentCounts, fenceAttachments, validateAttachmentPayload, type AttachmentCounts } from '@/lib/ai/attachments';
+import { validateSheetCatalogs } from '@/lib/ai/analysis/catalog';
 import { canEditEventSettings } from '@/lib/setup/eventRights';
 import type { CopilotMessage } from '@/lib/ai/shared';
 
@@ -23,6 +24,10 @@ import type { CopilotMessage } from '@/lib/ai/shared';
  * Feature 067a: `attachments` (≤ 3, fixed shape: cleaned document text or sheet summaries, never
  * rows) are fenced as untrusted data on this turn's question; the record keeps counts only. The
  * person's own limits (20 per 10 minutes, 200 per day) are checked first (429 copilot_user_limit).
+ *
+ * Feature 067b: `sheets` (≤ 3) are the catalogs of sheets attached earlier in the conversation
+ * (names and types only), so analysis questions can use them; the reply may carry `analysis`,
+ * a checked plan the browser runs. Still one request and one usage record per question.
  */
 
 const noStore = { headers: { 'Cache-Control': 'no-store' } };
@@ -41,7 +46,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!ctx.enabled || !ctx.organizationId) return NextResponse.json({ error: 'copilot_off' }, { status: 403 });
   const organizationId = ctx.organizationId;
 
-  const body = (await request.json().catch(() => null)) as { messages?: unknown; page?: unknown; attachments?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { messages?: unknown; page?: unknown; attachments?: unknown; sheets?: unknown } | null;
   const raw = Array.isArray(body?.messages) ? body.messages : null;
   const valid =
     raw &&
@@ -57,6 +62,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const page = typeof body?.page === 'string' ? body.page.slice(0, 60) : null;
   const attachments = validateAttachmentPayload(body?.attachments, aiConfig().attachmentChars);
   if (!attachments) return NextResponse.json({ error: 'invalid_attachments' }, { status: 400, ...noStore });
+  // 067b: sheets attached earlier in this conversation, as names and types only (never rows).
+  const sheets = validateSheetCatalogs(body?.sheets);
+  if (!sheets) return NextResponse.json({ error: 'invalid_attachments' }, { status: 400, ...noStore });
   const counts = attachments.length ? attachmentCounts(attachments) : undefined;
 
   const personal = await userLimitGate(ctx.client, ctx.userId);
@@ -91,6 +99,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       organizationId,
       proposalTools,
       attachments: attachments.length ? fenceAttachments(attachments) : undefined,
+      sheets,
     });
     await record(ctx.client, base, meta, 'answered', counts);
     return NextResponse.json(reply, noStore);

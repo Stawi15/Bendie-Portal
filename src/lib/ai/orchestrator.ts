@@ -2,7 +2,9 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ProviderError, type Chain, type ChatMessage } from './provider';
 import type { ProviderId } from './chain';
-import { PROPOSAL_TOOL_DEFS, PROPOSAL_TOOL_NAMES, SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
+import { ANALYSIS_TOOL_DEF, PROPOSAL_TOOL_DEFS, PROPOSAL_TOOL_NAMES, SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
+import { catalogPrompt, type SheetCatalog } from './analysis/catalog';
+import { safeIntro, usageName } from './analysis/plan';
 import { createToolRunner } from './tools';
 import { splitDraft, trimHistory, type CopilotLink, type CopilotMessage, type CopilotReply } from './shared';
 import { findPages } from './format';
@@ -35,17 +37,19 @@ export async function answer(
   chain: Chain,
   onMeta?: (meta: AnswerMeta) => void,
   /** 059: the proposal tools this person may use (only kinds they can actually save). */
-  opts: { organizationId?: string | null; proposalTools?: string[]; attachments?: string } = {}
+  opts: { organizationId?: string | null; proposalTools?: string[]; attachments?: string; sheets?: SheetCatalog[] } = {}
 ): Promise<CopilotReply> {
   const chat = chain.chat;
   // The organiser's own words are the only source proposed text may come from (proposals.ts).
   const source = history.filter((m) => m.role === 'user').map((m) => m.content).join('\n');
   const allowed = new Set(opts.proposalTools ?? []);
-  const offered = [...TOOL_DEFS, ...PROPOSAL_TOOL_DEFS.filter((t) => allowed.has(t.function.name))];
+  const offered = [...TOOL_DEFS, ANALYSIS_TOOL_DEF, ...PROPOSAL_TOOL_DEFS.filter((t) => allowed.has(t.function.name))];
   let provider: ProviderId | null = null;
   let model: string | null = null;
   const started = Date.now();
-  const { run, planner, proposals } = createToolRunner(client, eventId, { organizationId: opts.organizationId, source, proposalTools: [...allowed] });
+  const { run, planner, proposals, analyses, catalog } = createToolRunner(client, eventId, { organizationId: opts.organizationId, source, proposalTools: [...allowed], sheets: opts.sheets });
+  // 067b: what plan_analysis may use (names and types only), appended to the instructions.
+  const sources = catalogPrompt(await catalog());
   const messages: ChatMessage[] = [
     {
       role: 'system',
@@ -53,6 +57,7 @@ export async function answer(
         SYSTEM_PROMPT +
         (page ? `\nThe organiser is on the "${page.replace(/[^a-z0-9-]/gi, '')}" page.` : '') +
         // 059: say plainly which changes this organiser can propose (models otherwise guess).
+        `\n${sources}` +
         `\n${allowed.size ? `For this organiser you can propose: ${PROPOSAL_WORDS.filter(([t]) => allowed.has(t)).map(([, w]) => w).join('; ')}. When they ask for one of these and give the text, call the matching propose tool.` : 'This organiser can’t change anything through you: for any change, call find_page and point them to the page.'}`,
     },
     ...trimHistory(history).map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
@@ -117,6 +122,15 @@ export async function answer(
       messages.push({ role: 'assistant', content: res.message.content ?? null, tool_calls: calls });
       for (const call of calls) {
         const out = await run(call.function.name, call.function.arguments);
+        // 067b: a checked plan ends the turn. The browser runs it and writes the figures, so the
+        // model never gets a chance to state (or invent) one.
+        if (call.function.name === 'plan_analysis' && out.ok && analyses.length) {
+          const a = analyses[analyses.length - 1];
+          tools.push({ name: usageName(a.plan), ok: true });
+          const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+          const intro = safeIntro(a.intro, lastUser);
+          return { reply: intro, isDraft: false, tools, links: [], analysis: { plan: a.plan, intro } };
+        }
         if (PROPOSAL_TOOL_NAMES.includes(call.function.name)) {
           const r = out.result as { skipped?: unknown };
           if (Array.isArray(r?.skipped)) skippedNotes.push(...r.skipped.filter((x): x is string => typeof x === 'string'));
