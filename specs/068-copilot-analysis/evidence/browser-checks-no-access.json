@@ -1,0 +1,42 @@
+[
+ {
+  "id": "N0-flights",
+  "ok": null,
+  "note": "route planner-logistics/flights: status=403 capability=None error=planner_identity_unavailable rows=0"
+ },
+ {
+  "id": "N0-participants",
+  "ok": null,
+  "note": "route planner-people: status=403 capability=None error=planner_identity_unavailable rows=0"
+ },
+ {
+  "id": "N0-tasks",
+  "ok": null,
+  "note": "route planner-tasks: status=403 capability=None error=planner_identity_unavailable rows=0"
+ },
+ {
+  "id": "N1",
+  "ok": true,
+  "note": "Copilot available to the staff member (url=http://localhost:3450/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/dashboard?product=bendie)"
+ },
+ {
+  "id": "N2",
+  "ok": true,
+  "note": "figures=None reply='\\n\\nI will count the total number of flights.\\n\\nYou can\u2019t see Flights for this event.\\n\\nChecked: event lists (counting)\\n\\nAsk Copilot\\nattach_file\\n\\nPreview on test data. Answers can be wrong; check before relying on them.\\n\\nAsk'"
+ },
+ {
+  "id": "N3",
+  "ok": true,
+  "note": "figures=None reply='\\n\\nI will list the participants who do not have a hotel stay.\\n\\nYou can\u2019t see Participants for this event.\\n\\nChecked: event lists (counting)\\n\\nAsk Copilot\\nattach_file\\n\\nPreview on test data. Answers can be wrong; check before'"
+ },
+ {
+  "id": "N4",
+  "ok": true,
+  "note": "Studio list still answered for this person: figures='None.'"
+ },
+ {
+  "id": "N5",
+  "ok": true,
+  "note": "page errors: []"
+ }
+]

@@ -1,0 +1,101 @@
+{
+ "event": "tester (a8f27084\u2026), Studio Test Org, Planner linked; ZZ067b synthetic data",
+ "date": "2026-12-14",
+ "results": [
+  {
+   "id": "P0",
+   "ok": true,
+   "note": "Planner data on the event: {\"participants\": 20, \"flights\": 12, \"hotels\": 10, \"vendors\": 10, \"tasks\": 12, \"flights_unconfirmed\": 4, \"hotel_groups\": [3, 3, 4], \"vendors_not_packed\": 5, \"tasks_overdue\": 5, \"tasks_no_assignee\": 4}"
+  },
+  {
+   "id": "P1",
+   "ok": true,
+   "note": "copilot='10 of 20 participants.' page 'No hotel' filter=10 (5.0s)"
+  },
+  {
+   "id": "P2",
+   "ok": true,
+   "note": "chip=Showing 10 from Copilot rows=10"
+  },
+  {
+   "id": "P3",
+   "ok": true,
+   "note": "Clear restores the full list"
+  },
+  {
+   "id": "P4",
+   "ok": true,
+   "note": "copilot='4 of 12 flights.' expected=4 of 12 (7.8s)"
+  },
+  {
+   "id": "P5",
+   "ok": true,
+   "note": "copilot='3 groups, 10 hotel stays in total.' counts=[3, 3, 4] expected=[3, 3, 4] (9.9s)"
+  },
+  {
+   "id": "P6",
+   "ok": true,
+   "note": "copilot='5 of 10 vendor items.' expected=5 (10.6s)"
+  },
+  {
+   "id": "P7",
+   "ok": true,
+   "note": "copilot='5 of 12 tasks.' expected=5 (8.0s)"
+  },
+  {
+   "id": "P8",
+   "ok": true,
+   "note": "copilot='4 of 12 tasks.' expected=4 (5.1s) reply='\\n\\nHere are the tasks that currently have no assignee.\\n\\n4 of 12 tasks.\\n\\nHow this was counted\\nCode\\tOwner\\tTask\\tCategory\\tStatus\\tPriority\\tDue\\tOverdue\\nPORTAL-a8f27084'; tasks page chip=Showing 4 from Copilot rows=4"
+  },
+  {
+   "id": "P9",
+   "ok": true,
+   "note": "copilot='3 in \u201czz-guests.csv\u201d only, 2 in Participants only, 18 matched (16 by email, 2 by name).' expected 3 new (Zawadi, Baraka, Neema); attach\u2192answer 26.6s"
+  },
+  {
+   "id": "P10",
+   "ok": true,
+   "note": "SC-005: 26.6s from attaching to the answer"
+  },
+  {
+   "id": "P11",
+   "ok": true,
+   "note": "no sheet row values in any Copilot request"
+  },
+  {
+   "id": "P12a",
+   "ok": true,
+   "note": "Prompt rule: 'How many people are in zz-guests.csv?' answered through a plan: '21 of 21 rows.' (not from the sheet summary)"
+  },
+  {
+   "id": "P12b",
+   "ok": null,
+   "note": "Second sheet question timed out at the AI provider and the script's retry opened a new conversation without the sheet; the Copilot correctly said the sheet isn't attached. Script issue, not product."
+  },
+  {
+   "id": "P13",
+   "ok": true,
+   "note": "reply='\\n\\nI will count the total number of flights.\\n\\nCounting took too long. Try again, or ask about fewer rows.Try again\\n\\nChecked: event lists (counting)\\n\\nAsk Copilot\\nattach_file\\n\\nPreview on test data. Answe' (2083.0s)"
+  },
+  {
+   "id": "P14",
+   "ok": true,
+   "note": "page errors: []"
+  },
+  {
+   "id": "P14b",
+   "ok": true,
+   "note": "page errors: []"
+  },
+  {
+   "id": "P15",
+   "ok": null,
+   "note": "org admin's Planner flights on 'tester': status=200 capability={'hasPlannerIdentity': True, 'canView': True, 'canManage': True} rows=12 in 2.6s"
+  },
+  {
+   "id": "P16",
+   "ok": null,
+   "note": "this account can see Planner flights, so it can't show the no-access case; copilot='12 of 12 flights.'"
+  }
+ ]
+}

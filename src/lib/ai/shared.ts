@@ -3,13 +3,22 @@
  * Nothing here talks to the provider or the database.
  */
 import type { ProposalView } from './proposals';
+import type { AnalysisPlan } from './analysis/plan';
 
 export type CopilotRole = 'user' | 'assistant';
 export type CopilotMessage = { role: CopilotRole; content: string };
 /** A link the Copilot offers. Always built from tool results (an existing event page), never model text. */
 export type CopilotLink = { label: string; href: string };
 /** 059: `proposals` are changes waiting for the organiser's approval (shown as cards). */
-export type CopilotReply = { reply: string; links: CopilotLink[]; tools: { name: string; ok: boolean }[]; isDraft: boolean; proposals?: ProposalView[] };
+/** 067b: `analysis` is a checked query plan for the browser to run (the reply is its intro). */
+export type CopilotReply = {
+  reply: string;
+  links: CopilotLink[];
+  tools: { name: string; ok: boolean }[];
+  isDraft: boolean;
+  proposals?: ProposalView[];
+  analysis?: { plan: AnalysisPlan; intro: string };
+};
 
 export const MAX_HISTORY = 12;
 export const MAX_MESSAGE_CHARS = 2000;

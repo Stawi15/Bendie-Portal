@@ -11,6 +11,7 @@ import { SectionHeader } from '@/components/portal/SectionHeader';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { PlannerPeopleList, type ParticipantLogisticsInfo } from '@/components/portal/PlannerPeopleList';
 import { PlannerPeopleTableV2 } from '@/components/planner/PlannerPeopleTableV2';
+import { buildParticipantLogistics, fetchLogisticsLists } from '@/lib/planner/participants';
 import { useShell } from '@/components/shell/ShellContext';
 import { CsvImportModal } from '@/components/portal/CsvImportModal';
 import { getField, type ColumnSpec, type RowResult } from '@/lib/csvImport';
@@ -152,51 +153,9 @@ export default function PlannerPeoplePage() {
   useEffect(() => {
     if (state.kind !== 'loaded') return;
     let cancelled = false;
-    const base = `/api/events/${eventId}`;
-    Promise.allSettled([
-      fetch(`${base}/planner-logistics/flights`).then((r) => r.json()),
-      fetch(`${base}/planner-logistics/hotels`).then((r) => r.json()),
-      fetch(`${base}/planner-logistics/ground-transport/movements`).then((r) => r.json()),
-    ]).then(([flightsR, hotelsR, movementsR]) => {
+    fetchLogisticsLists(eventId).then(({ flights, hotels, movements }) => {
       if (cancelled) return;
-      const flights: { passengerId: number; flightType: string | null }[] =
-        flightsR.status === 'fulfilled' && Array.isArray(flightsR.value?.flights) ? flightsR.value.flights : [];
-      const hotels: { passengerId: number; hotelName: string | null; accommodationRequired: boolean }[] =
-        hotelsR.status === 'fulfilled' && Array.isArray(hotelsR.value?.bookings) ? hotelsR.value.bookings : [];
-      const movements: { vehicles?: { vehicleType: string | null; vehicleNo: number | null; assignments?: { passengerId: number }[] }[] }[] =
-        movementsR.status === 'fulfilled' && Array.isArray(movementsR.value?.movements) ? movementsR.value.movements : [];
-
-      const map = new Map<number, ParticipantLogisticsInfo>();
-      const ensure = (id: number) => {
-        if (!map.has(id)) map.set(id, { flightsLabel: 'Missing', hotelLabel: null, transportLabel: null });
-        return map.get(id)!;
-      };
-
-      const flightsByPassenger = new Map<number, Set<string>>();
-      for (const f of flights) {
-        if (!flightsByPassenger.has(f.passengerId)) flightsByPassenger.set(f.passengerId, new Set());
-        flightsByPassenger.get(f.passengerId)!.add((f.flightType ?? '').toLowerCase());
-      }
-      for (const [passengerId, legs] of flightsByPassenger) {
-        const hasArrival = legs.has('arrival');
-        const hasDeparture = legs.has('departure');
-        ensure(passengerId).flightsLabel = hasArrival && hasDeparture ? 'Arrival + Departure' : hasArrival ? 'Arrival only' : hasDeparture ? 'Departure only' : 'On file';
-      }
-
-      for (const h of hotels) {
-        if (h.accommodationRequired === false) continue; // explicitly not needed — not a gap
-        ensure(h.passengerId).hotelLabel = h.hotelName || 'Booked';
-      }
-
-      for (const m of movements) {
-        for (const v of m.vehicles ?? []) {
-          for (const a of v.assignments ?? []) {
-            ensure(a.passengerId).transportLabel = [v.vehicleType, v.vehicleNo != null ? `#${v.vehicleNo}` : null].filter(Boolean).join(' ') || 'Assigned';
-          }
-        }
-      }
-
-      setLogisticsById(map);
+      setLogisticsById(buildParticipantLogistics(flights, hotels, movements));
     });
     return () => {
       cancelled = true;

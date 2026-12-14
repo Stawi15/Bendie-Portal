@@ -7,6 +7,8 @@ import type { CopilotLink } from './shared';
 import { listFaqs } from '../content/faqs';
 import { buildEventDetailsProposal, buildFaqProposal, buildSpeakerProposal, type Built, type ProposalKind, type ProposalView, type SpeakerRow, type EventRow } from './proposals';
 import { createProposal, toView } from './proposalStore';
+import { catalogFor, type Catalog, type SheetCatalog } from './analysis/catalog';
+import { checkPlan, type AnalysisPlan } from './analysis/plan';
 import {
   DEFAULT_TZ,
   findPages,
@@ -64,11 +66,17 @@ const unavailable: ToolOutput = { ok: false, result: { error: 'Not available to 
 export const usesPlanner = (d: ReadinessData | null | undefined) =>
   !!d?.event.planner_provisioning_status && d.event.planner_provisioning_status !== 'not_required';
 
-export type RunnerOptions = { organizationId?: string | null; source?: string; proposalTools?: string[] };
+/** 067b: `sheets` are the catalogs of sheets attached in this conversation (names and types only). */
+export type RunnerOptions = { organizationId?: string | null; source?: string; proposalTools?: string[]; sheets?: SheetCatalog[] };
 
 export function createToolRunner(client: SupabaseClient, eventId: string, opts: RunnerOptions = {}) {
   const ctx: Ctx = { client, eventId };
   const proposals: ProposalView[] = [];
+  /** 067b: plans that passed the check this turn (the orchestrator ends the turn on the first). */
+  const analyses: { plan: AnalysisPlan; intro: string }[] = [];
+  let catalogCache: Catalog | null = null;
+  /** What plan_analysis may use: this event's lists (Planner ones only when linked) and the conversation's sheets. */
+  const catalog = async (): Promise<Catalog> => (catalogCache ??= catalogFor({ planner: usesPlanner(await data(ctx)), sheets: opts.sheets ?? [] }));
 
   /** Save a proposal (if anything is left after the rules) and tell the model what happened. */
   const propose = async (kind: ProposalKind, built: Built, link: CopilotLink): Promise<ToolOutput> => {
@@ -91,6 +99,14 @@ export function createToolRunner(client: SupabaseClient, eventId: string, opts: 
       args = rawArgs ? (JSON.parse(rawArgs) as Record<string, unknown>) : {};
     } catch {
       return { ok: false, result: { error: 'Arguments were not valid JSON.' }, links: [] };
+    }
+    if (name === 'plan_analysis') {
+      // 067b: the check only; no data is read here (the browser runs the plan).
+      const checked = checkPlan(args.plan, await catalog());
+      if (!checked.ok) return { ok: false, result: { error: checked.reason }, links: [] };
+      const intro = typeof args.intro === 'string' ? args.intro.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+      analyses.push({ plan: checked.plan, intro });
+      return { ok: true, result: { checked: true }, links: [] };
     }
     const d = await data(ctx);
     if (!d && name !== 'find_page') return unavailable;
@@ -163,5 +179,5 @@ export function createToolRunner(client: SupabaseClient, eventId: string, opts: 
         return { ok: false, result: { error: `Unknown tool ${name}` }, links: [] };
     }
   };
-  return { run, planner: async () => usesPlanner(await data(ctx)), proposals };
+  return { run, planner: async () => usesPlanner(await data(ctx)), proposals, analyses, catalog };
 }

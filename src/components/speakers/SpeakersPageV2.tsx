@@ -1,5 +1,7 @@
 'use client';
 
+import { useCopilotSelection } from '@/lib/copilotSelection';
+import { CopilotSelectionChip } from '@/components/copilot/CopilotSelectionChip';
 import { useRecordsChanged } from '@/lib/ai/useRecordsChanged';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
@@ -147,9 +149,12 @@ export function SpeakersPageV2() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, openId, speakers]);
 
+  // 067b: opened from the Copilot's "Show these" → only those speakers until cleared.
+  const selection = useCopilotSelection(eventId, 'speakers');
+  const picked = useMemo(() => (selection.ids ? speakers.filter((s) => selection.ids!.has(s.id)) : speakers), [speakers, selection.ids]);
   const shown = useMemo(
-    () => applySpeakerFilters(speakers, search, filters),
-    [speakers, search, filters]
+    () => applySpeakerFilters(picked, search, filters),
+    [picked, search, filters]
   );
   const groups = useMemo(() => speakerGroups(speakers), [speakers]);
   const filtered = isSpeakerFiltered(search, filters);
@@ -243,6 +248,7 @@ export function SpeakersPageV2() {
           )}
         >
           <DataTable.Toolbar>
+            {selection.ids && <CopilotSelectionChip count={picked.length} onClear={selection.clear} />}
             <DataTable.Search
               value={search}
               onChange={setSearch}

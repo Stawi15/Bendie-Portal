@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useParams } from 'next/navigation';
+import { useCopilotSelection } from '@/lib/copilotSelection';
+import { CopilotSelectionChip } from '@/components/copilot/CopilotSelectionChip';
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import { useDirtyGuard } from '@/components/form/DirtyGuard';
@@ -94,7 +97,11 @@ export function PlannerTaskTableV2({ tasks, canManage, callerPlannerProfileId, b
   });
 
   const people = useMemo(() => assigneeOptions(tasks), [tasks]);
-  const shown = useMemo(() => tasks.filter((t) => matchesTask(t, search, filters)), [tasks, search, filters]);
+  // 067b: opened from the Copilot's "Show these" → only those tasks until cleared.
+  const { eventId } = useParams<{ eventId: string }>();
+  const selection = useCopilotSelection(eventId, 'tasks');
+  const picked = useMemo(() => (selection.ids ? tasks.filter((t) => selection.ids!.has(String(t.taskId))) : tasks), [tasks, selection.ids]);
+  const shown = useMemo(() => picked.filter((t) => matchesTask(t, search, filters)), [picked, search, filters]);
 
   const setStatus = (t: PlannerTaskClient, s: TaskStatus) => {
     setPending((p) => withPending(p, t, s));
@@ -262,6 +269,7 @@ export function PlannerTaskTableV2({ tasks, canManage, callerPlannerProfileId, b
         </div>
       )}
       <div className="flex flex-wrap items-end gap-2 mb-3">
+        {selection.ids && <CopilotSelectionChip count={picked.length} onClear={selection.clear} />}
         {select('Status', filters.status, (v) => setFilters((f) => ({ ...f, status: v as TaskFilters['status'] })), [['all', 'All statuses'], ...STATUS_VALUES.map((s) => [s, s] as [string, string])])}
         {select('Priority', filters.priority, (v) => setFilters((f) => ({ ...f, priority: v as TaskFilters['priority'] })), [['all', 'All priorities'], ...PRIORITY_VALUES.map((p) => [p, p] as [string, string])])}
         {select('Assignee', filters.assignee, (v) => setFilters((f) => ({ ...f, assignee: v })), [['all', 'All assignees'], ...people])}

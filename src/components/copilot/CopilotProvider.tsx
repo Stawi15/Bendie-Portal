@@ -5,6 +5,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname } from 'next/navigation';
 import type { CopilotLink, CopilotMessage, CopilotReply } from '@/lib/ai/shared';
 import type { Attachment } from '@/lib/ai/attachments';
+import type { AnalysisSheet } from '@/lib/ai/analysis/load';
+import { planToHistoryLine } from '@/lib/ai/analysis/plan';
 
 /*
  * Feature 036 — Copilot state for one event (Studio 2.0 layout). Lives in the event
@@ -19,6 +21,8 @@ export type ShownMessage = CopilotMessage & {
   proposals?: ProposalView[];
   /** 067a: what was attached to this question (sent with this turn only; kept in memory for "Try again"). */
   attachments?: Attachment[];
+  /** 067b: a checked plan the browser runs under this reply. */
+  analysis?: CopilotReply['analysis'];
 };
 
 export type CopilotFailure = false | 'busy' | 'limit' | 'unavailable' | 'user_limit';
@@ -32,7 +36,9 @@ type Ctx = {
   failed: CopilotFailure;
   /** 067a: minutes until the person's own limit frees up (with failed = 'user_limit'). */
   retryAfterMinutes: number | null;
-  send: (text: string, attachments?: Attachment[]) => Promise<void>;
+  send: (text: string, attachments?: Attachment[], sheets?: AnalysisSheet[]) => Promise<void>;
+  /** 067b: sheets attached in this conversation (shared columns only; never sent as rows). */
+  analysisSheets: () => AnalysisSheet[];
   retry: () => Promise<void>;
   clear: () => void;
   page: string | null;
@@ -72,10 +78,13 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
   const [failed, setFailed] = useState<CopilotFailure>(false);
   const [retryAfterMinutes, setRetryAfterMinutes] = useState<number | null>(null);
   const inflight = useRef<AbortController | null>(null);
+  // 067b: parsed sheets from this conversation stay in browser memory for follow-up questions.
+  const sheetsRef = useRef<AnalysisSheet[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     setMessages([]);
+    sheetsRef.current = [];
     setEnabled(false);
     copilotAvailable(eventId)
       .then((on) => !cancelled && setEnabled(on))
@@ -101,7 +110,13 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
         const res = await fetch(`/api/events/${eventId}/copilot`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })), page, ...(attachments ? { attachments } : {}) }),
+          body: JSON.stringify({
+            // 067b: an answer that carried a plan goes back with it, so a follow-up can refine it.
+            messages: history.map(({ role, content, analysis }) => ({ role, content: analysis ? `${content}\n${planToHistoryLine(analysis.plan)}` : content })),
+            page,
+            ...(attachments ? { attachments } : {}),
+            ...(sheetsRef.current.length ? { sheets: sheetsRef.current.map((s) => ({ name: s.catalog.name, tab: s.catalog.tab, rows: s.catalog.rows, fields: s.catalog.fields.map(({ name, type }) => ({ name, type })), withheld: s.catalog.withheld })) } : {}),
+          }),
           signal: controller.signal,
         });
         if (res.status === 429) {
@@ -118,7 +133,7 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
         }
         if (!res.ok) throw new Error(String(res.status));
         const r = (await res.json()) as CopilotReply;
-        setMessages((m) => [...m, { role: 'assistant', content: r.reply, links: r.links, isDraft: r.isDraft, tools: r.tools.map((t) => t.name), proposals: r.proposals }]);
+        setMessages((m) => [...m, { role: 'assistant', content: r.reply, links: r.links, isDraft: r.isDraft, tools: r.tools.map((t) => t.name), proposals: r.proposals, analysis: r.analysis }]);
       } catch (err) {
         if ((err as Error).name !== 'AbortError') setFailed('unavailable');
       } finally {
@@ -129,11 +144,13 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
   );
 
   const send = useCallback(
-    async (text: string, attachments?: Attachment[]) => {
+    async (text: string, attachments?: Attachment[], sheets?: AnalysisSheet[]) => {
       const files = attachments?.length ? attachments : undefined;
       // A question with only attachments still needs words for the model.
       const content = text.trim() || (files ? 'I’ve attached a file. What did you receive?' : '');
       if (!content || pending) return;
+      // A later sheet with the same name replaces the earlier one (only 3 are kept).
+      for (const sh of sheets ?? []) sheetsRef.current = [...sheetsRef.current.filter((x) => x.catalog.name.toLowerCase() !== sh.catalog.name.toLowerCase()), sh].slice(-3);
       const next = [...messages, { role: 'user' as const, content, ...(files ? { attachments: files } : {}) }];
       setMessages(next);
       await ask(next);
@@ -148,6 +165,7 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
   const clear = useCallback(() => {
     inflight.current?.abort();
     setMessages([]);
+    sheetsRef.current = [];
     setFailed(false);
     setRetryAfterMinutes(null);
     setPending(false);
@@ -159,9 +177,10 @@ export function CopilotProvider({ eventId, children }: { eventId: string; childr
     setOpen(true);
   }, []);
 
+  const analysisSheets = useCallback(() => sheetsRef.current, []);
   const value = useMemo(
-    () => ({ enabled, open, setOpen, messages, pending, failed, retryAfterMinutes, send, retry, clear, page, compose, composed }),
-    [enabled, open, messages, pending, failed, retryAfterMinutes, send, retry, clear, page, compose, composed]
+    () => ({ enabled, open, setOpen, messages, pending, failed, retryAfterMinutes, send, retry, clear, page, compose, composed, analysisSheets }),
+    [enabled, open, messages, pending, failed, retryAfterMinutes, send, retry, clear, page, compose, composed, analysisSheets]
   );
   return <CopilotCtx.Provider value={value}>{children}</CopilotCtx.Provider>;
 }

@@ -1,6 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useParams } from 'next/navigation';
+import { useCopilotSelection } from '@/lib/copilotSelection';
+import { CopilotSelectionChip } from '@/components/copilot/CopilotSelectionChip';
+import type { ListKey } from '@/lib/ai/analysis/catalog';
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
 import { CellControls, FilterTabs, NotesCell, StageToggle, useRecordAddress } from '@/components/planner/plannerTableParts';
 import type { PlannerVendorItemClient } from '@/components/portal/PlannerVendorModal';
@@ -17,6 +21,8 @@ import { matchesChecklist, matchesVendor, type ChecklistFilter, type VendorFilte
 type Stage<T, K extends string> = { key: K; label: string; isSet: (t: T) => boolean; at: (t: T) => string | null; by: (t: T) => string | null };
 
 type Config<T, K extends string, F extends string> = {
+  /** 067b: the Copilot list this table can narrow to ("Show these"); null when it can't. */
+  selection: ListKey | null;
   label: string;
   param: string;
   notFound: string;
@@ -62,7 +68,10 @@ function StageItemsTable<T extends { id: number; notes: string | null }, K exten
 }: Props<T, K> & { config: Config<T, K, F> }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<F>(config.filters[0].value);
-  const shown = useMemo(() => items.filter((t) => config.matches(t, search, filter)), [items, search, filter, config]);
+  const { eventId } = useParams<{ eventId: string }>();
+  const selection = useCopilotSelection(eventId, config.selection);
+  const picked = useMemo(() => (selection.ids ? items.filter((t) => selection.ids!.has(String(t.id))) : items), [items, selection.ids]);
+  const shown = useMemo(() => picked.filter((t) => config.matches(t, search, filter)), [picked, search, filter, config]);
   useRecordAddress({
     param: config.param,
     items,
@@ -156,6 +165,7 @@ function StageItemsTable<T extends { id: number; notes: string | null }, K exten
   return (
     <>
       <div className="flex flex-wrap items-end gap-2 mb-3">
+        {selection.ids && <CopilotSelectionChip count={picked.length} onClear={selection.clear} />}
         <FilterTabs label="Still to do" options={config.filters} value={filter} onChange={setFilter} />
         <div className="w-full sm:w-72">
           <label htmlFor={searchId} className="sr-only">
@@ -192,6 +202,7 @@ function StageItemsTable<T extends { id: number; notes: string | null }, K exten
 
 type VendorStage = 'isPacked' | 'isLoaded' | 'isOnSite';
 const VENDOR_CONFIG: Config<PlannerVendorItemClient, VendorStage, VendorFilter> = {
+  selection: 'vendors',
   label: 'Vendor items',
   param: 'item',
   notFound: 'That vendor item couldn’t be found.',
@@ -226,6 +237,7 @@ const VENDOR_CONFIG: Config<PlannerVendorItemClient, VendorStage, VendorFilter> 
 
 type ChecklistStage = 'isSourced' | 'isOnSite';
 const CHECKLIST_CONFIG: Config<PlannerChecklistItemClient, ChecklistStage, ChecklistFilter> = {
+  selection: null,
   label: 'Checklist items',
   param: 'item',
   notFound: 'That checklist item couldn’t be found.',
