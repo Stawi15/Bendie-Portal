@@ -186,3 +186,38 @@ describe('safeIntro (the model never states a figure)', () => {
     expect(safeIntro('  ', 'Who has no email?')).toBe('Here’s the answer, counted in your browser.');
   });
 });
+
+describe('writtenPlan (a plan the model wrote as text)', () => {
+  it('reads the plan and the words before it', async () => {
+    const { writtenPlan, withoutWrittenPlan, checkPlan } = await import('./plan');
+    const text = 'A breakdown of hotel stays by hotel.\n[analysis plan: {"source":{"kind":"list","list":"hotels"},"steps":[{"op":"group_count","column":"hotelName"}]}]';
+    const w = writtenPlan(text)!;
+    expect(w.intro).toBe('A breakdown of hotel stays by hotel.');
+    expect(checkPlan(w.plan, FIXTURE_CATALOG).ok).toBe(true);
+    expect(withoutWrittenPlan(text)).toBe('A breakdown of hotel stays by hotel.');
+  });
+  it('handles a missing closing bracket, braces inside strings, and plain replies', async () => {
+    const { writtenPlan } = await import('./plan');
+    const w = writtenPlan('x\n[analysis plan: {"source":{"kind":"sheet","name":"a{b}.csv"},"steps":[{"op":"count"}]}');
+    expect((w!.plan as { source: { name: string } }).source.name).toBe('a{b}.csv');
+    expect(writtenPlan('No plan here.')).toBeNull();
+    expect(writtenPlan('[analysis plan: {not json}]')).toBeNull();
+  });
+  it('a written plan still has to pass the check (no sensitive fields)', async () => {
+    const { writtenPlan, checkPlan } = await import('./plan');
+    const w = writtenPlan('[analysis plan: {"source":{"kind":"list","list":"participants"},"steps":[{"op":"group_count","column":"passport"}]}]')!;
+    expect(checkPlan(w.plan, FIXTURE_CATALOG).ok).toBe(false);
+  });
+});
+
+describe('count after a filter keeps its rows ("which…?" answers)', () => {
+  it('a filtered count lists the counted rows; a plain total does not', () => {
+    const filtered = runPlan({ source: { kind: 'list', list: 'tasks' }, steps: [{ op: 'filter', column: 'assignee', test: 'empty' }, { op: 'count' }] }, FIXTURE_CATALOG, fixtureRows);
+    expect(filtered.kind).toBe('count');
+    if (filtered.kind !== 'count') return;
+    expect(filtered.rows?.length).toBe(filtered.total);
+    expect(filtered.rows?.every((r) => !r.cells.assignee)).toBe(true);
+    const plain = runPlan({ source: { kind: 'list', list: 'tasks' }, steps: [{ op: 'count' }] }, FIXTURE_CATALOG, fixtureRows);
+    expect(plain.kind === 'count' && plain.rows).toBeFalsy();
+  });
+});

@@ -14,7 +14,8 @@ export type SourceRows = { source: CatalogSource; rows: AnalysisRow[] };
 export type AnalysisResult =
   | { kind: 'rows'; total: number; of: number; columns: CatalogField[]; rows: AnalysisRow[]; source: CatalogSource; unreadableDates: number }
   | { kind: 'groups'; total: number; column: CatalogField; groups: { label: string; count: number }[]; source: CatalogSource; unreadableDates: number }
-  | { kind: 'count'; total: number; of: number; source: CatalogSource; unreadableDates: number }
+  /** A count after a filter keeps the rows it counted, so "which…?" answers can show them. */
+  | { kind: 'count'; total: number; of: number; source: CatalogSource; unreadableDates: number; columns?: CatalogField[]; rows?: AnalysisRow[] }
   | { kind: 'duplicates'; total: number; column: CatalogField; groups: { label: string; count: number }[]; columns: CatalogField[]; rows: AnalysisRow[]; source: CatalogSource; unreadableDates: number }
   | {
       kind: 'compare';
@@ -185,7 +186,8 @@ export function runPlan(plan: AnalysisPlan, catalog: Catalog, rowsFor: (ref: Sou
       else if (result?.kind === 'compare') result = { ...result, rows: result.rows.slice(0, step.n) };
       else rows = rows.slice(0, step.n);
     } else if (step.op === 'count') {
-      result = { kind: 'count', total: rows.length, of: all.length, source, unreadableDates: bad.size };
+      const filtered = plan.steps.slice(0, plan.steps.indexOf(step)).some((s) => s.op === 'filter');
+      result = { kind: 'count', total: rows.length, of: all.length, source, unreadableDates: bad.size, ...(filtered ? { columns: displayColumns(source, plan), rows } : {}) };
     } else if (step.op === 'group_count') {
       const column = fieldOf(source, step.column);
       result = { kind: 'groups', total: rows.length, column, groups: groupsOf(rows, column), source, unreadableDates: bad.size };

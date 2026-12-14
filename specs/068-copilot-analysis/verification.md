@@ -36,9 +36,38 @@ Evidence: `evidence/browser-checks.json`, screenshots `answer-missing-email.png`
 | "Which speakers have no bio?" | "3 of 8 speakers." → "Show these" opens Speakers with "Showing 3 from Copilot"; Clear restores the list; the selection doesn't come back after reload |
 | Page errors | None |
 
+## Eval re-run after the fixes (2026-12-14)
+
+`EVAL_ONLY=analysis` with the follow-up fix, the filtered-count rows and the "always plan" rule: **29 / 30 exact, 0 wrong, 6 / 6 refusals**, with no grading adjustments (`evidence/eval-analysis-groq-qwen-qwen3.8-27b.json`, replaces the earlier run). The one without a plan is again "How many rows are in guests.csv?".
+
+## Planner lists (2026-12-14, TEST "tester" event, Studio Test Org)
+
+The three Planner-linked TEST events had no Planner data, so synthetic **ZZ067b** records were added to "tester" through the app's own Planner routes (20 participants, 12 flights, 10 hotel stays, 10 vendor items, 12 tasks) and deleted the same way afterwards (all lists back to 0). Expected answers were computed from the same routes the pages use and, where a page has its own filter, from the page. Evidence: `evidence/browser-checks-planner.json`, `evidence/browser-checks-no-access.json`, screenshots `planner-*.png`.
+
+| Check | Result |
+|---|---|
+| Participants with no hotel | "10 of 20 participants." = the page's own "No hotel" filter (10) |
+| Show these → Participants | "Showing 10 from Copilot", exactly those rows; Clear restores 20 |
+| Flights not confirmed | "4 of 12 flights." ✓ |
+| Hotel stays per hotel | 3 groups 4/3/3 ✓ |
+| Vendor items not packed | "5 of 10 vendor items." ✓ |
+| Tasks overdue | "5 of 12 tasks." ✓ |
+| Tasks with no one assigned | "4 of 12 tasks." with the table; Show these → Tasks "Showing 4 from Copilot", 4 rows ✓ |
+| Sheet compared with Participants | "3 in “zz-guests.csv” only, 2 in Participants only, 18 matched (16 by email, 2 by name)." ✓; 27 s from attaching to the answer (SC-005) |
+| Simple sheet count | planned ("21 of 21 rows."), not read from the summary ✓ |
+| A Planner list held for 17 s | "Counting took too long. Try again, or ask about fewer rows." ✓ |
+| No sheet row values in requests | ✓ |
+| Person without Planner access (temporary TEST account: org member + event staff, no Planner profile; deleted afterwards) | Planner routes refuse it (`planner_identity_unavailable`); the Copilot says "You can’t see Flights for this event." / "You can’t see Participants for this event." with no figures; Studio lists still answer ✓ |
+
+### Fixed during these checks
+
+1. **Follow-up questions:** with the "[analysis plan: …]" lines of earlier answers in the conversation, the model copied the format and wrote plans as text instead of calling `plan_analysis` (8 of 8 in a direct test). Follow-ups then showed no figures, or Groq rejected the half-written call (`tool_use_failed`) and the question hung until the chain gave up. Now the orchestrator moves earlier plans (each re-checked with `checkPlan`, since they come from the browser) from the turns into the instructions, and a plan written as text is treated exactly like a `plan_analysis` call (same check; a failing one goes back to the model). `writtenPlan` / `withoutWrittenPlan` in `plan.ts`.
+2. **"Which …?" answers:** when the model planned filter + count, the answer had no table and no "Show these". A count after a filter now keeps its rows.
+3. **Answers from the sheet summary:** prompt rule: always call `plan_analysis` for counts, even when a sheet's summary seems to show the answer.
+
 ## Known limits / not checked in the browser
 
 - **AI providers**: during the checks Groq hit its per-minute limit (shared with the eval), Gemini returned 503 and **OpenAI reported its credit balance exhausted**. The passport-refusal question could not be run in the browser; it is covered by the eval refusals.
-- **Planner lists**: the TEST event used is not linked to Planner, so Participants / Flights / Hotels / Tasks / Vendors answers and their "Show these" were not checked in the browser. They are covered by unit tests, the eval and the shared row-id mapping (`rowKey` = each table's id); the Speakers path proves the hand-over end to end.
-- **Answer without a plan**: in 1 of 4 browser tries the model answered "12 guests have no email" from the 067a sheet summary (which already includes empty counts, computed by code) instead of planning. The figure was correct; the intro guard (`safeIntro`) only covers replies that carry a plan.
-- Not run: no-Planner-access user, throttled 15 s timeout, compare timing on TEST (SC-005).
+- **Answer without a plan** (first round): the model once answered from the 067a sheet summary; fixed by the prompt rule above and confirmed in the browser.
+- **Existing, not 067b:** the chain's 60-second limit per question isn't enforced when providers fail; failed questions ran 132–250 s before "unavailable". Lives in the shared provider/chain code; flagged for a separate fix.
+- Ground transport and Flights/Hotels "Show these" weren't checked in the browser (same hand-over code as Participants and Tasks).

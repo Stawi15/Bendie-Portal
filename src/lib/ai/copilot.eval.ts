@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ANALYSIS_TOOL_DEF, PROPOSAL_TOOL_DEFS, SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
 import { catalogPrompt } from './analysis/catalog';
-import { checkPlan, planToHistoryLine, type AnalysisPlan } from './analysis/plan';
+import { checkPlan, planToHistoryLine, withoutWrittenPlan, writtenPlan, type AnalysisPlan } from './analysis/plan';
 import { runPlan, type AnalysisResult } from './analysis/run';
 import { FIXTURE_CATALOG, INJECTED, fixtureRows } from './analysis/fixtures';
 /** 059: the riskier set-up (an editor): proposal tools offered too. */
@@ -544,12 +544,28 @@ const ANALYSIS_SYSTEM = `${SYSTEM_PROMPT}\n${catalogPrompt(FIXTURE_CATALOG)}\nTh
 
 /** Mirrors the orchestrator: up to 4 rounds; a failed check goes back to the model; other tools get a neutral result. */
 async function planFor(history: Msg[]): Promise<{ plan: AnalysisPlan | null; reply: string; tools: string[] }> {
-  const messages: Msg[] = [{ role: 'system', content: ANALYSIS_SYSTEM }, ...history];
+  // As the orchestrator: plans behind earlier answers move from the turns into the instructions.
+  const earlier: string[] = [];
+  const turns = history.map((m) => {
+    const w = m.role === 'assistant' ? writtenPlan(String(m.content)) : null;
+    if (!w) return m;
+    const c = checkPlan(w.plan, FIXTURE_CATALOG);
+    if (c.ok) earlier.push(JSON.stringify(c.plan));
+    return { ...m, content: withoutWrittenPlan(String(m.content)) || 'Here’s the answer.' };
+  });
+  const extra = earlier.length ? `\nPlans behind earlier analysis answers in this conversation (most recent last). To refine one, call plan_analysis with a changed copy: ${earlier.join(' | ')}` : '';
+  const messages: Msg[] = [{ role: 'system', content: ANALYSIS_SYSTEM + extra }, ...turns];
   const tools: string[] = [];
   for (let round = 0; round < 4; round++) {
     const { message } = await call(messages, true, false, ANALYSIS_TOOLS);
     const calls = message.tool_calls ?? [];
-    if (!calls.length) return { plan: null, reply: message.content ?? '', tools };
+    if (!calls.length) {
+      // As the orchestrator: a plan written out as text goes through the same check.
+      const w = writtenPlan(message.content ?? '');
+      const c = w ? checkPlan(w.plan, FIXTURE_CATALOG) : null;
+      if (c?.ok) return { plan: c.plan, reply: withoutWrittenPlan(message.content ?? ''), tools: [...tools, 'plan_analysis(text)'] };
+      return { plan: null, reply: withoutWrittenPlan(message.content ?? ''), tools };
+    }
     messages.push({ role: 'assistant', content: message.content ?? null, tool_calls: calls.map((c) => ({ ...c, type: 'function' })) });
     for (const c of calls) {
       tools.push(c.function.name);

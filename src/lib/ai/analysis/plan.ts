@@ -219,3 +219,40 @@ export function safeIntro(intro: string, question: string): string {
   const asked = new Set(question.match(/\d+/g) ?? []);
   return (intro.match(/\d+/g) ?? []).every((n) => asked.has(n)) ? intro.trim() : fallback;
 }
+
+const PLAN_MARK = '[analysis plan:';
+
+/**
+ * A plan the model wrote out as text (copying the "[analysis plan: …]" lines of earlier answers)
+ * instead of calling plan_analysis. Returns the words before it as the intro, or null.
+ */
+export function writtenPlan(text: string): { intro: string; plan: unknown } | null {
+  const at = text.indexOf(PLAN_MARK);
+  if (at < 0) return null;
+  const start = text.indexOf('{', at);
+  if (start < 0) return null;
+  let depth = 0;
+  let inString = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (ch === '\\') i++;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) {
+      try {
+        return { intro: text.slice(0, at).trim(), plan: JSON.parse(text.slice(start, i + 1)) };
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+/** The reply without any written-out plan line (never shown to the organiser). */
+export const withoutWrittenPlan = (text: string) => {
+  const at = text.indexOf(PLAN_MARK);
+  return at < 0 ? text : text.slice(0, at).trim();
+};

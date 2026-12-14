@@ -24,7 +24,7 @@ type State = { status: 'running' } | { status: 'error'; message: string; retry: 
 
 /** The table an answer shows and downloads: headers plus text cells. */
 function tableOf(r: AnalysisResult): { headers: string[]; rows: string[][] } | null {
-  if (r.kind === 'count') return null;
+  if (r.kind === 'count') return r.rows && r.columns ? { headers: r.columns.map((c) => c.label), rows: r.rows.map((row) => r.columns!.map((c) => cellText(row.cells[c.name]))) } : null;
   if (r.kind === 'groups') return { headers: [r.column.label, 'Count'], rows: r.groups.map((g) => [g.label || '(empty)', String(g.count)]) };
   const cols: CatalogField[] = r.columns;
   return { headers: cols.map((c) => c.label), rows: r.rows.map((row) => cols.map((c) => cellText(row.cells[c.name]))) };
@@ -32,7 +32,7 @@ function tableOf(r: AnalysisResult): { headers: string[]; rows: string[][] } | n
 
 /** The list a "Show these" opens, when the rows are records of a list page that can narrow. */
 function selectionList(r: AnalysisResult): ListKey | null {
-  if (r.kind !== 'rows' && r.kind !== 'duplicates' && r.kind !== 'compare') return null;
+  if (r.kind !== 'rows' && r.kind !== 'duplicates' && r.kind !== 'compare' && !(r.kind === 'count' && r.rows)) return null;
   const from = r.kind === 'compare' && r.keep === 'only_in_other' ? r.other : r.source;
   return from.kind === 'list' && from.rowKey && SELECTION_PAGES[from.list] ? from.list : null;
 }
@@ -80,7 +80,7 @@ export function AnalysisAnswer({ eventId, analysis, sheets }: { eventId: string;
   const list = result ? selectionList(result) : null;
 
   const showThese = useCallback(() => {
-    if (!result || !list || result.kind === 'count' || result.kind === 'groups') return;
+    if (!result || !list || result.kind === 'groups' || !result.rows) return;
     const href = saveSelection(eventId, list, result.rows.map((r) => r.id));
     if (!href) return void toast.error('Too many rows to show on the page. Narrow the question first.');
     router.push(href);

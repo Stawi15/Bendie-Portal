@@ -4,7 +4,7 @@ import { ProviderError, type Chain, type ChatMessage } from './provider';
 import type { ProviderId } from './chain';
 import { ANALYSIS_TOOL_DEF, PROPOSAL_TOOL_DEFS, PROPOSAL_TOOL_NAMES, SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
 import { catalogPrompt, type SheetCatalog } from './analysis/catalog';
-import { safeIntro, usageName } from './analysis/plan';
+import { checkPlan, safeIntro, usageName, withoutWrittenPlan, writtenPlan } from './analysis/plan';
 import { createToolRunner } from './tools';
 import { splitDraft, trimHistory, type CopilotLink, type CopilotMessage, type CopilotReply } from './shared';
 import { findPages } from './format';
@@ -49,7 +49,25 @@ export async function answer(
   const started = Date.now();
   const { run, planner, proposals, analyses, catalog } = createToolRunner(client, eventId, { organizationId: opts.organizationId, source, proposalTools: [...allowed], sheets: opts.sheets });
   // 067b: what plan_analysis may use (names and types only), appended to the instructions.
-  const sources = catalogPrompt(await catalog());
+  const offeredCatalog = await catalog();
+  const sources = catalogPrompt(offeredCatalog);
+  // 067b: the plans behind earlier answers come back as "[analysis plan: …]" lines. Kept in the
+  // assistant's own turns, the model copies them as text instead of calling the tool, so they move
+  // into the instructions and the turns keep only the words that were shown.
+  const earlier: string[] = [];
+  const shownHistory = trimHistory(history).map((m) => {
+    if (m.role !== 'assistant') return m;
+    const w = writtenPlan(m.content);
+    if (!w) return m;
+    // They come from the browser, so only a plan that passes the check (known columns, cleaned
+    // values) reaches the instructions.
+    const checked = checkPlan(w.plan, offeredCatalog);
+    if (checked.ok) earlier.push(JSON.stringify(checked.plan));
+    return { ...m, content: withoutWrittenPlan(m.content) || 'Here’s the answer.' };
+  });
+  const earlierPlans = earlier.length
+    ? `\nPlans behind earlier analysis answers in this conversation (most recent last). To refine one, call plan_analysis with a changed copy: ${earlier.slice(-3).join(' | ')}`
+    : '';
   const messages: ChatMessage[] = [
     {
       role: 'system',
@@ -58,9 +76,10 @@ export async function answer(
         (page ? `\nThe organiser is on the "${page.replace(/[^a-z0-9-]/gi, '')}" page.` : '') +
         // 059: say plainly which changes this organiser can propose (models otherwise guess).
         `\n${sources}` +
+        earlierPlans +
         `\n${allowed.size ? `For this organiser you can propose: ${PROPOSAL_WORDS.filter(([t]) => allowed.has(t)).map(([, w]) => w).join('; ')}. When they ask for one of these and give the text, call the matching propose tool.` : 'This organiser can’t change anything through you: for any change, call find_page and point them to the page.'}`,
     },
-    ...trimHistory(history).map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
+    ...shownHistory.map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
   ];
   // 067a: attachments ride on this turn's question only, fenced as untrusted data. They are not
   // part of `source`, so proposals can still only quote the organiser's own words.
@@ -98,7 +117,25 @@ export async function answer(
       model = res.model;
       const calls = res.message.tool_calls ?? [];
       if (!calls.length) {
-        const text = (res.message.content ?? '').trim() || 'I couldn’t find an answer to that.';
+        // 067b: the model sometimes writes the plan as text, copying the "[analysis plan: …]" lines
+        // of earlier answers. Treat it exactly like a plan_analysis call: same check, same path.
+        const written = writtenPlan(res.message.content ?? '');
+        if (written) {
+          const out = await run('plan_analysis', JSON.stringify({ intro: written.intro || 'Here’s the answer.', plan: written.plan }));
+          if (out.ok && analyses.length) {
+            const a = analyses[analyses.length - 1];
+            tools.push({ name: usageName(a.plan), ok: true });
+            const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+            const intro = safeIntro(a.intro, lastUser);
+            return { reply: intro, isDraft: false, tools, links: [], analysis: { plan: a.plan, intro } };
+          }
+          tools.push({ name: 'plan_analysis', ok: false });
+          // A plan that fails the check goes back to the model, as a failed tool call would.
+          messages.push({ role: 'assistant', content: withoutWrittenPlan(res.message.content ?? '') || null });
+          messages.push({ role: 'user', content: `(That plan can't run: ${JSON.stringify(out.result)}. Call plan_analysis with a corrected plan, or say plainly why it can't be answered.)` });
+          continue;
+        }
+        const text = withoutWrittenPlan((res.message.content ?? '').trim()) || 'I couldn’t find an answer to that.';
         const { isDraft, text: shown } = splitDraft(text);
         // A change request must always come with the page where the organiser can make it,
         // whether or not the model called find_page (it doesn't every time).
