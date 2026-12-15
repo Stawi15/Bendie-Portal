@@ -18,10 +18,12 @@ import { PlannerMovementModal, type PlannerMovementFormValues } from '@/componen
 import { PlannerVehicleModal, type PlannerVehicleFormValues } from '@/components/portal/PlannerVehicleModal';
 import { PlannerAssignPassengerModal, type VehicleOption } from '@/components/portal/PlannerAssignPassengerModal';
 import { CsvImportModal } from '@/components/portal/CsvImportModal';
-import { getField, type ColumnSpec, type RowResult } from '@/lib/csvImport';
+import { getField, type RowResult } from '@/lib/csvImport';
 import { useLatestRequest, isAbortError } from '@/lib/useLatestRequest';
 import Link from 'next/link';
 import { hasActiveTravelJourney, completeTravelJourney } from '@/lib/travelReturnContext';
+import { FLIGHT_CSV_COLUMNS, FLIGHT_CSV_SAMPLES, HOTEL_CSV_COLUMNS, HOTEL_CSV_SAMPLES } from '@/lib/planner/importColumns';
+import { useCopilotImport } from '@/lib/copilotImport';
 
 /** Shared by Flights and Hotels CSV import: email (preferred) or exact full-name match against the already-loaded event roster. Zero or 2+ matches is never guessed. */
 function resolveParticipantForCsv(roster: ParticipantOption[], identifier: string): { status: 'matched'; participant: ParticipantOption } | { status: 'not_found' } | { status: 'ambiguous' } {
@@ -48,23 +50,6 @@ type FlightCsvRow = {
   notes: string;
 };
 
-const FLIGHT_CSV_COLUMNS: ColumnSpec[] = [
-  { key: 'participant', label: 'Participant (email preferred, or exact full name)', required: true },
-  { key: 'flightType', label: 'Leg (arrival/departure)', required: true },
-  { key: 'flightDate', label: 'Flight Date (YYYY-MM-DD)', required: true },
-  { key: 'flightCode', label: 'Flight Code' },
-  { key: 'region', label: 'Region' },
-  { key: 'departureTime', label: 'Departure Time (HH:MM)' },
-  { key: 'arrivalTime', label: 'Arrival Time (HH:MM)' },
-  { key: 'stops', label: 'Stops' },
-  { key: 'notes', label: 'Notes' },
-];
-
-const FLIGHT_CSV_SAMPLES: Record<string, string>[] = [
-  { participant: 'jane@example.com', flightType: 'arrival', flightDate: '2026-08-01', flightCode: 'BA123', region: '', departureTime: '10:00', arrivalTime: '14:30', stops: 'Direct', notes: '' },
-  { participant: 'John Smith', flightType: 'departure', flightDate: '2026-08-05', flightCode: 'BA456', region: '', departureTime: '16:00', arrivalTime: '', stops: 'Direct', notes: '' },
-];
-
 type HotelCsvRow = {
   passengerId: number;
   accommodationRequired: string;
@@ -78,49 +63,6 @@ type HotelCsvRow = {
   specialStayPattern: string;
   notes: string;
 };
-
-const HOTEL_CSV_COLUMNS: ColumnSpec[] = [
-  { key: 'participant', label: 'Participant (email preferred, or exact full name)', required: true },
-  { key: 'accommodationRequired', label: 'Accommodation Required (true/false)' },
-  { key: 'country', label: 'Country' },
-  { key: 'hotelName', label: 'Hotel Name' },
-  { key: 'roomNumber', label: 'Room Number' },
-  { key: 'roomingLabel', label: 'Rooming Label' },
-  { key: 'checkInDate', label: 'Check-in Date (YYYY-MM-DD)' },
-  { key: 'checkOutDate', label: 'Check-out Date (YYYY-MM-DD)' },
-  { key: 'nightsCount', label: 'Nights' },
-  { key: 'specialStayPattern', label: 'Special Stay Pattern' },
-  { key: 'notes', label: 'Notes' },
-];
-
-const HOTEL_CSV_SAMPLES: Record<string, string>[] = [
-  {
-    participant: 'jane@example.com',
-    accommodationRequired: 'true',
-    country: '',
-    hotelName: 'Grand Hotel',
-    roomNumber: '204',
-    roomingLabel: '',
-    checkInDate: '2026-08-01',
-    checkOutDate: '2026-08-03',
-    nightsCount: '2',
-    specialStayPattern: '',
-    notes: '',
-  },
-  {
-    participant: 'John Smith',
-    accommodationRequired: 'false',
-    country: '',
-    hotelName: '',
-    roomNumber: '',
-    roomingLabel: '',
-    checkInDate: '',
-    checkOutDate: '',
-    nightsCount: '',
-    specialStayPattern: '',
-    notes: 'Arranging own accommodation',
-  },
-];
 
 /**
  * Feature 012/013 — Bendie Planner Logistics (Flights + Hotels + Ground
@@ -257,6 +199,16 @@ export default function PlannerLogisticsPage() {
   const [modalError, setModalError] = useState<{ category: string; message: string } | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
+  // 067c: rows handed over by the Copilot's "Where this goes" (Review) open this page's import window.
+  const copilotFlights = useCopilotImport(eventId, 'flights');
+  const copilotHotels = useCopilotImport(eventId, 'hotels');
+  const canImportFromCopilot = state.kind === 'loaded' && state.capability.canManage;
+  useEffect(() => {
+    if (!(copilotFlights.handOff || copilotHotels.handOff) || !canImportFromCopilot) return;
+    // Switch to the handed-over list first, so its import window opens (not the other list's, empty).
+    setSubTab(copilotHotels.handOff ? 'hotels' : 'flights');
+    setCsvModalOpen(true);
+  }, [copilotFlights.handOff, copilotHotels.handOff, canImportFromCopilot, setSubTab]);
 
   const requestIdRef = useRef(0);
   const mountedRef = useRef(true);
@@ -1267,8 +1219,15 @@ export default function PlannerLogisticsPage() {
       {subTab === 'flights' && (
         <CsvImportModal<FlightCsvRow>
           open={csvModalOpen}
-          onClose={() => setCsvModalOpen(false)}
-          onImported={load}
+          copilotRows={copilotFlights.handOff}
+          onClose={() => {
+            setCsvModalOpen(false);
+            copilotFlights.cancel();
+          }}
+          onImported={() => {
+            copilotFlights.done();
+            void load();
+          }}
           title="Import Flights"
           templateFilename="flights-template.csv"
           columns={FLIGHT_CSV_COLUMNS}
@@ -1280,8 +1239,15 @@ export default function PlannerLogisticsPage() {
       {subTab === 'hotels' && (
         <CsvImportModal<HotelCsvRow>
           open={csvModalOpen}
-          onClose={() => setCsvModalOpen(false)}
-          onImported={load}
+          copilotRows={copilotHotels.handOff}
+          onClose={() => {
+            setCsvModalOpen(false);
+            copilotHotels.cancel();
+          }}
+          onImported={() => {
+            copilotHotels.done();
+            void load();
+          }}
           title="Import Hotel Bookings"
           templateFilename="hotels-template.csv"
           columns={HOTEL_CSV_COLUMNS}

@@ -9,7 +9,8 @@ import toast from 'react-hot-toast';
 import { EVENT_SECTIONS } from '@/lib/eventSectionMeta';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import { useCopilot } from '@/components/copilot/CopilotProvider';
-import { AttachmentChips, analysisSheetsOf, useAttachmentTray } from '@/components/copilot/AttachmentChips';
+import { AttachmentChips, analysisSheetsOf, blankedIdsOf, useAttachmentTray } from '@/components/copilot/AttachmentChips';
+import { SortCard } from '@/components/copilot/SortCard';
 import { AnalysisAnswer } from '@/components/copilot/AnalysisAnswer';
 import { ATTACH_ACCEPT, pasteIsAttachment } from '@/lib/ai/attachments';
 import { userLimitMessage } from '@/lib/ai/chain';
@@ -135,9 +136,10 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
     const t = text;
     const attachments = tray.payload;
     const sheets = analysisSheetsOf(tray.items);
+    const blanked = blankedIdsOf(tray.items);
     setText('');
     tray.clear();
-    await c.send(t, attachments, sheets);
+    await c.send(t, attachments, sheets, blanked);
   };
 
   return createPortal(
@@ -256,8 +258,21 @@ export function CopilotDrawer({ eventName }: { eventName: string | null }) {
               ) : (
                 <p className="text-sm text-on-surface whitespace-pre-wrap break-words">{m.content}</p>
               )}
+              {m.sort && (
+                <SortCard
+                  eventId={eventId}
+                  sort={m.sort}
+                  keyPrefix={`m${i}`}
+                  sheets={c.analysisSheets()}
+                  sheetsInTurn={(c.messages[i - 1]?.attachments ?? []).flatMap((a) => (a.type === 'sheet' ? [a.name] : []))}
+                  proposals={m.proposals ?? []}
+                  proposalStatus={c.proposalStatus}
+                  done={c.sortDone}
+                  findings={(c.messages[i - 1]?.attachments ?? []).reduce((n, a) => n + (a.type === 'refused' ? 0 : a.findings.length), 0)}
+                />
+              )}
               {m.proposals?.map((p) => (
-                <ProposalCard key={p.id} eventId={eventId} initial={p} />
+                <ProposalCard key={p.id} eventId={eventId} initial={p} onStatus={c.reportProposal} />
               ))}
               {m.analysis && <AnalysisAnswer eventId={eventId} analysis={m.analysis} sheets={c.analysisSheets()} />}
               {!!m.links?.length && (

@@ -2,10 +2,12 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ProviderError, type Chain, type ChatMessage } from './provider';
 import type { ProviderId } from './chain';
-import { ANALYSIS_TOOL_DEF, PROPOSAL_TOOL_DEFS, PROPOSAL_TOOL_NAMES, SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
+import { ANALYSIS_TOOL_DEF, PROPOSAL_TOOL_DEFS, PROPOSAL_TOOL_NAMES, SORT_TOOL_DEF, SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
 import { catalogPrompt, type SheetCatalog } from './analysis/catalog';
 import { checkPlan, safeIntro, usageName, withoutWrittenPlan, writtenPlan } from './analysis/plan';
 import { createToolRunner } from './tools';
+import { SORT_REQUEST, sortUsageName, withoutSortLine, writtenSort } from './sorter/check';
+import { destinationPrompt, destinationsFor } from './sorter/destinations';
 import { splitDraft, trimHistory, type CopilotLink, type CopilotMessage, type CopilotReply } from './shared';
 import { findPages } from './format';
 import { CHANGE_REQUEST, DRAFT_REQUEST, SMALL_TALK, draftNeedsData } from './shared';
@@ -37,26 +39,41 @@ export async function answer(
   chain: Chain,
   onMeta?: (meta: AnswerMeta) => void,
   /** 059: the proposal tools this person may use (only kinds they can actually save). */
-  opts: { organizationId?: string | null; proposalTools?: string[]; attachments?: string; sheets?: SheetCatalog[] } = {}
+  opts: { organizationId?: string | null; proposalTools?: string[]; attachments?: string; sheets?: SheetCatalog[]; blankedIds?: number } = {}
 ): Promise<CopilotReply> {
   const chat = chain.chat;
   // The organiser's own words are the only source proposed text may come from (proposals.ts).
   const source = history.filter((m) => m.role === 'user').map((m) => m.content).join('\n');
+  const lastQuestion = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+  // 067c: sort_material may also quote this turn's shared attachment text (research R4).
+  const sortSource = opts.attachments ? `${source}\n${opts.attachments}` : source;
   const allowed = new Set(opts.proposalTools ?? []);
-  const offered = [...TOOL_DEFS, ANALYSIS_TOOL_DEF, ...PROPOSAL_TOOL_DEFS.filter((t) => allowed.has(t.function.name))];
+  const offered = [...TOOL_DEFS, ANALYSIS_TOOL_DEF, SORT_TOOL_DEF, ...PROPOSAL_TOOL_DEFS.filter((t) => allowed.has(t.function.name))];
   let provider: ProviderId | null = null;
   let model: string | null = null;
   const started = Date.now();
-  const { run, planner, proposals, analyses, catalog } = createToolRunner(client, eventId, { organizationId: opts.organizationId, source, proposalTools: [...allowed], sheets: opts.sheets });
+  const { run, planner, proposals, analyses, sorts, catalog } = createToolRunner(client, eventId, {
+    organizationId: opts.organizationId,
+    source,
+    proposalTools: [...allowed],
+    sheets: opts.sheets,
+    sortSource,
+    question: lastQuestion,
+  });
   // 067b: what plan_analysis may use (names and types only), appended to the instructions.
   const offeredCatalog = await catalog();
   const sources = catalogPrompt(offeredCatalog);
+  // 067c: where sort_material may place things (names and labels only).
+  const usesPlannerLists = await planner();
+  const destinations = destinationPrompt(destinationsFor({ planner: usesPlannerLists }), { planner: usesPlannerLists });
   // 067b: the plans behind earlier answers come back as "[analysis plan: …]" lines. Kept in the
   // assistant's own turns, the model copies them as text instead of calling the tool, so they move
   // into the instructions and the turns keep only the words that were shown.
   const earlier: string[] = [];
   const shownHistory = trimHistory(history).map((m) => {
     if (m.role !== 'assistant') return m;
+    // 067c: the "[sorted: …]" line only marks a sort answer for the browser; the model never sees it.
+    if (m.content.includes('[sorted:')) return { ...m, content: withoutSortLine(m.content) || 'Here’s where this goes.' };
     const w = writtenPlan(m.content);
     if (!w) return m;
     // They come from the browser, so only a plan that passes the check (known columns, cleaned
@@ -77,6 +94,7 @@ export async function answer(
         // 059: say plainly which changes this organiser can propose (models otherwise guess).
         `\n${sources}` +
         earlierPlans +
+        `\n${destinations}` +
         `\n${allowed.size ? `For this organiser you can propose: ${PROPOSAL_WORDS.filter(([t]) => allowed.has(t)).map(([, w]) => w).join('; ')}. When they ask for one of these and give the text, call the matching propose tool.` : 'This organiser can’t change anything through you: for any change, call find_page and point them to the page.'}`,
     },
     ...shownHistory.map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
@@ -88,6 +106,12 @@ export async function answer(
     if (last?.role === 'user') last.content = `${last.content}\n\n${opts.attachments}`;
   }
   const tools: CopilotReply['tools'] = [];
+  /** 067c: a checked sort ends the turn; the browser builds the card. */
+  const sortReply = (): CopilotReply => {
+    const sort = { ...sorts[sorts.length - 1], blankedIds: Math.max(0, Math.min(999, opts.blankedIds ?? 0)) };
+    tools.push({ name: sortUsageName(sort), ok: true });
+    return { reply: sort.intro || 'Here’s where this goes.', isDraft: false, tools, links: [], sort, ...(proposals.length ? { proposals } : {}) };
+  };
   const links: CopilotLink[] = [];
   const skippedNotes: string[] = [];
   const usage = { prompt: 0, completion: 0 };
@@ -110,6 +134,13 @@ export async function answer(
           usage.completion += res.usage.completion;
           res = await chat(messages, offered, { requireTool: true });
         }
+        // 067c: "Where does this go?" with material shared must be sorted, not just described
+        // (the 067a exception above lets the model answer from the attachment instead).
+        else if (SORT_REQUEST.test(lastUser) && (opts.attachments || opts.sheets?.length) && !res.message.tool_calls?.length && !writtenSort(res.message.content ?? '')) {
+          usage.prompt += res.usage.prompt;
+          usage.completion += res.usage.completion;
+          res = await chat(messages, [SORT_TOOL_DEF], { requireTool: true });
+        }
       }
       usage.prompt += res.usage.prompt;
       usage.completion += res.usage.completion;
@@ -119,6 +150,16 @@ export async function answer(
       if (!calls.length) {
         // 067b: the model sometimes writes the plan as text, copying the "[analysis plan: …]" lines
         // of earlier answers. Treat it exactly like a plan_analysis call: same check, same path.
+        // 067c: a sort written out as text goes through the same check as a sort_material call.
+        const writtenS = writtenSort(res.message.content ?? '');
+        if (writtenS) {
+          const out = await run('sort_material', JSON.stringify({ ...writtenS.args, intro: typeof writtenS.args.intro === 'string' ? writtenS.args.intro : writtenS.intro }));
+          if (out.ok && sorts.length) return sortReply();
+          tools.push({ name: 'sort_material', ok: false });
+          messages.push({ role: 'assistant', content: writtenS.intro || null });
+          messages.push({ role: 'user', content: `(That sort can't be used: ${JSON.stringify(out.result)}. Call sort_material with corrected arguments, or say plainly what can't be placed.)` });
+          continue;
+        }
         const written = writtenPlan(res.message.content ?? '');
         if (written) {
           const out = await run('plan_analysis', JSON.stringify({ intro: written.intro || 'Here’s the answer.', plan: written.plan }));
@@ -168,6 +209,7 @@ export async function answer(
           const intro = safeIntro(a.intro, lastUser);
           return { reply: intro, isDraft: false, tools, links: [], analysis: { plan: a.plan, intro } };
         }
+        if (call.function.name === 'sort_material' && out.ok && sorts.length) return sortReply();
         if (PROPOSAL_TOOL_NAMES.includes(call.function.name)) {
           const r = out.result as { skipped?: unknown };
           if (Array.isArray(r?.skipped)) skippedNotes.push(...r.skipped.filter((x): x is string => typeof x === 'string'));

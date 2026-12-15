@@ -4,6 +4,8 @@
  */
 import type { ProposalView } from './proposals';
 import type { AnalysisPlan } from './analysis/plan';
+import type { CheckedSort } from './sorter/check';
+import type { DestinationKey } from './sorter/destinations';
 
 export type CopilotRole = 'user' | 'assistant';
 export type CopilotMessage = { role: CopilotRole; content: string };
@@ -18,6 +20,22 @@ export type CopilotReply = {
   isDraft: boolean;
   proposals?: ProposalView[];
   analysis?: { plan: AnalysisPlan; intro: string };
+  sort?: SortPayload;
+};
+
+/**
+ * 067c: a checked "Where this goes" answer for the browser to build into the card. Column
+ * placements carry names only; items are values found in the shared text; approval-card groups
+ * point at the proposals in the same reply.
+ */
+export type SortPayload = Omit<CheckedSort, 'proposalItems'> & {
+  proposalIds: Partial<Record<'event_details' | 'speakers' | 'faqs', string>>;
+  /** Approval-card destinations found in the text that this organiser can't propose. */
+  cannot: DestinationKey[];
+  /** ID-like numbers hidden from this turn's text (from the attachments route, echoed by the browser). */
+  blankedIds: number;
+  /** Whether this organiser may change the event's Studio content (speakers and agenda imports). */
+  studioCanEdit: boolean;
 };
 
 export const MAX_HISTORY = 12;

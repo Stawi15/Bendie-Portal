@@ -25,6 +25,7 @@ import type { CopilotMessage } from '@/lib/ai/shared';
  * rows) are fenced as untrusted data on this turn's question; the record keeps counts only. The
  * person's own limits (20 per 10 minutes, 200 per day) are checked first (429 copilot_user_limit).
  *
+ * Feature 067c: `blankedIds` (0–999) is echoed into a sort answer for the card's note; nothing else trusts it.
  * Feature 067b: `sheets` (≤ 3) are the catalogs of sheets attached earlier in the conversation
  * (names and types only), so analysis questions can use them; the reply may carry `analysis`,
  * a checked plan the browser runs. Still one request and one usage record per question.
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!ctx.enabled || !ctx.organizationId) return NextResponse.json({ error: 'copilot_off' }, { status: 403 });
   const organizationId = ctx.organizationId;
 
-  const body = (await request.json().catch(() => null)) as { messages?: unknown; page?: unknown; attachments?: unknown; sheets?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { messages?: unknown; page?: unknown; attachments?: unknown; sheets?: unknown; blankedIds?: unknown } | null;
   const raw = Array.isArray(body?.messages) ? body.messages : null;
   const valid =
     raw &&
@@ -66,6 +67,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const sheets = validateSheetCatalogs(body?.sheets);
   if (!sheets) return NextResponse.json({ error: 'invalid_attachments' }, { status: 400, ...noStore });
   const counts = attachments.length ? attachmentCounts(attachments) : undefined;
+  // 067c: how many ID-like numbers the attachments route hid in this turn's text (for the card note only).
+  const blankedIds = typeof body?.blankedIds === 'number' && Number.isInteger(body.blankedIds) && body.blankedIds >= 0 && body.blankedIds <= 999 ? body.blankedIds : 0;
 
   const personal = await userLimitGate(ctx.client, ctx.userId);
   if (personal) return personal;
@@ -100,6 +103,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       proposalTools,
       attachments: attachments.length ? fenceAttachments(attachments) : undefined,
       sheets,
+      blankedIds,
     });
     await record(ctx.client, base, meta, 'answered', counts);
     return NextResponse.json(reply, noStore);

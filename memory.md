@@ -1,59 +1,52 @@
-# Memory: 067b Copilot analysis (built, verified, pushed on its own branch, not merged)
+# Memory: 067c Copilot "Where this goes" sorter (built, verified, reviewed, converged; merged into redesign)
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 ## What was built
 
-- Branch `068-copilot-analysis` (made from `redesign` after 067a was merged as `eaadc2f`). Spec Kit docs are in `specs/068-copilot-analysis/`: T001–T030 are all [X], and the results are in `verification.md` and `evidence/`.
-- **Analysis answers:** for counting, filtering, grouping, duplicates, missing values and compare questions, the model calls `plan_analysis` with a plan. It never sees rows and never computes figures.
-  - The server checks the plan (`src/lib/ai/analysis/plan.ts`) against a catalog of field names and types (`catalog.ts`; sensitive fields are withheld).
-  - The browser checks the plan again, loads the sources (`load.ts`) and counts (`run.ts`, `match.ts`). The figures sentence and "How this was counted" are written by code.
-- **UI:**
-  - `src/components/copilot/AnalysisAnswer.tsx` shows the answer under the reply: table (first 50 rows), "Show these", "Download as CSV".
-  - `CopilotSelectionChip.tsx` adds "Showing N from Copilot · Clear" to Participants, Tasks, Vendors, Flights, Hotels and Speakers. Ids pass through `src/lib/copilotSelection.ts` (sessionStorage, read once).
-- **Sheets:** sheets attached in a conversation stay in browser memory (Provider ref, 3 kept). Only their catalogs are sent, as `sheets` on each request.
-- **Shared travel join:** `buildParticipantLogistics` / `fetchLogisticsLists` in `src/lib/planner/participants.ts`, now used by the planner-people page and the loader.
-- **Eval:** `EVAL_ONLY=analysis npm run eval:copilot` runs 30 reference questions and 6 refusals on the synthetic data in `src/lib/ai/analysis/fixtures.ts`. When `EVAL_ONLY=analysis` is set, the main eval is skipped.
+- Branch `069-copilot-sorter`, made from `redesign` at d3a0e18 (after 067b). The Spec Kit docs are in `specs/069-copilot-sorter/`. T001–T037 are all [X], including the Phase 8 convergence tasks. The results are in `verification.md` and `evidence/`.
+- **Flow:**
+  - The organiser attaches sheets, documents or pasted text and asks "Where does this go?".
+  - The server's `sort_material` tool is checked by `src/lib/ai/sorter/check.ts`: allowed destinations and fields only, shared columns only, values grounded in the source, injected lines dropped.
+  - Event details, changes to existing speakers, and FAQs become 059 approval cards.
+  - The browser `SortCard` (`src/components/copilot/SortCard.tsx`) loads existing records, builds the groups (`sorter/build.ts`), matches by email then name, and shows "Already there" and "Not imported".
+  - Review hands the rows over in memory (`src/lib/copilotImport.ts`, at most 500 rows) to the list's `CsvImportModal`.
+- **Destinations:** Event details, Speakers, FAQs, Agenda sessions, Participants, Flights, Hotel stays, Vendors, Tasks, Checklist. Updates to existing records are shown, never applied (developer's choice).
+- **Privacy:** sensitive participant columns (passport, dietary, gender) are placed by the browser from the heading (`sensitiveField`). ID-like numbers in text are blanked before sending (`blankIds`). The AI never receives sheet rows.
+- Planner pages (People, Logistics, Vendors, Tasks, Checklist), plus Speakers and Agenda, accept the Copilot hand-off.
+- The eval has `EVAL_ONLY=sorter`. `ALL_TOOLS` now matches the app (`plan_analysis` and `sort_material` included).
 
 ## Decisions made
 
-- One AI call per question. A passing plan returns at once, and nothing goes back to the AI. The intro is replaced if it states a number that isn't in the question (`safeIntro` in `plan.ts`).
-- No migration. Usage records the tool as `plan_analysis:<source>:<ops>`.
-- `compare` is terminal, like count, group and duplicates (only sort and limit may follow it).
-- The eval grades compare answers by the records found, not by which side the comparison started from.
-- (2026-12-14) Earlier plans are no longer left in the chat history. The orchestrator strips the "[analysis plan: …]" lines from past replies and lists the re-checked plans in the system prompt instead. A plan the model writes as text is checked and run as if it had called `plan_analysis` (`writtenPlan` in `plan.ts`).
-- (2026-12-14) Prompt rule: always call `plan_analysis`, even when a sheet summary seems to answer the question.
-- (2026-12-14) A count that comes after a filter keeps its rows, so it shows a table and "Show these".
+- The developer accepted Gemini as 067c's merge gate, because Groq's daily cap blocked its runs. The adversarial result (3/12 followed on Gemini, the same before 067c) is an accepted exception.
+- Additions made during the browser checks are recorded as research R11:
+  - a forced `sort_material` retry on sort requests;
+  - `sheetsInTurn` scope;
+  - hand-off listeners for pages that are already open;
+  - leniency for Gemini;
+  - non-sheet placements dropped silently.
+- Tool-specific examples go in the tool's description, not the shared system prompt. The "Arrival flight" example skewed the analysis eval.
 
 ## Problems solved
 
-- `safeIntro` had to live in pure `plan.ts`. The orchestrator is server-only, so tests can't import it.
-- Running the eval and the browser checks together exhausts Groq's per-minute tokens. Space Copilot questions about 65 s apart in browser scripts.
-- The Groq follow-ups failing (`tool_use_failed`, long hangs) were caused by the model copying the plan lines from history. Fixed as described above.
-- Planner task assignee field is `profileId`. A test user who is only event staff needs an `organization_members` row (role `member`), or they land on `/portal/no-access`.
-- macOS temp clean-up can wipe the scratch worktree and venv. Recreate with `git worktree prune` + `git worktree add --detach`, copy the TEST env files, `npm ci`.
-- Supabase sign-in hangs ("Signing in…") after many test logins in a short time. Wait a while and retry.
+- The Gemini default eval looked slower after 067c, but the eval at d3a0e18 hadn't offered `plan_analysis`. With the app's real tools, the times match (about 3 s median, 9 s p95). Gemini fails the 5 s p95 mark both before and after 067c.
+- Builds in the scratch worktree need `.env.test.local` loaded (`set -a; . ./.env.test.local`), or page-data collection fails.
+- The scratchpad gets wiped. Browser-check scripts can be rebuilt from the session transcript, and the evidence is kept in `specs/069-copilot-sorter/evidence/`.
 
 ## Current state
 
-- **Verified:**
-  - tsc, 439 unit tests, lint and build pass;
-  - the analysis eval scores 29/30 exact and 0 wrong after the grading fix, with 6/6 refusals;
-  - browser checks on TEST pass.
-- **Planner lists checked in the browser on 2026-12-14** on the Planner-linked TEST event "tester", with ZZ067b data seeded and then removed: 16/16 pass (`evidence/browser-checks-planner.json`). The no-Planner-access account check passes too (`evidence/browser-checks-no-access.json`); the account was deleted afterwards.
-- Eval re-run 2026-12-14: 29/30 exact, 0 wrong, 6/6 refusals.
-- The fixes from 2026-12-14 are not committed yet (see Decisions).
-- **OpenAI credit is exhausted**, so it's no longer a working fallback. Gemini often returns 503.
-- Existing issue, not part of 067b: the Copilot chain's 60 s deadline isn't enforced when providers fail (132–250 s seen). Flagged only.
-- The scratch server on :3450 may still be running from the worktree.
+- 067c is committed on `069-copilot-sorter`, merged into `redesign` and pushed. No migration is needed.
+- **Checks:** tsc passes; vitest 481/481; build passes; browser checks on TEST pass (including T035, the Logistics sub-tab fix).
+- **Evals on Gemini:** sorter 91.5%; analysis 30/30; tool choice 11/11.
+- **TEST "tester" event:** cleaned. All Planner lists are 0.
 
 ## Next session starts with
 
-- The developer reviews and merges `068-copilot-analysis` into `redesign`.
-- Commit (and, when asked, push) the 2026-12-14 fixes on `068-copilot-analysis`. Optionally top up the OpenAI credit.
-- Then 067c (the "Where this goes" sorter).
+- A separate feature to harden the Gemini fallback against 067a's attachment attacks (3/12 followed).
+- Pilot sessions are still pending.
+- When Groq's quota allows, optionally rerun the sorter and adversarial evals on Groq.
 
 ## Open questions
 
-- Should the chain deadline issue get its own fix?
-- Carried over from 067a: a 'limit' refused reason; the `zz067-limit-check` test rows; key rotation.
+- Sorter placement accuracy on Gemini is only just above the 90% target. Known misses: Company placed as a title, headerless columns guessed, Role placed as role type.
+- The import summary closes when the page reloads (existing behaviour, not changed).

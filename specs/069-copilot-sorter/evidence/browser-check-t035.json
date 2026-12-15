@@ -1,0 +1,46 @@
+{
+ "date": "2026-12-15",
+ "task": "T035",
+ "results": [
+  {
+   "id": "L0-start",
+   "ok": true,
+   "note": "Logistics open on Flights: product=planner&view=flights"
+  },
+  {
+   "id": "L1-card",
+   "ok": true,
+   "note": "sort card shown"
+  },
+  {
+   "id": "L1-hotels",
+   "ok": true,
+   "note": "Hotel stays | rate_review | To review | from zz067c-guests.csv |  | 50 hotel stays new |  | Review | arrow_forward"
+  },
+  {
+   "id": "L1-status",
+   "ok": true,
+   "note": "screen-reader status: 0 of 3 parts done"
+  },
+  {
+   "id": "L2-hotels-tab",
+   "ok": true,
+   "note": "Hotel stays sub-tab showing; url product=planner&view=hotels"
+  },
+  {
+   "id": "L2-modal",
+   "ok": true,
+   "note": "From Copilot: 50 rows from zz067c-guests.csv. | Import 50 ready rows"
+  },
+  {
+   "id": "L2-no-empty-flights",
+   "ok": true,
+   "note": "import-window states seen (pressed tab | banner): ['Hotels | From Copilot: 50 rows from zz067c-guests.csv.']"
+  },
+  {
+   "id": "L3-errors",
+   "ok": true,
+   "note": "page errors: []"
+  }
+ ]
+}

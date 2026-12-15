@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import { FIELD_LABELS, type ProposalView } from '@/lib/ai/proposals';
@@ -37,8 +37,12 @@ function Clip({ text, muted }: { text: string; muted?: boolean }) {
   );
 }
 
-export function ProposalCard({ eventId, initial }: { eventId: string; initial: ProposalView }) {
+/** 067c: `onStatus` tells the "Where this goes" card when this proposal is decided (its group is then done). */
+export function ProposalCard({ eventId, initial, onStatus }: { eventId: string; initial: ProposalView; onStatus?: (id: string, status: ProposalView['status']) => void }) {
   const [p, setP] = useState(initial);
+  useEffect(() => {
+    if (p.status !== initial.status) onStatus?.(p.id, p.status);
+  }, [p.id, p.status, initial.status, onStatus]);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(initial.items.map((i) => i.id)));
   const [editing, setEditing] = useState(false);
   const [edits, setEdits] = useState<Record<string, Record<string, string>>>({});
@@ -78,7 +82,7 @@ export function ProposalCard({ eventId, initial }: { eventId: string; initial: P
 
   const pending = p.status === 'pending';
   return (
-    <section aria-label={`Proposal: ${p.summary}`} className="rounded-ui-md border border-outline-variant bg-surface-container-lowest">
+    <section id={`proposal-${p.id}`} tabIndex={-1} aria-label={`Proposal: ${p.summary}`} className="rounded-ui-md border border-outline-variant bg-surface-container-lowest">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-outline-variant">
         <p className="text-sm font-medium text-on-surface">{p.summary}</p>
         <Badge icon={status.icon}>{status.text}</Badge>

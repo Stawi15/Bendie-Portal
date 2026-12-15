@@ -9,6 +9,9 @@ import { buildEventDetailsProposal, buildFaqProposal, buildSpeakerProposal, type
 import { createProposal, toView } from './proposalStore';
 import { catalogFor, type Catalog, type SheetCatalog } from './analysis/catalog';
 import { checkPlan, type AnalysisPlan } from './analysis/plan';
+import { checkSort } from './sorter/check';
+import { destination } from './sorter/destinations';
+import type { SortPayload } from './shared';
 import {
   DEFAULT_TZ,
   findPages,
@@ -67,13 +70,20 @@ export const usesPlanner = (d: ReadinessData | null | undefined) =>
   !!d?.event.planner_provisioning_status && d.event.planner_provisioning_status !== 'not_required';
 
 /** 067b: `sheets` are the catalogs of sheets attached in this conversation (names and types only). */
-export type RunnerOptions = { organizationId?: string | null; source?: string; proposalTools?: string[]; sheets?: SheetCatalog[] };
+/**
+ * 067c: `sortSource` is what sort_material's values (and its approval cards) may quote: the
+ * organiser's messages plus this turn's shared attachment text (already cleaned). `question` is
+ * the organiser's last message (for the intro check).
+ */
+export type RunnerOptions = { organizationId?: string | null; source?: string; proposalTools?: string[]; sheets?: SheetCatalog[]; sortSource?: string; question?: string };
 
 export function createToolRunner(client: SupabaseClient, eventId: string, opts: RunnerOptions = {}) {
   const ctx: Ctx = { client, eventId };
   const proposals: ProposalView[] = [];
   /** 067b: plans that passed the check this turn (the orchestrator ends the turn on the first). */
   const analyses: { plan: AnalysisPlan; intro: string }[] = [];
+  /** 067c: sorts that passed the check this turn (the orchestrator ends the turn on the first). */
+  const sorts: SortPayload[] = [];
   let catalogCache: Catalog | null = null;
   /** What plan_analysis may use: this event's lists (Planner ones only when linked) and the conversation's sheets. */
   const catalog = async (): Promise<Catalog> => (catalogCache ??= catalogFor({ planner: usesPlanner(await data(ctx)), sheets: opts.sheets ?? [] }));
@@ -93,6 +103,62 @@ export function createToolRunner(client: SupabaseClient, eventId: string, opts: 
       links: [link],
     };
   };
+  /**
+   * 067c: the check, then the approval cards (existing builders, allowed kinds only). Reads only
+   * what the builders read (the event, its speakers and FAQs) and saves nothing else: the
+   * browser builds the import groups.
+   */
+  const sortMaterial = async (args: Record<string, unknown>): Promise<ToolOutput> => {
+    const d = await data(ctx);
+    if (!d) return unavailable;
+    const { data: speakerRows, error: speakerError } = await client.from('facilitators').select('id,full_name,job_title,organization,bio,updated_at').eq('event_id', eventId);
+    if (speakerError) return unavailable;
+    const source = opts.sortSource ?? opts.source ?? '';
+    const checked = checkSort(args, {
+      catalog: await catalog(),
+      planner: usesPlanner(d),
+      source,
+      question: opts.question ?? '',
+      speakers: ((speakerRows ?? []) as SpeakerRow[]).map((r) => r.full_name ?? '').filter(Boolean),
+    });
+    if (!checked.ok) return { ok: false, result: { error: checked.reason }, links: [] };
+    const { proposalItems, ...sort } = checked.sort;
+    const proposalIds: SortPayload['proposalIds'] = {};
+    const cannot: SortPayload['cannot'] = [];
+    const notImported = [...sort.notImported];
+    const allowed = new Set(opts.proposalTools ?? []);
+    const card = async (kind: ProposalKind, tool: string, build: () => Promise<Built | null>) => {
+      if (!allowed.has(tool) || !opts.organizationId) {
+        cannot.push(kind === 'speakers' ? 'speakers' : kind);
+        return;
+      }
+      const built = await build();
+      if (!built) return;
+      const before = proposals.length;
+      await propose(kind, built, sectionLink(eventId, kind === 'speakers' ? 'facilitators' : kind === 'faqs' ? 'faqs' : 'basics'));
+      if (proposals.length > before) proposalIds[kind] = proposals[proposals.length - 1].id;
+      const label = destination(kind)?.label ?? kind;
+      for (const why of built.skipped.slice(0, 5)) notImported.push({ what: label, reason: why.slice(0, 120) });
+    };
+    if (proposalItems.event_details) {
+      await card('event_details', 'propose_event_details', async () => {
+        const { data: ev, error } = await client.from('events').select('id,name,description,location,updated_at').eq('id', eventId).maybeSingle();
+        return error || !ev ? null : buildEventDetailsProposal(ev as EventRow, proposalItems.event_details, source);
+      });
+    }
+    if (proposalItems.speakers?.length) {
+      await card('speakers', 'propose_speaker_updates', async () => buildSpeakerProposal((speakerRows ?? []) as SpeakerRow[], proposalItems.speakers, source));
+    }
+    if (proposalItems.faqs?.length) {
+      await card('faqs', 'propose_faqs', async () => {
+        const { data: rows, error } = await listFaqs(client, eventId);
+        return error ? null : buildFaqProposal((rows ?? []) as { question: string }[], proposalItems.faqs, source);
+      });
+    }
+    sorts.push({ ...sort, notImported, proposalIds, cannot, blankedIds: 0, studioCanEdit: allowed.size > 0 });
+    return { ok: true, result: { checked: true }, links: [] };
+  };
+
   const run = async function run(name: string, rawArgs: string): Promise<ToolOutput> {
     let args: Record<string, unknown> = {};
     try {
@@ -108,6 +174,7 @@ export function createToolRunner(client: SupabaseClient, eventId: string, opts: 
       analyses.push({ plan: checked.plan, intro });
       return { ok: true, result: { checked: true }, links: [] };
     }
+    if (name === 'sort_material') return sortMaterial(args);
     const d = await data(ctx);
     if (!d && name !== 'find_page') return unavailable;
     const tz = d?.event.timezone || DEFAULT_TZ;
@@ -179,5 +246,5 @@ export function createToolRunner(client: SupabaseClient, eventId: string, opts: 
         return { ok: false, result: { error: `Unknown tool ${name}` }, links: [] };
     }
   };
-  return { run, planner: async () => usesPlanner(await data(ctx)), proposals, analyses, catalog };
+  return { run, planner: async () => usesPlanner(await data(ctx)), proposals, analyses, sorts, catalog };
 }

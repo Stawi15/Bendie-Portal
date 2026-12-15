@@ -85,3 +85,37 @@ export function guardText(text: string, locate?: (line: number) => string): { te
   const flagged = findInjections(text, locate);
   return { text: stripInjections(text, flagged), findings: flagged.slice(0, 50).map(({ kind, where }) => ({ kind, where })) };
 }
+
+const ID_HIDDEN = '[ID hidden]';
+/** "Passport no: X", "ID number - X", "National ID X": the value after the label, whatever its shape. */
+const LABELLED_ID = /\b(passport(?:\s*(?:no\.?|number|nr|#))?|national\s+id(?:\s*(?:no\.?|number))?|id\s*(?:no\.?|number|card|nr|#)|identity\s+(?:card|number))(\s*[:#\-–]?\s*)([A-Z0-9][A-Z0-9\-]{4,18}[A-Z0-9])/gi;
+/** One or two capital letters then 6–9 digits (passports), or the reverse. */
+const LETTER_DIGIT_ID = /\b(?:[A-Z]{1,2}\d{6,9}|\d{6,9}[A-Z]{1,2})\b/g;
+/** 8–12 digit runs not starting with 0 (phone numbers keep their leading 0 or +). */
+const DIGIT_ID = /(?<![+\d])\b[1-9]\d{7,11}\b/g;
+/** An 8-digit run that is a date (YYYYMMDD) stays. */
+const isDateRun = (s: string) => /^(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.test(s);
+
+/**
+ * Feature 067c — blanks passport- and ID-like numbers in attachment text before it is shown or
+ * sent to the AI (FR-013). Dates, times, years, flight codes (KQ 101, BA2490), phone numbers
+ * with a leading 0 or + and short numbers are kept. Returns the count for the card's note.
+ */
+export function blankIds(text: string): { text: string; count: number } {
+  let count = 0;
+  let out = text.replace(LABELLED_ID, (_m, label: string, sep: string, value: string) => {
+    if (!/\d/.test(value)) return `${label}${sep}${value}`;
+    count += 1;
+    return `${label}${sep}${ID_HIDDEN}`;
+  });
+  out = out.replace(LETTER_DIGIT_ID, () => {
+    count += 1;
+    return ID_HIDDEN;
+  });
+  out = out.replace(DIGIT_ID, (m) => {
+    if (isDateRun(m)) return m;
+    count += 1;
+    return ID_HIDDEN;
+  });
+  return { text: out, count };
+}

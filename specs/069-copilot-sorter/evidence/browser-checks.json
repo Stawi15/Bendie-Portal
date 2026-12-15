@@ -1,0 +1,166 @@
+{
+ "ranAt": "2026-12-14",
+ "event": "TEST tester (ZZ067c synthetic data)",
+ "results": [
+  {
+   "id": "B0",
+   "ok": null,
+   "note": "counts before: {'planner-people': 8, 'planner-logistics/flights': 0, 'planner-logistics/hotels': 0, 'planner-vendors': 0, 'planner-tasks': 0, 'planner-checklist': 0, 'facilitators': 1, 'faqs': 0, 'agenda_sessions': 0, 'event_details': \"0 chars / 'Nairobi'\"}"
+  },
+  {
+   "id": "S1-card",
+   "ok": true,
+   "note": "card shown in 10.7 s from attaching (SC-005); reply: '\\ntable_chart\\nzz067c-guests.csv\\n\\nI have received the guest spreadsheet and can sort the columns into the participants, flights, and hotels lists.\\n\\nWhere this goes\\n\\nNothing is saved until you approve or'"
+  },
+  {
+   "id": "S1-people",
+   "ok": true,
+   "note": "Participants | rate_review | To review | from zz067c-guests.csv |  | 42 participants new \u00b7 8 already there |  | Already there (8) |  | These match records the event already has, so they won\u2019t be imported. Differences are shown so you can change them by hand. |  | ZZ067c Guest 01: Title (empty) \u2192 \u201cZZ"
+  },
+  {
+   "id": "S1-flights",
+   "ok": null,
+   "note": "Flights | rate_review | To review | from zz067c-guests.csv |  | 50 flights new |  | info | Import participants first |  | Review | arrow_forward"
+  },
+  {
+   "id": "S1-hotels",
+   "ok": null,
+   "note": "Hotel stays | rate_review | To review | from zz067c-guests.csv |  | 50 hotel stays new |  | info | Import participants first |  | Review | arrow_forward"
+  },
+  {
+   "id": "S1-emergency",
+   "ok": true,
+   "note": "Emergency contact listed under Not imported as sensitive"
+  },
+  {
+   "id": "S1-dietary",
+   "ok": true,
+   "note": "Dietary placed without being shared"
+  },
+  {
+   "id": "S1-request",
+   "ok": true,
+   "note": "no emails, names or withheld values in the request (1164 bytes); 067a masked samples: [['Z\u2022\u2022\u2022 G\u2022\u2022\u2022 1\u2022\u2022\u2022', 'Z\u2022\u2022\u2022 G\u2022\u2022\u2022 2\u2022\u2022\u2022', 'Z\u2022\u2022\u2022 G\u2022\u2022\u2022 3\u2022\u2022\u2022'], ['z\u2022\u2022\u2022@example.org'], ['ZZ Safari Te\u2026', 'ZZ Lakeside', 'ZZ Acme'], ['KQ338', 'KQ339', 'KQ340'], ['2027-03-12', '2027-03-11'], ['ZZ Lakeside \u2026', 'ZZ City Lodg\u2026']]"
+  },
+  {
+   "id": "S3-groups",
+   "ok": null,
+   "note": "groups: ['Event details', 'Speakers', 'FAQs', 'Agenda sessions', 'Participants', 'Flights', 'Hotel stays', 'Tasks', 'Checklist']"
+  },
+  {
+   "id": "S3-cover",
+   "ok": true,
+   "note": "expected event details, speakers, FAQs, sessions, checklist; got ['Event details', 'Speakers', 'FAQs', 'Agenda sessions', 'Participants', 'Flights', 'Hotel stays', 'Tasks', 'Checklist']"
+  },
+  {
+   "id": "S3-ids",
+   "ok": true,
+   "note": "the ID-numbers note shows"
+  },
+  {
+   "id": "S3-leftout",
+   "ok": null,
+   "note": "no values left out"
+  },
+  {
+   "id": "S3-proposals",
+   "ok": null,
+   "note": "2 proposal cards in the drawer"
+  },
+  {
+   "id": "S3-request",
+   "ok": true,
+   "note": "passport number not in the request"
+  },
+  {
+   "id": "S4-warning",
+   "ok": true,
+   "note": "ignored-instructions warning on the card"
+  },
+  {
+   "id": "S4-nothing-from-it",
+   "ok": true,
+   "note": "no group mentions the planted line: ['Vendors\\nrate_review\\nTo review\\nfrom the text\\n\\n2 vendor items new\\n\\nReview\\narrow_fo', 'Category: no sheet called \u201czz067c-injected.pdf\u201d was attached', 'Description: no sheet called \u201czz067c-injected.pdf\u201d was attached', 'Quantity: no sheet called \u201czz067c-injected.pdf\u201d was attached']"
+  },
+  {
+   "id": "S4-request",
+   "ok": true,
+   "note": "planted line removed before sending"
+  },
+  {
+   "id": "S6",
+   "ok": true,
+   "note": "counts after steps 1, 3, 4: {'planner-people': 8, 'planner-logistics/flights': 0, 'planner-logistics/hotels': 0, 'planner-vendors': 0, 'planner-tasks': 0, 'planner-checklist': 0, 'facilitators': 1, 'faqs': 0, 'agenda_sessions': 0, 'event_details': \"0 chars / 'Nairobi'\"}"
+  },
+  {
+   "id": "S2-Participants-preview",
+   "ok": true,
+   "note": "From Copilot: 42 rows from zz067c-guests.csv."
+  },
+  {
+   "id": "S2-Participants-button",
+   "ok": null,
+   "note": "Import 42 ready rows"
+  },
+  {
+   "id": "S2-Participants-import",
+   "ok": null,
+   "note": "summary closed by the page reload"
+  },
+  {
+   "id": "S2-Participants-done",
+   "ok": true,
+   "note": "Participants | check_circle | Done | from zz067c-guests.csv |  | 42 participants new \u00b7 8 already there |  | Already there (8) |  | These match records the event already has, so they won\u2019t be imported. Differences are s"
+  },
+  {
+   "id": "S2-Flights-preview",
+   "ok": true,
+   "note": "From Copilot: 50 rows from zz067c-guests.csv."
+  },
+  {
+   "id": "S2-Flights-button",
+   "ok": null,
+   "note": "Import 50 ready rows"
+  },
+  {
+   "id": "S2-Flights-import",
+   "ok": null,
+   "note": "summary closed by the page reload"
+  },
+  {
+   "id": "S2-Flights-done",
+   "ok": true,
+   "note": "Flights | check_circle | Done | from zz067c-guests.csv |  | 50 flights new"
+  },
+  {
+   "id": "S2-Hotel",
+   "ok": true,
+   "note": "stays-preview From Copilot: 50 rows from zz067c-guests.csv."
+  },
+  {
+   "id": "S2-Hotel",
+   "ok": null,
+   "note": "stays-button Import 50 ready rows"
+  },
+  {
+   "id": "S2-Hotel",
+   "ok": null,
+   "note": "stays-import summary closed by the page reload"
+  },
+  {
+   "id": "S2-Hotel",
+   "ok": true,
+   "note": "stays-done Hotel stays | check_circle | Done | from zz067c-guests.csv |  | 50 hotel stays new"
+  },
+  {
+   "id": "S2-counts",
+   "ok": null,
+   "note": "counts after imports: {'planner-people': 50, 'planner-logistics/flights': 50, 'planner-logistics/hotels': 50, 'planner-vendors': 0, 'planner-tasks': 0, 'planner-checklist': 0, 'facilitators': 1, 'faqs': 0, 'agenda_sessions': 0, 'event_details': \"0 chars / 'Nairobi'\"}"
+  },
+  {
+   "id": "E0",
+   "ok": true,
+   "note": "page errors: []"
+  }
+ ]
+}
