@@ -1,0 +1,17 @@
+[
+ {
+  "id": "N0",
+  "ok": true,
+  "note": "Planner route refuses this person: 403"
+ },
+ {
+  "id": "N1",
+  "ok": true,
+  "note": "Planner groups say Can\u2019t add, no Review: [('Participants', True, True, 'Participants | block | Can\u2019t add | from zz067c-guests.csv |  | 50 participants new |  | You can\u2019t add to this list, so it can\u2019t be reviewed here.'), ('Flights', True, True, 'Flights | block | Can\u2019t add | from zz067c-guests.csv |  | 50 flights new |  | You can\u2019t add to this list, so it can\u2019t be reviewed here.'), ('Hotel stays', True, True, 'Hotel stays | block | Can\u2019t add | from zz067c-guests.csv |  | 50 hotel stays new |  | You can\u2019t add to this list, so it can\u2019t be reviewed here.')]"
+ },
+ {
+  "id": "N2",
+  "ok": true,
+  "note": "page errors: []"
+ }
+]

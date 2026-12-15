@@ -10,23 +10,12 @@ import { PlannerVendorTableV2 } from '@/components/planner/StageItemsTableV2';
 import { useShell } from '@/components/shell/ShellContext';
 import { PlannerVendorModal, type PlannerVendorItemClient, type PlannerVendorCreateValues } from '@/components/portal/PlannerVendorModal';
 import { CsvImportModal } from '@/components/portal/CsvImportModal';
-import { getField, type ColumnSpec, type RowResult } from '@/lib/csvImport';
+import { getField, type RowResult } from '@/lib/csvImport';
 import { useLatestRequest, isAbortError } from '@/lib/useLatestRequest';
+import { VENDOR_CSV_COLUMNS, VENDOR_CSV_SAMPLES } from '@/lib/planner/importColumns';
+import { useCopilotImport } from '@/lib/copilotImport';
 
 type VendorCsvRow = { category: string; description: string; quantityText: string; unit: string; notes: string; sortOrder: string };
-
-const VENDOR_CSV_COLUMNS: ColumnSpec[] = [
-  { key: 'category', label: 'Category' },
-  { key: 'description', label: 'Description', required: true },
-  { key: 'quantityText', label: 'Quantity' },
-  { key: 'unit', label: 'Unit' },
-  { key: 'notes', label: 'Notes' },
-  { key: 'sortOrder', label: 'Sort Order' },
-];
-
-const VENDOR_CSV_SAMPLES: Record<string, string>[] = [
-  { category: 'General', description: 'Extension cords', quantityText: '10', unit: 'pcs', notes: 'Heavy-duty, 10m', sortOrder: '' },
-];
 
 function parseVendorCsvRow(raw: Record<string, string>, rowIndex: number): RowResult<VendorCsvRow> {
   const errors: string[] = [];
@@ -79,6 +68,12 @@ export default function PlannerVendorsPage() {
   const [modalResetKey, setModalResetKey] = useState(0);
   const [busyItemId, setBusyItemId] = useState<number | null>(null);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
+  // 067c: rows handed over by the Copilot's "Where this goes" (Review) open this page's import window.
+  const copilotImport = useCopilotImport(eventId, 'vendors');
+  const canImportFromCopilot = state.kind === 'loaded' && state.capability.canManage;
+  useEffect(() => {
+    if ((copilotImport.handOff) && canImportFromCopilot) setCsvModalOpen(true);
+  }, [copilotImport.handOff, canImportFromCopilot]);
   // Feature 020 — the item being edited (null = the modal adds a new item).
   const [editingItem, setEditingItem] = useState<PlannerVendorItemClient | null>(null);
   const [deletingAll, setDeletingAll] = useState(false);
@@ -488,8 +483,15 @@ export default function PlannerVendorsPage() {
       />
       <CsvImportModal<VendorCsvRow>
         open={csvModalOpen}
-        onClose={() => setCsvModalOpen(false)}
-        onImported={() => load({ silent: true })}
+        copilotRows={copilotImport.handOff}
+        onClose={() => {
+          setCsvModalOpen(false);
+          copilotImport.cancel();
+        }}
+        onImported={() => {
+          copilotImport.done();
+          void load({ silent: true });
+        }}
         title="Import Vendor Items"
         templateFilename="vendors-template.csv"
         columns={VENDOR_CSV_COLUMNS}

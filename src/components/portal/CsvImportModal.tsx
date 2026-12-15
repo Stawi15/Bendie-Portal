@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useState, useRef } from 'react';
+import { useContext, useEffect, useState, useRef } from 'react';
 import toast from 'react-hot-toast';
 import {
   type ColumnSpec,
@@ -70,6 +70,8 @@ type CsvImportModalProps<T> = {
   importAll?: (validData: T[]) => Promise<{ rowIndex: number; error?: string; notice?: string }[]>;
   /** Feature 057 — offer "Draft with Copilot" (Studio 2.0, Copilot on): the agenda (057a) or the Planner run of show (057b). */
   copilotDraft?: { kind: 'agenda' | 'production'; eventId: string };
+  /** Feature 067c — rows handed over by the Copilot's "Where this goes" (Review): the window opens on the preview with them. */
+  copilotRows?: { headers: string[]; rows: Record<string, string>[]; note: string } | null;
 };
 
 /** Feature 023 adds `sheet` (choose a worksheet) and `map` (match your columns) between pick and preview. */
@@ -138,7 +140,7 @@ const DRAFT_ERRORS: Record<string, string> = {
 };
 
 /** 055 document results; 057a drafts reuse the same path with `origin: 'draft'` and the checker's warnings. */
-type CopilotRows = DocumentReadResult & { origin?: 'document' | 'draft'; warnings?: string[]; droppedExisting?: number };
+type CopilotRows = DocumentReadResult & { origin?: 'document' | 'draft' | 'copilot'; warnings?: string[]; droppedExisting?: number };
 
 /** Feature 055 — `people.csv` → "people" (the items an import window adds, in plain words). */
 const itemWords = (templateFilename: string) => fileStem(templateFilename).replace(/[-_]+/g, ' ').replace(/\btemplate\b/gi, '').replace(/\s+/g, ' ').trim() || 'items';
@@ -159,6 +161,7 @@ export function CsvImportModal<T>({
   previewWarnings,
   importAll,
   copilotDraft,
+  copilotRows,
 }: CsvImportModalProps<T>) {
   const confirm = useConfirm();
   const [step, setStep] = useState<Step>('pick');
@@ -194,6 +197,24 @@ export function CsvImportModal<T>({
   const [draftText, setDraftText] = useState('');
   const [draftBrief, setDraftBrief] = useState(false);
   const docInputRef = useRef<HTMLInputElement>(null);
+  // Feature 067c — rows from the Copilot's sorter go straight to the preview, once per hand-off.
+  const takeRowsRef = useRef<((r: CopilotRows) => void) | null>(null);
+  const takenRowsRef = useRef<object | null>(null);
+  useEffect(() => {
+    if (!open || !copilotRows || takenRowsRef.current === copilotRows) return;
+    takenRowsRef.current = copilotRows;
+    takeRowsRef.current?.({
+      headers: copilotRows.headers,
+      rows: copilotRows.rows,
+      sources: copilotRows.rows.map(() => ''),
+      unverified: copilotRows.rows.map(() => []),
+      notImported: [],
+      truncated: false,
+      cutRows: false,
+      documentName: copilotRows.note,
+      origin: 'copilot',
+    });
+  }, [open, copilotRows]);
 
   if (!open) return null;
 
@@ -340,6 +361,7 @@ export function CsvImportModal<T>({
     setDocResult(r);
     applyParsedRows(r.headers, r.rows);
   };
+  takeRowsRef.current = takeCopilotRows;
 
   const handleDraft = async () => {
     if (!organizationId || !copilotDraft || docReading || !draftText.trim()) return;
@@ -950,6 +972,8 @@ export function CsvImportModal<T>({
                   <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
                   {docResult.origin === 'draft'
                     ? `Copilot drafted ${results.length} row${results.length === 1 ? '' : 's'}.`
+                    : docResult.origin === 'copilot'
+                    ? `From Copilot: ${results.length} row${results.length === 1 ? '' : 's'} from ${docResult.documentName}.`
                     : `Copilot read ${results.length} row${results.length === 1 ? '' : 's'} from “${docResult.documentName}”.`}
                 </p>
                 <p className="text-on-surface-variant">
@@ -958,6 +982,8 @@ export function CsvImportModal<T>({
                       This is a proposal: check every row before importing. Nothing is saved until you import.
                       {copilotDraft && DRAFT_TEXT[copilotDraft.kind].internal && <span className="block mt-0.5">{DRAFT_TEXT[copilotDraft.kind].internal}</span>}
                     </>
+                  ) : docResult.origin === 'copilot' ? (
+                    <>Copilot placed these rows from what you shared. Check them before importing: nothing is saved until you import.</>
                   ) : (
                     <>
                       Each row shows where it came from. Values marked <span className="font-medium">Check</span> weren&apos;t found word for word in the document (often a reformatted date or time): check them before importing.
@@ -997,6 +1023,8 @@ export function CsvImportModal<T>({
                   {docResult
                     ? docResult.origin === 'draft'
                       ? 'Rows are numbered in the order Copilot drafted them, and each row is also shown with its first value.'
+                      : docResult.origin === 'copilot'
+                      ? 'Rows are numbered in the order Copilot placed them, and each row is also shown with its first value.'
                       : 'Rows are numbered in the order Copilot found them in the document, and each row is also shown with its first value.'
                     : sourceRowNumbers
                     ? 'Row numbers match your worksheet, and each row is also shown with its first value.'

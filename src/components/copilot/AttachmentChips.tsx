@@ -33,6 +33,8 @@ export type TrayItem = {
   sheet?: SheetState;
   /** Worked out once whenever the sheet, tab or ticks change (never on every render). */
   summary?: SheetAttachment;
+  /** 067c: ID-like numbers the attachments route hid in this document's text. */
+  blankedIds?: number;
 };
 
 const formatSize = (n?: number) => (n === undefined ? '' : n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / (1024 * 1024)).toFixed(1)} MB`);
@@ -50,6 +52,9 @@ function summaryFor(name: string, sheet: SheetState): SheetAttachment {
   const s = sheet.workbook.sheets[sheet.tab];
   return summarise({ name, tab: s.name, headers: s.headers, rows: s.rows, rowNumbers: s.rowNumbers, formulaCells: s.formulaCells, decisions: sheet.decisions });
 }
+
+/** 067c: how many ID-like numbers were hidden across the ready documents (for the sort card's note). */
+export const blankedIdsOf = (items: TrayItem[]) => items.reduce((n, i) => n + (i.status === 'ready' ? (i.blankedIds ?? 0) : 0), 0);
 
 /** 067b: the ready sheets as analysis sources (shared columns only), handed to the Copilot on send. */
 export function analysisSheetsOf(items: TrayItem[]): AnalysisSheet[] {
@@ -106,7 +111,7 @@ export function useAttachmentTray(eventId: string) {
           method: 'POST',
           ...(body instanceof FormData ? { body } : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
         });
-        const json = (await res.json().catch(() => null)) as (Omit<DocumentAttachment, 'type'> & { error?: string; retryAfterMinutes?: number }) | null;
+        const json = (await res.json().catch(() => null)) as (Omit<DocumentAttachment, 'type'> & { error?: string; retryAfterMinutes?: number; blankedIds?: number }) | null;
         if (gen !== generation.current) return;
         // A 413 from the hosting platform itself has no JSON body.
         if (res.status === 413 && !json) return update(id, { status: 'refused', error: readError('document_too_large'), reason: 'too_large' });
@@ -114,6 +119,7 @@ export function useAttachmentTray(eventId: string) {
         update(id, {
           status: 'ready',
           doc: { type: 'document', name: json.name, kind: json.kind, text: json.text, truncated: json.truncated, findings: json.findings ?? [], ...(json.pages ? { pages: json.pages } : {}) },
+          blankedIds: typeof json.blankedIds === 'number' ? json.blankedIds : 0,
         });
       } catch {
         if (gen === generation.current) update(id, { status: 'refused', error: readError(undefined), reason: 'unreadable' });

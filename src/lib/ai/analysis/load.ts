@@ -15,15 +15,21 @@ import { buildParticipantLogistics, fetchLogisticsLists, participantTravelGaps }
 import { LIST_CATALOG, type ListKey, type SheetCatalog } from './catalog';
 import type { AnalysisRow, Cell } from './match';
 import type { SourceRef } from './plan';
+import { sensitiveField } from '../sorter/sensitivePlacement';
 
 export class ListUnavailableError extends Error {
-  constructor(public list: ListKey) {
-    super(`You can’t see ${LIST_CATALOG[list].label} for this event.`);
+  constructor(public list: ListKey | 'checklist') {
+    super(`You can’t see ${list === 'checklist' ? 'Checklist' : LIST_CATALOG[list].label} for this event.`);
   }
 }
 
 /** A sheet attached in this conversation, kept in browser memory: shared columns only. */
-export type AnalysisSheet = { catalog: SheetCatalog; rows: AnalysisRow[] };
+/**
+ * 067c: `sensitive` holds, per row (same order as `rows`), only the withheld sensitive columns the
+ * sorter may place on participants (passport, dietary, gender; see sensitivePlacement). Browser
+ * memory only: never sent anywhere, never used by analysis.
+ */
+export type AnalysisSheet = { catalog: SheetCatalog; rows: AnalysisRow[]; sensitive?: Record<string, string>[] };
 
 /**
  * Builds the analysis copy of a sheet from its parsed tab and the 067a summary: only the
@@ -33,7 +39,11 @@ export function analysisSheetFrom(tab: { headers: string[]; rows: Record<string,
   const shared = new Set(summary.columns.map((c) => c.heading));
   const cols = tab.headers.map((h) => ({ h, heading: h.slice(0, 80) })).filter((c) => shared.has(c.heading));
   const rows = tab.rows.slice(0, 5_000).map((r, i) => ({ id: String(tab.rowNumbers?.[i] ?? i + 2), cells: Object.fromEntries(cols.map((c) => [c.heading, r[c.h] ?? ''])) as Record<string, Cell> }));
+  const withheldSensitive = new Set(summary.withheld.sensitive);
+  const placeable = tab.headers.filter((h) => withheldSensitive.has(h.slice(0, 80)) && sensitiveField(h));
+  const sensitive = placeable.length ? tab.rows.slice(0, 5_000).map((r) => Object.fromEntries(placeable.map((h) => [h.slice(0, 80), String(r[h] ?? '')]))) : undefined;
   return {
+    ...(sensitive ? { sensitive } : {}),
     catalog: {
       kind: 'sheet',
       name: summary.name,
@@ -46,15 +56,27 @@ export function analysisSheetFrom(tab: { headers: string[]; rows: Record<string,
   };
 }
 
-export type LoadContext = { eventId: string; client: SupabaseClient; sheets: AnalysisSheet[]; signal?: AbortSignal };
+/** 067c: `canManage` is filled with each Planner list's "can manage" capability as it loads. */
+export type LoadContext = { eventId: string; client: SupabaseClient; sheets: AnalysisSheet[]; signal?: AbortSignal; canManage?: Map<string, boolean> };
 
-async function plannerList<T>(ctx: LoadContext, list: ListKey, path: string, key: string): Promise<T[]> {
+async function plannerList<T>(ctx: LoadContext, list: ListKey | 'checklist', path: string, key: string): Promise<T[]> {
   const res = await fetch(`/api/events/${ctx.eventId}/${path}`, { signal: ctx.signal, cache: 'no-store' });
   if (!res.ok) throw new ListUnavailableError(list);
   const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-  const cap = json?.capability as { canView?: boolean } | undefined;
+  const cap = json?.capability as { canView?: boolean; canManage?: boolean } | undefined;
   if (!json || !Array.isArray(json[key]) || cap?.canView === false) throw new ListUnavailableError(list);
+  ctx.canManage?.set(list, cap?.canManage !== false);
   return json[key] as T[];
+}
+
+type ChecklistRow = { id: number; category: string; itemName: string; quantityText: string | null; specification: string | null; notes: string | null; dayNumber: number | null };
+
+/** 067c: the event's Planner checklist (import keys), for the sorter's "Already there". */
+export async function loadChecklist(ctx: LoadContext): Promise<AnalysisRow[]> {
+  return (await plannerList<ChecklistRow>(ctx, 'checklist', 'planner-checklist', 'items')).map((c) => ({
+    id: String(c.id),
+    cells: { category: c.category, itemName: c.itemName, quantityText: c.quantityText, specification: c.specification, notes: c.notes, dayNumber: c.dayNumber },
+  }));
 }
 
 const today = () => {
@@ -75,7 +97,7 @@ type Movement = {
 type Vendor = { id: number; category: string; description: string; quantityText: string | null; unit: string | null; isPacked: boolean; isLoaded: boolean; isOnSite: boolean };
 type Task = { taskId: number; taskCode: string; task: string; category: string | null; status: string; priority: string; dueDate: string | null; assignedProfileName: string | null };
 
-async function loadList(ctx: LoadContext, list: ListKey): Promise<AnalysisRow[]> {
+export async function loadList(ctx: LoadContext, list: ListKey): Promise<AnalysisRow[]> {
   switch (list) {
     case 'participants': {
       const [people, logistics] = await Promise.all([

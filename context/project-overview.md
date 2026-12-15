@@ -106,6 +106,7 @@ The 16 event tabs are defined once in `src/lib/eventSectionMeta.ts` (`EVENT_SECT
 - Per-event, opt-in integration with Bendie Planner (a separate app/Supabase project for event
   organizers): staff-tier member sync, agenda push, and flight/hotel travel pull — see
   `architecture.md`'s Cross-Project Integration section
+- Copilot (Studio 2.0, per organisation, 054–067c): read-only answers about the event, approve-first proposals (059), attachments with sensitive columns withheld (067a), analysis answers counted in the browser (067b), and "Where this goes" (067c), which sorts pasted or attached material into the event's import windows and approval cards. Nothing is saved without the organiser's approval
 
 ## Features Out of Scope
 

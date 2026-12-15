@@ -14,7 +14,7 @@ import { PlannerPeopleTableV2 } from '@/components/planner/PlannerPeopleTableV2'
 import { buildParticipantLogistics, fetchLogisticsLists } from '@/lib/planner/participants';
 import { useShell } from '@/components/shell/ShellContext';
 import { CsvImportModal } from '@/components/portal/CsvImportModal';
-import { getField, type ColumnSpec, type RowResult } from '@/lib/csvImport';
+import { getField, type RowResult } from '@/lib/csvImport';
 import {
   PlannerPeopleModal,
   type PlannerParticipantClient,
@@ -26,20 +26,10 @@ import { AddParticipantFromPortalModal } from '@/components/portal/AddParticipan
 import { matchOrCreateParticipant } from '@/lib/plannerParticipantMatching';
 import { resolveEventProductContext } from '@/lib/eventTeamProvisioning';
 import { useLatestRequest, isAbortError } from '@/lib/useLatestRequest';
+import { PEOPLE_CSV_COLUMNS, PEOPLE_CSV_SAMPLES } from '@/lib/planner/importColumns';
+import { useCopilotImport } from '@/lib/copilotImport';
 
 type PersonCsvRow = { fullName: string; title: string; passport: string; dietaryRequirements: string; gender: string; email: string; phone: string };
-
-const PEOPLE_CSV_COLUMNS: ColumnSpec[] = [
-  { key: 'fullName', label: 'Full Name', required: true },
-  { key: 'title', label: 'Title' },
-  { key: 'passport', label: 'Passport' },
-  { key: 'dietaryRequirements', label: 'Dietary Requirements' },
-  { key: 'gender', label: 'Gender' },
-  { key: 'email', label: 'Email' },
-  { key: 'phone', label: 'Phone' },
-];
-
-const PEOPLE_CSV_SAMPLES: Record<string, string>[] = [{ fullName: 'Jane Doe', title: 'Ms', passport: '', dietaryRequirements: 'Vegetarian', gender: '', email: 'jane@example.com', phone: '' }];
 
 /**
  * Feature 011 — Bendie Planner People/Participants. Fetches
@@ -82,6 +72,12 @@ export default function PlannerPeoplePage() {
   const [modalError, setModalError] = useState<{ category: string; message: string } | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
+  // 067c: rows handed over by the Copilot's "Where this goes" (Review) open this page's import window.
+  const copilotImport = useCopilotImport(eventId, 'participants');
+  const canImportFromCopilot = state.kind === 'loaded' && state.capability.canManage;
+  useEffect(() => {
+    if ((copilotImport.handOff) && canImportFromCopilot) setCsvModalOpen(true);
+  }, [copilotImport.handOff, canImportFromCopilot]);
   const [logisticsById, setLogisticsById] = useState<Map<number, ParticipantLogisticsInfo> | null>(null);
   const [addFromAttendeesOpen, setAddFromAttendeesOpen] = useState(false);
   const [addFromOrgOpen, setAddFromOrgOpen] = useState(false);
@@ -586,8 +582,15 @@ export default function PlannerPeoplePage() {
       />
       <CsvImportModal<PersonCsvRow>
         open={csvModalOpen}
-        onClose={() => setCsvModalOpen(false)}
-        onImported={load}
+        copilotRows={copilotImport.handOff}
+        onClose={() => {
+          setCsvModalOpen(false);
+          copilotImport.cancel();
+        }}
+        onImported={() => {
+          copilotImport.done();
+          void load();
+        }}
         title="Import Participants"
         templateFilename="people-template.csv"
         columns={PEOPLE_CSV_COLUMNS}

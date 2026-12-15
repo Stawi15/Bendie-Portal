@@ -4,7 +4,7 @@ import { extractText, getDocumentProxy, getResolvedPDFJS } from 'unpdf';
 import mammoth from 'mammoth';
 import JSZip from 'jszip';
 import { capText, inspectZip, stripHiddenRuns, zipDataStart, MAX_UNPACKED_BYTES, type DocumentKind, type ZipEntry } from './documentImport';
-import { guardText } from './attachmentGuard';
+import { blankIds, guardText } from './attachmentGuard';
 import type { Finding } from './attachments';
 
 /**
@@ -228,14 +228,16 @@ export async function readAttachment(
 }
 
 /** 067a: pasted text — same guard and cap, located by line. */
-export function readPasted(text: string, maxChars?: number): { text: string; truncated: boolean; findings: Finding[] } {
+export function readPasted(text: string, maxChars?: number): { text: string; truncated: boolean; findings: Finding[]; blankedIds: number } {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   return guardLocated({ lines, where: lines.map((_, i) => `line ${i + 1}`), hidden: [] }, maxChars);
 }
 
 function guardLocated(located: Located, maxChars?: number) {
   const guarded = guardText(located.lines.join('\n'), (i) => located.where[i] ?? `line ${i + 1}`);
-  const capped = capText(guarded.text.replace(/\n{3,}/g, '\n\n'), maxChars);
+  // 067c: passport- and ID-like numbers are hidden before the text is shown or sent to the AI (FR-013).
+  const blanked = blankIds(guarded.text);
+  const capped = capText(blanked.text.replace(/\n{3,}/g, '\n\n'), maxChars);
   const findings = [...located.hidden, ...guarded.findings].slice(0, 50);
-  return { text: capped.text, truncated: capped.truncated, ...(located.pages ? { pages: located.pages } : {}), findings };
+  return { text: capped.text, truncated: capped.truncated, ...(located.pages ? { pages: located.pages } : {}), findings, blankedIds: blanked.count };
 }

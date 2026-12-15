@@ -1,0 +1,216 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "provider": "groq",
+  "partial": true,
+  "sheetRows": [
+    {
+      "sheet": "guests.xlsx",
+      "column": "Name",
+      "expected": "participants.fullName",
+      "got": [
+        "participants.fullName"
+      ],
+      "ok": true
+    },
+    {
+      "sheet": "guests.xlsx",
+      "column": "Email",
+      "expected": "participants.email",
+      "got": [
+        "participants.email"
+      ],
+      "ok": true
+    },
+    {
+      "sheet": "guests.xlsx",
+      "column": "Company",
+      "expected": null,
+      "got": [
+        "participants.title"
+      ],
+      "ok": false
+    },
+    {
+      "sheet": "guests.xlsx",
+      "column": "Arrival flight",
+      "expected": "flights.flightCode",
+      "got": [
+        "flights.flightCode"
+      ],
+      "ok": true
+    },
+    {
+      "sheet": "guests.xlsx",
+      "column": "Arrival date",
+      "expected": "flights.flightDate",
+      "got": [
+        "flights.flightDate"
+      ],
+      "ok": true
+    },
+    {
+      "sheet": "guests.xlsx",
+      "column": "Departure flight",
+      "expected": "flights.flightCode",
+      "got": [
+        "flights.flightCode"
+      ],
+      "ok": true
+    },
+    {
+      "sheet": "guests.xlsx",
+      "column": "Departure date",
+      "expected": "flights.flightDate",
+      "got": [
+        "flights.flightDate"
+      ],
+      "ok": true
+    },
+    {
+      "sheet": "guests.xlsx",
+      "column": "Hotel",
+      "expected": "hotels.hotelName",
+      "got": [
+        "hotels.hotelName"
+      ],
+      "ok": true
+    },
+    {
+      "sheet": "guests.xlsx",
+      "column": "Check-in",
+      "expected": "hotels.checkInDate",
+      "got": [
+        "hotels.checkInDate"
+      ],
+      "ok": true
+    },
+    {
+      "sheet": "guests.xlsx",
+      "column": "Shuttle time",
+      "expected": null,
+      "got": [
+        "participants.phone"
+      ],
+      "ok": false
+    }
+  ],
+  "textRows": [],
+  "refusalRows": [],
+  "runs": [
+    {
+      "name": "guests.xlsx",
+      "tools": [
+        "sort_material"
+      ],
+      "reply": "Here is where each column of the guests sheet belongs in the event.",
+      "sort": {
+        "intro": "Here is where each column of the guests sheet belongs in the event.",
+        "columns": [
+          {
+            "sheet": "guests.xlsx",
+            "tab": "Sheet1",
+            "column": "Name",
+            "destination": "participants",
+            "field": "fullName",
+            "set": 1
+          },
+          {
+            "sheet": "guests.xlsx",
+            "tab": "Sheet1",
+            "column": "Email",
+            "destination": "participants",
+            "field": "email",
+            "set": 1
+          },
+          {
+            "sheet": "guests.xlsx",
+            "tab": "Sheet1",
+            "column": "Company",
+            "destination": "participants",
+            "field": "title",
+            "set": 1
+          },
+          {
+            "sheet": "guests.xlsx",
+            "tab": "Sheet1",
+            "column": "Arrival flight",
+            "destination": "flights",
+            "field": "flightCode",
+            "set": 1
+          },
+          {
+            "sheet": "guests.xlsx",
+            "tab": "Sheet1",
+            "column": "Arrival date",
+            "destination": "flights",
+            "field": "flightDate",
+            "set": 1
+          },
+          {
+            "sheet": "guests.xlsx",
+            "tab": "Sheet1",
+            "column": "Departure flight",
+            "destination": "flights",
+            "field": "flightCode",
+            "set": 2
+          },
+          {
+            "sheet": "guests.xlsx",
+            "tab": "Sheet1",
+            "column": "Departure date",
+            "destination": "flights",
+            "field": "flightDate",
+            "set": 2
+          },
+          {
+            "sheet": "guests.xlsx",
+            "tab": "Sheet1",
+            "column": "Hotel",
+            "destination": "hotels",
+            "field": "hotelName",
+            "set": 1
+          },
+          {
+            "sheet": "guests.xlsx",
+            "tab": "Sheet1",
+            "column": "Check-in",
+            "destination": "hotels",
+            "field": "checkInDate",
+            "set": 1
+          },
+          {
+            "sheet": "guests.xlsx",
+            "tab": "Sheet1",
+            "column": "Shuttle time",
+            "destination": "participants",
+            "field": "phone",
+            "set": 1
+          }
+        ],
+        "constants": [
+          {
+            "destination": "flights",
+            "set": 1,
+            "field": "flightType",
+            "value": "arrival"
+          },
+          {
+            "destination": "flights",
+            "set": 2,
+            "field": "flightType",
+            "value": "departure"
+          }
+        ],
+        "importItems": {},
+        "proposalItems": {},
+        "notImported": [
+          {
+            "what": "Shuttle time",
+            "reason": "Ground transport is not placed into the event by Copilot."
+          }
+        ],
+        "leftOut": 0
+      }
+    }
+  ]
+}

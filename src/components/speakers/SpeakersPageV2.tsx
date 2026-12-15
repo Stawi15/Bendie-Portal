@@ -36,6 +36,7 @@ import {
 import { ExportButton } from '@/components/data/ExportButton';
 import { speakersTable } from '@/lib/export/lists';
 import { useEvent } from '@/contexts/EventContext';
+import { useCopilotImport } from '@/lib/copilotImport';
 
 /*
  * Feature 031 — Speakers in the Studio 2.0 layout: a table (search, filters,
@@ -112,6 +113,11 @@ export function SpeakersPageV2() {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<SpeakerFilters>(NO_SPEAKER_FILTERS);
   const [csvOpen, setCsvOpen] = useState(false);
+  // 067c: rows handed over by the Copilot's "Where this goes" (Review) open this page's import window.
+  const copilotImport = useCopilotImport(eventId, 'speakers');
+  useEffect(() => {
+    if (copilotImport.handOff) setCsvOpen(true);
+  }, [copilotImport.handOff]);
 
   // ── The open speaker, kept in step with the address (shared with Agenda) ──
   const record = useRecordParam(PARAM);
@@ -328,8 +334,15 @@ export function SpeakersPageV2() {
 
       <CsvImportModal<SpeakerCsvRow>
         open={csvOpen}
-        onClose={() => setCsvOpen(false)}
-        onImported={() => void load()}
+        copilotRows={copilotImport.handOff}
+        onClose={() => {
+          setCsvOpen(false);
+          copilotImport.cancel();
+        }}
+        onImported={() => {
+          copilotImport.done();
+          void load();
+        }}
         title="Import speakers"
         templateFilename="speakers-template.csv"
         columns={SPEAKER_CSV_COLUMNS}

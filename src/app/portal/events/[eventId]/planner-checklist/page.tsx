@@ -9,7 +9,7 @@ import { PlannerChecklistList } from '@/components/portal/PlannerChecklistList';
 import { PlannerChecklistTableV2 } from '@/components/planner/StageItemsTableV2';
 import { useShell } from '@/components/shell/ShellContext';
 import { CsvImportModal } from '@/components/portal/CsvImportModal';
-import { getField, type ColumnSpec, type RowResult } from '@/lib/csvImport';
+import { getField, type RowResult } from '@/lib/csvImport';
 import {
   PlannerChecklistModal,
   type PlannerChecklistItemClient,
@@ -18,6 +18,8 @@ import {
   type PlannerChecklistPresetContext,
 } from '@/components/portal/PlannerChecklistModal';
 import { useLatestRequest, isAbortError } from '@/lib/useLatestRequest';
+import { CHECKLIST_CSV_COLUMNS, CHECKLIST_CSV_SAMPLES } from '@/lib/planner/importColumns';
+import { useCopilotImport } from '@/lib/copilotImport';
 
 type ChecklistCsvRow = {
   category: string;
@@ -30,23 +32,6 @@ type ChecklistCsvRow = {
   ownerProfileId: string | null;
   sortOrder: string;
 };
-
-const CHECKLIST_CSV_COLUMNS: ColumnSpec[] = [
-  { key: 'category', label: 'Category' },
-  { key: 'itemName', label: 'Item Name', required: true },
-  { key: 'quantityText', label: 'Quantity' },
-  { key: 'specification', label: 'Specification' },
-  { key: 'notes', label: 'Notes' },
-  { key: 'dayNumber', label: 'Day Number' },
-  { key: 'eventDayDate', label: 'Event Day Date (YYYY-MM-DD)' },
-  { key: 'ownerName', label: 'Owner Name (optional — blank defaults to you)' },
-  { key: 'sortOrder', label: 'Sort Order' },
-];
-
-const CHECKLIST_CSV_SAMPLES: Record<string, string>[] = [
-  { category: 'General', itemName: 'Extension cords', quantityText: '10', specification: 'Heavy-duty, 10m', notes: '', dayNumber: '1', eventDayDate: '', ownerName: 'Alex Kim', sortOrder: '' },
-  { category: 'Signage', itemName: 'Welcome banner', quantityText: '1', specification: '', notes: '', dayNumber: '', eventDayDate: '', ownerName: '', sortOrder: '' },
-];
 
 /**
  * Feature 010 — Bendie Planner Checklist. Fetches
@@ -83,6 +68,12 @@ export default function PlannerChecklistPage() {
   const [modalResetKey, setModalResetKey] = useState(0);
   const [lastChecklistContext, setLastChecklistContext] = useState<PlannerChecklistPresetContext | undefined>(undefined);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
+  // 067c: rows handed over by the Copilot's "Where this goes" (Review) open this page's import window.
+  const copilotImport = useCopilotImport(eventId, 'checklist');
+  const canImportFromCopilot = state.kind === 'loaded' && state.capability.canManage;
+  useEffect(() => {
+    if ((copilotImport.handOff) && canImportFromCopilot) setCsvModalOpen(true);
+  }, [copilotImport.handOff, canImportFromCopilot]);
   // Feature 020 — the item being edited (null = the modal adds a new item).
   const [editingItem, setEditingItem] = useState<PlannerChecklistItemClient | null>(null);
   const [deletingAll, setDeletingAll] = useState(false);
@@ -532,8 +523,15 @@ export default function PlannerChecklistPage() {
       />
       <CsvImportModal<ChecklistCsvRow>
         open={csvModalOpen}
-        onClose={() => setCsvModalOpen(false)}
-        onImported={() => load({ silent: true })}
+        copilotRows={copilotImport.handOff}
+        onClose={() => {
+          setCsvModalOpen(false);
+          copilotImport.cancel();
+        }}
+        onImported={() => {
+          copilotImport.done();
+          void load({ silent: true });
+        }}
         title="Import Checklist Items"
         templateFilename="checklist-template.csv"
         columns={CHECKLIST_CSV_COLUMNS}

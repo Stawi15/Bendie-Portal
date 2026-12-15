@@ -15,8 +15,10 @@ import {
   type PlannerTaskFormValues,
 } from '@/components/portal/PlannerTaskModal';
 import { CsvImportModal } from '@/components/portal/CsvImportModal';
-import { getField, type ColumnSpec, type RowResult } from '@/lib/csvImport';
+import { getField, type RowResult } from '@/lib/csvImport';
 import { useLatestRequest, isAbortError } from '@/lib/useLatestRequest';
+import { TASK_CSV_COLUMNS, TASK_CSV_SAMPLES } from '@/lib/planner/importColumns';
+import { useCopilotImport } from '@/lib/copilotImport';
 
 /**
  * Feature 016 CSV coverage expansion. Mirrors `planner-logistics/page.tsx`'s
@@ -44,20 +46,6 @@ function resolveAssigneeForCsv(
 }
 
 type TaskCsvRow = { task: string; category: string | null; priority: string; dueDate: string | null; remarks: string | null; assignedProfileId: string | null };
-
-const TASK_CSV_COLUMNS: ColumnSpec[] = [
-  { key: 'task', label: 'Task', required: true },
-  { key: 'category', label: 'Category' },
-  { key: 'priority', label: 'Priority (Low, Medium, High)' },
-  { key: 'dueDate', label: 'Due Date (YYYY-MM-DD)' },
-  { key: 'assignee', label: 'Assignee (email preferred, or exact full name)' },
-  { key: 'remarks', label: 'Remarks' },
-];
-
-const TASK_CSV_SAMPLES: Record<string, string>[] = [
-  { task: 'Confirm stage lighting rig', category: 'Production', priority: 'High', dueDate: '2026-08-01', assignee: 'jane@example.com', remarks: '' },
-  { task: 'Print delegate badges', category: 'Registration', priority: 'Medium', dueDate: '2026-08-03', assignee: '', remarks: 'Order includes 50 spares' },
-];
 
 /**
  * Feature 007 — Bendie Planner Tasks. Fetches the bundled
@@ -97,6 +85,12 @@ export default function PlannerTasksPage() {
   const [lastTaskCategory, setLastTaskCategory] = useState<string | undefined>(undefined);
   const [busyTaskId, setBusyTaskId] = useState<number | null>(null);
   const [csvOpen, setCsvOpen] = useState(false);
+  // 067c: rows handed over by the Copilot's "Where this goes" (Review) open this page's import window.
+  const copilotImport = useCopilotImport(eventId, 'tasks');
+  const canImportFromCopilot = state.kind === 'loaded' && state.capability.canManage;
+  useEffect(() => {
+    if ((copilotImport.handOff) && canImportFromCopilot) setCsvOpen(true);
+  }, [copilotImport.handOff, canImportFromCopilot]);
 
   // Same ABA/stale-response guard as `planner-overview/page.tsx` — a response
   // for a superseded request (previous eventId, or an earlier reload of this
@@ -502,8 +496,15 @@ export default function PlannerTasksPage() {
       {capability.canManage && (
         <CsvImportModal<TaskCsvRow>
           open={csvOpen}
-          onClose={() => setCsvOpen(false)}
-          onImported={() => load(true)}
+          copilotRows={copilotImport.handOff}
+          onClose={() => {
+            setCsvOpen(false);
+            copilotImport.cancel();
+          }}
+          onImported={() => {
+            copilotImport.done();
+            void load(true);
+          }}
           title="Import Tasks"
           templateFilename="tasks-template.csv"
           columns={TASK_CSV_COLUMNS}

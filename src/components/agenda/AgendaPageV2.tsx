@@ -59,6 +59,7 @@ import {
 import { ExportButton } from '@/components/data/ExportButton';
 import { sessionsTable } from '@/lib/export/lists';
 import { useEvent } from '@/contexts/EventContext';
+import { useCopilotImport } from '@/lib/copilotImport';
 
 /*
  * Feature 033 — Agenda in the Studio 2.0 layout: day chips (plus All days), a
@@ -148,6 +149,11 @@ export function AgendaPageV2() {
   }, [eventId, isGlobalAdmin, authLoading]);
   const canEdit = rights?.canEditSessions === true;
   const canManageBreakouts = rights?.canManageBreakouts === true;
+  // 067c: rows handed over by the Copilot's "Where this goes" (Review) open this page's import window.
+  const copilotImport = useCopilotImport(eventId, 'sessions');
+  useEffect(() => {
+    if ((copilotImport.handOff) && canEdit) setCsvOpen(true);
+  }, [copilotImport.handOff, canEdit]);
 
   // ── Derived ──────────────────────────────────────────────────────────────
   const sessions = useMemo(() => [...data.sessions].sort(byStartTime), [data.sessions]);
@@ -568,8 +574,15 @@ export function AgendaPageV2() {
 
       <CsvImportModal<AgendaCsvRow>
         open={csvOpen}
-        onClose={() => setCsvOpen(false)}
-        onImported={() => void load()}
+        copilotRows={copilotImport.handOff}
+        onClose={() => {
+          setCsvOpen(false);
+          copilotImport.cancel();
+        }}
+        onImported={() => {
+          copilotImport.done();
+          void load();
+        }}
         title="Import agenda sessions"
         templateFilename="agenda-template.csv"
         columns={AGENDA_CSV_COLUMNS}
