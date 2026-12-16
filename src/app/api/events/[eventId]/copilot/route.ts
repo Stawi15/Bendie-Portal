@@ -134,6 +134,7 @@ function record(
     tokens_out: meta?.usage.completion ?? 0,
     ms: meta?.ms ?? 0,
     outcome,
-    attachments,
+    // 070: how many answer sentences the reply check removed (a count only, never text).
+    attachments: attachments && meta?.replyRemoved !== undefined ? { ...attachments, replyRemoved: meta.replyRemoved } : attachments,
   });
 }

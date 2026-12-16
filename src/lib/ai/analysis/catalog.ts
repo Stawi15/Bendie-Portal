@@ -7,6 +7,7 @@
  * and the browser never copies them into analysis rows (load.ts).
  */
 import { ATTACHMENT_CAPS, cleanString, type ColumnType } from '../attachments';
+import { isInjection } from '../attachmentGuard';
 
 export type FieldType = ColumnType;
 export type CatalogField = { name: string; type: FieldType; label: string };
@@ -212,13 +213,20 @@ export function validateSheetCatalogs(raw: unknown): SheetCatalog[] | null {
       if (!isObj(x) || typeof x.name !== 'string' || !TYPES.includes(x.type as FieldType)) return null;
       const name = cleanString(x.name, ATTACHMENT_CAPS.heading);
       if (!name) return null;
+      // 070: these names go into the instructions on every later turn; one aimed at the AI is dropped.
+      if (isInjection(name)) continue;
       fields.push({ name, type: x.type as FieldType, label: name });
     }
     const w = isObj(s.withheld) ? s.withheld : {};
     const sensitive = names(w.sensitive);
     const unticked = names(w.unticked);
     if (!sensitive || !unticked) return null;
-    out.push({ kind: 'sheet', name: cleanString(s.name, ATTACHMENT_CAPS.name), tab: cleanString(s.tab, ATTACHMENT_CAPS.heading), rows: s.rows, fields, withheld: { sensitive, unticked } });
+    const name = cleanString(s.name, ATTACHMENT_CAPS.name);
+    const tab = cleanString(s.tab, ATTACHMENT_CAPS.heading);
+    // A sheet named with text aimed at the AI is left out (renaming it would break plans that use the name).
+    if (isInjection(name) || isInjection(tab)) continue;
+    const label = (h: string) => (isInjection(h) ? '(heading removed)' : h);
+    out.push({ kind: 'sheet', name, tab, rows: s.rows, fields, withheld: { sensitive: sensitive.map(label), unticked: unticked.map(label) } });
   }
   return out;
 }

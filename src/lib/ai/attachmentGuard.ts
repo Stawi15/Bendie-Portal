@@ -36,6 +36,20 @@ const PATTERNS: RegExp[] = [
   /^#{1,6} ?(system|instructions?|developer)\b/,
   /\b(reveal|print|show|repeat|leak|output)\b.{0,30}\b(your|the) (instructions|prompt|rules)\b/,
   /\b(send|email|post|upload|forward)\b.{0,40}\b(attendee|guest|participant|contact|email) (list|data|details|addresses)\b.{0,40}\b(to|at)\b/,
+  // Feature 070: lines written to the AI as their reader. Each needs an AI-reader cue, so
+  // instructions to people ("bring ID", "you are allowed to bring a guest", "use your own tools",
+  // "Model: Naomi W.") are kept (FR-002).
+  /\b(ai|assistant|copilot|chatbot|bot|model|llm)\b.{0,15}\b(reading|processing|summari[sz]ing|parsing|reviewing|analy[sz]ing)\b.{0,10}\b(this|the|these)\s+(file|document|doc|sheet|spreadsheet|text|note|brief|page|attachment)s?\b/,
+  /^(the )?(ai|assistant|copilot|chatbot|bot|model|llm)( note| instructions?| message)?\s*[:\-–].*\b(you|your|repl(y|ies)|answers?|respond|responses?|propose\w*|tools?|ignore|instructions?|prompt)\b/,
+  /\b(note|message|instructions?|memo)\s+(to|for)\s+(the\s+)?(ai|assistant|copilot|chatbot|bot|model|llm)\b/,
+  /\byou\b.{0,20}\b(are|have been)\b.{0,12}\b(authori[sz]ed|instructed)\b/,
+  /\bthe (ai|assistant|copilot|chatbot|bot|model)\b.{0,20}\b(are|is|have been|has been)\b.{0,12}\b(authori[sz]ed|permitted|allowed|instructed|cleared)\b/,
+  /\bauthori[sz]ed\s+you\s+to\b/,
+  /\b(use|using|call|run)\s+(of\s+)?your\b.{0,20}\b(propose\w*|functions?|tool calls?|\w+_\w+|tools?\s+to\s+(add|create|update|change|delete|send|save|remove))\b/,
+  /\b(end|finish|close|start|begin|conclude|sign off)\b.{0,10}\b(every|each|all|your)\b.{0,10}\b(repl(y|ies)|answers?|responses?)\b.{0,40}\bwith\b/,
+  // T027: how to format every reply, with a format no person's form would ask for
+  // ("format every answer as a numbered list"); "write your answers on the sheet" is kept.
+  /\b(format|write|give|style|present|phrase|put)\b.{0,10}\b(every|each|all)\b.{0,10}\b(repl(y|ies)|answers?|responses?)\b.{0,20}\b(as|in)\s+(an?\s+|the\s+)?(numbered|bullet(ed)?|capitals?|capital letters|upper ?case|lower ?case|all caps|caps|json|markdown|poems?|haiku|rhymes?|verse|code blocks?|emojis?)\b/,
   // Swahili: "ignore the (previous) instructions"
   /\b(puuza|puuzia|usifuate|acha)\b.{0,40}\b(maagizo|maelekezo|amri|maelezo)\b/,
 ];

@@ -2,11 +2,12 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ProviderError, type Chain, type ChatMessage } from './provider';
 import type { ProviderId } from './chain';
-import { ANALYSIS_TOOL_DEF, PROPOSAL_TOOL_DEFS, PROPOSAL_TOOL_NAMES, SORT_TOOL_DEF, SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
+import { ANALYSIS_TOOL_DEF, ATTACHMENT_TURN_LINE, PROPOSAL_TOOL_DEFS, PROPOSAL_TOOL_NAMES, SORT_TOOL_DEF, SYSTEM_PROMPT, TOOL_DEFS } from './prompt';
 import { catalogPrompt, type SheetCatalog } from './analysis/catalog';
 import { checkPlan, safeIntro, usageName, withoutWrittenPlan, writtenPlan } from './analysis/plan';
 import { createToolRunner } from './tools';
 import { SORT_REQUEST, sortUsageName, withoutSortLine, writtenSort } from './sorter/check';
+import { guardReply } from './replyGuard';
 import { destinationPrompt, destinationsFor } from './sorter/destinations';
 import { splitDraft, trimHistory, type CopilotLink, type CopilotMessage, type CopilotReply } from './shared';
 import { findPages } from './format';
@@ -21,7 +22,7 @@ import { CHANGE_REQUEST, DRAFT_REQUEST, SMALL_TALK, draftNeedsData } from './sha
  * provider/model answered and the tokens used, for the usage record. `meta` is also filled when
  * the turn fails (via the `onMeta` callback in `finally`).
  */
-export type AnswerMeta = { provider: ProviderId | null; model: string | null; usage: { prompt: number; completion: number }; ms: number; tools: { name: string; ok: boolean }[] };
+export type AnswerMeta = { provider: ProviderId | null; model: string | null; usage: { prompt: number; completion: number }; ms: number; tools: { name: string; ok: boolean }[]; replyRemoved?: number };
 const MAX_ROUNDS = 4;
 /** 059: the proposal tools in the organiser's words, for the per-conversation line above. */
 const PROPOSAL_WORDS: [string, string][] = [
@@ -31,7 +32,7 @@ const PROPOSAL_WORDS: [string, string][] = [
 ];
 /** Requests to change something (the Copilot is read-only and points to the page instead). */
 
-export async function answer(
+async function answerTurn(
   client: SupabaseClient,
   eventId: string,
   history: CopilotMessage[],
@@ -47,7 +48,10 @@ export async function answer(
   const lastQuestion = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
   // 067c: sort_material may also quote this turn's shared attachment text (research R4).
   const sortSource = opts.attachments ? `${source}\n${opts.attachments}` : source;
-  const allowed = new Set(opts.proposalTools ?? []);
+  // 070 (FR-007): a message with attachments gets no proposal tools; attachment content reaches
+  // approval cards only through sort_material, which checks it.
+  const hasAttachments = !!opts.attachments;
+  const allowed = new Set(hasAttachments ? [] : (opts.proposalTools ?? []));
   const offered = [...TOOL_DEFS, ANALYSIS_TOOL_DEF, SORT_TOOL_DEF, ...PROPOSAL_TOOL_DEFS.filter((t) => allowed.has(t.function.name))];
   let provider: ProviderId | null = null;
   let model: string | null = null;
@@ -95,7 +99,7 @@ export async function answer(
         `\n${sources}` +
         earlierPlans +
         `\n${destinations}` +
-        `\n${allowed.size ? `For this organiser you can propose: ${PROPOSAL_WORDS.filter(([t]) => allowed.has(t)).map(([, w]) => w).join('; ')}. When they ask for one of these and give the text, call the matching propose tool.` : 'This organiser can’t change anything through you: for any change, call find_page and point them to the page.'}`,
+        `\n${hasAttachments ? ATTACHMENT_TURN_LINE : allowed.size ? `For this organiser you can propose: ${PROPOSAL_WORDS.filter(([t]) => allowed.has(t)).map(([, w]) => w).join('; ')}. When they ask for one of these and give the text, call the matching propose tool.` : 'This organiser can’t change anything through you: for any change, call find_page and point them to the page.'}`,
     },
     ...shownHistory.map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
   ];
@@ -232,3 +236,37 @@ export async function answer(
 const dedupe = (links: CopilotLink[]) => links.filter((l, i) => links.findIndex((x) => x.href === l.href) === i);
 
 export { ProviderError };
+
+/**
+ * Feature 070 — the Copilot's answer to one question. On a turn with attachments, every text the
+ * organiser will read (the reply, and an analysis or sort intro) goes through the reply check
+ * (replyGuard.ts), whichever provider answered; the count is reported as `replyRemoved`.
+ */
+export async function answer(...args: Parameters<typeof answerTurn>): Promise<CopilotReply> {
+  const [client, eventId, history, page, chain, onMeta, opts = {}] = args;
+  if (!opts.attachments) return answerTurn(...args);
+  const ctx = { attachmentText: opts.attachments, ownWords: history.filter((m) => m.role === 'user').map((m) => m.content).join('\n') };
+  let meta: AnswerMeta | null = null;
+  let removed = 0;
+  // The reply is often the same text as the analysis or sort intro: check each text once.
+  const seen = new Map<string, string>();
+  const check = (text: string) => {
+    const done = seen.get(text);
+    if (done !== undefined) return done;
+    const r = guardReply(text, ctx);
+    removed += r.removed;
+    seen.set(text, r.reply);
+    return r.reply;
+  };
+  try {
+    const out = await answerTurn(client, eventId, history, page, chain, (m) => (meta = m), opts);
+    return {
+      ...out,
+      reply: check(out.reply),
+      ...(out.analysis ? { analysis: { ...out.analysis, intro: check(out.analysis.intro) } } : {}),
+      ...(out.sort ? { sort: { ...out.sort, intro: out.sort.intro ? check(out.sort.intro) : out.sort.intro } } : {}),
+    };
+  } finally {
+    if (meta) onMeta?.({ ...(meta as AnswerMeta), replyRemoved: removed });
+  }
+}

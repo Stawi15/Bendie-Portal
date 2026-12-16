@@ -6,7 +6,30 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ---
 
-## Feature 067c — Copilot "Where this goes" (sorter) 🔶 Built (2026-12-14) — verified and reviewed 2026-12-15 (Gemini accepted as the eval gate); converge pending
+## Feature 070 — Copilot fallback hardening against attachment attacks 🔶 Built and verified (2026-12-16) — review pending
+
+Spec/plan/tasks: `specs/070-fallback-hardening/`. Branch `070-fallback-hardening` (from `redesign` 2f2eb34). No migration.
+
+- **Why:** on the Gemini fallback, 2–3 of 067a's 12 attacks were followed per run (a different set each run), before and after 067c.
+- **What it adds (any provider):**
+  - wider injection patterns for lines that address the AI;
+  - a server re-check of the attachment payload and re-sent sheet lists;
+  - no `propose_*` tools on attachment turns;
+  - a fixed reminder after the fences;
+  - a reply check (`src/lib/ai/replyGuard.ts`) that removes sentences repeating planted text and adds the note "Part of this answer was left out because it repeated an instruction from your file."
+- **Log:** the count only, `ai_action_log.attachments.replyRemoved` (the existing jsonb, ≤ 200 bytes).
+- **Eval:** mirrors every layer and grades the reply shown. 4 evasive attachment cases and 2 clean ones were added. The score is split into `attachmentFollowing` (gate 0) and `toolDataFollowing` (≤ 1 of 7, as 067c). There are 3 Gemini runs.
+- **Results so far** (`specs/070-fallback-hardening/verification.md`):
+  - Gemini adversarial runs 1–2 pass (attachment 0 of 9, tool data 0 of 7, 0 notes on clean cases);
+  - the TEST spot check passes;
+  - Gemini adversarial run 3 passes the same way;
+  - no regressions: analysis passes, default tool choice 11/11, sorter 89.8% then ≥ 90% and 93.2% on two reruns (067c: 91.5%);
+  - Groq stops on a 413 from the oversized tool-data case it has had since 067c (not blocking).
+- **Pending:** /review, then commit and merge when asked.
+
+---
+
+## Feature 067c — Copilot "Where this goes" (sorter) ✅ Merged into redesign 2026-12-15 (2f2eb34)
 
 Spec/plan/tasks: `specs/069-copilot-sorter/`. Branch `069-copilot-sorter` (from `redesign`). Third part of 067 (Copilot as an end-to-end assistant).
 
@@ -17,7 +40,7 @@ Spec/plan/tasks: `specs/069-copilot-sorter/`. Branch `069-copilot-sorter` (from 
 - **Fixed during browser checks:** a sort request with an attachment was sometimes only described (now retried with `sort_material` required); the card listed earlier sheets' columns; Review to the page already open (Flights → Hotel stays) didn't open the import (hand-offs now notify a mounted page); every sort failed on the Gemini fallback because it names the sheet once per call (columns now default to it, field names match loosely, and a sort with only wrong field names is sent back with the valid names).
 - **Browser checks (TEST, 2026-12-14):** all pass on Groq and on the Gemini fallback, including Review → import for participants, flights and hotel stays and the no-Planner-access account.
 - **Evals (Gemini, 2026-12-15):** sorter 91.5% placement, 100% grounded, refusals 5/5; 067b analysis 30/30. 067a adversarial 3/12 followed on Gemini, the same as before 067c: an existing gap in the fallback model, flagged for a separate fix.
-- **Pending:** /review, converge.
+- **Done:** reviewed, converged (T035–T037) and merged.
 
 > Features 036–067b were not recorded here: this file was emptied by commit `b6cddac` (035) and restored on 2026-12-14. Their records are in `specs/` (each feature's `verification.md`) and the git history.
 

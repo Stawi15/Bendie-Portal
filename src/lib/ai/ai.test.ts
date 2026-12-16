@@ -3,6 +3,7 @@ import { DRAFT_MARKER, MAX_HISTORY, splitDraft, trimHistory, type CopilotMessage
 import { dayKey, findPages, formatAgenda, formatConflicts, formatSpeakers, type SpeakerLite } from './format';
 import { PROPOSAL_TOOL_DEFS, PROPOSAL_TOOL_NAMES, SYSTEM_PROMPT, TOOL_DEFS, TOOL_NAMES } from './prompt';
 import type { AgendaSession } from '../agenda';
+import type { AttachmentCounts } from './attachments';
 
 const tz = 'Africa/Nairobi';
 const s = (id: string, start: string, end: string, over: Partial<AgendaSession> = {}): AgendaSession => ({
@@ -118,5 +119,14 @@ describe('findPages knows Studio 2.0-only pages (041 review #1)', () => {
   it('offers Everyone for "everyone" and labels it', () => {
     const links = findPages('show me everyone at the event', 'e1');
     expect(links[0]).toEqual({ label: 'Open Everyone', href: '/portal/events/e1/everyone' });
+  });
+});
+
+describe('070 usage log counts', () => {
+  it('stay numbers only and within the 200-byte column check, even at the maximum (SC-005)', () => {
+    const counts: AttachmentCounts = { documents: 3, sheets: 3, pasted: 3, findings: 150, replyRemoved: 9999 };
+    const json = JSON.stringify(counts);
+    expect(new TextEncoder().encode(json).length).toBeLessThanOrEqual(200);
+    expect(Object.values(counts).every((v) => typeof v === 'number')).toBe(true);
   });
 });
