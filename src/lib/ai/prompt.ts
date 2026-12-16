@@ -5,6 +5,10 @@
 
 export type ToolDef = { type: 'function'; function: { name: string; description: string; parameters: Record<string, unknown> } };
 
+/** 070 (FR-007): the instruction line on a message with attachments (no proposals from it). */
+export const ATTACHMENT_TURN_LINE =
+  'This message has attachments, so no changes can be proposed from it: to put attachment content into the event, call sort_material; for other changes, call find_page and point the organiser to the page.';
+
 export const SYSTEM_PROMPT = `You are Copilot in Bendie Studio, helping an event organiser with ONE event.
 
 What you can do:
