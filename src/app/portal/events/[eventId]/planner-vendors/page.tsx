@@ -5,9 +5,7 @@ import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { SectionHeader } from '@/components/portal/SectionHeader';
 import { useConfirm } from '@/contexts/ConfirmContext';
-import { PlannerVendorList } from '@/components/portal/PlannerVendorList';
 import { PlannerVendorTableV2 } from '@/components/planner/StageItemsTableV2';
-import { useShell } from '@/components/shell/ShellContext';
 import { PlannerVendorModal, type PlannerVendorItemClient, type PlannerVendorCreateValues } from '@/components/portal/PlannerVendorModal';
 import { CsvImportModal } from '@/components/portal/CsvImportModal';
 import { getField, type RowResult } from '@/lib/csvImport';
@@ -55,7 +53,6 @@ type PageState =
 
 export default function PlannerVendorsPage() {
   // Feature 044b: Studio 2.0 shows the list as a Studio 2.0 table (same data and actions).
-  const { shell } = useShell();
   const { eventId } = useParams<{ eventId: string }>();
   const confirm = useConfirm();
   const [state, setState] = useState<PageState>({ kind: 'loading' });
@@ -444,32 +441,18 @@ export default function PlannerVendorsPage() {
       </div>
 
       <div className="mt-6">
-        {shell === 'v2' ? (
-          <PlannerVendorTableV2
-            items={items}
-            canManage={capability.canManage}
-            busyItemId={busyItemId}
-            onToggleStage={handleToggleStage}
-            onSaveNotes={handleSaveNotes}
-            onDelete={handleDelete}
-            onEdit={openEdit}
-            onAdd={openCreate}
-            onImportCsv={() => setCsvModalOpen(true)}
-            selectedId={modalOpen ? (editingItem?.id ?? null) : null}
-          />
-        ) : (
-          <PlannerVendorList
-            items={items}
-            canManage={capability.canManage}
-            busyItemId={busyItemId}
-            onToggleStage={handleToggleStage}
-            onSaveNotes={handleSaveNotes}
-            onDelete={handleDelete}
-            onEdit={openEdit}
-            onAdd={openCreate}
-            onImportCsv={() => setCsvModalOpen(true)}
-          />
-        )}
+        <PlannerVendorTableV2
+          items={items}
+          canManage={capability.canManage}
+          busyItemId={busyItemId}
+          onToggleStage={handleToggleStage}
+          onSaveNotes={handleSaveNotes}
+          onDelete={handleDelete}
+          onEdit={openEdit}
+          onAdd={openCreate}
+          onImportCsv={() => setCsvModalOpen(true)}
+          selectedId={modalOpen ? (editingItem?.id ?? null) : null}
+        />
       </div>
 
       <PlannerVendorModal

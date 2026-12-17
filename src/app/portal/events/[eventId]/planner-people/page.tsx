@@ -9,10 +9,8 @@ import { supabase } from '@/lib/supabaseClient';
 import { eventMemberContacts } from '@/lib/profileContacts';
 import { SectionHeader } from '@/components/portal/SectionHeader';
 import { useConfirm } from '@/contexts/ConfirmContext';
-import { PlannerPeopleList, type ParticipantLogisticsInfo } from '@/components/portal/PlannerPeopleList';
 import { PlannerPeopleTableV2 } from '@/components/planner/PlannerPeopleTableV2';
-import { buildParticipantLogistics, fetchLogisticsLists } from '@/lib/planner/participants';
-import { useShell } from '@/components/shell/ShellContext';
+import { buildParticipantLogistics, fetchLogisticsLists, type ParticipantLogisticsInfo } from '@/lib/planner/participants';
 import { CsvImportModal } from '@/components/portal/CsvImportModal';
 import { getField, type RowResult } from '@/lib/csvImport';
 import {
@@ -50,7 +48,6 @@ type PageState =
 
 export default function PlannerPeoplePage() {
   // Feature 044a: Studio 2.0 shows the list as a Studio 2.0 table (same data and actions).
-  const { shell } = useShell();
   const { eventId } = useParams<{ eventId: string }>();
   const router = useRouter();
 
@@ -522,7 +519,7 @@ export default function PlannerPeoplePage() {
           this is just a subtle contextual link to where Planner access is
           actually configured, not another explanatory sentence. */}
       {/* Feature 044a: Studio 2.0 has its own Team & access page. */}
-      <Link href={shell === 'v2' ? `/portal/events/${eventId}/team-access?product=planner` : `/portal/events/${eventId}/planner-overview?product=planner#team-access`} className="text-xs text-on-surface-variant hover:text-primary inline-flex items-center gap-1 mt-2">
+      <Link href={`/portal/events/${eventId}/team-access?product=planner`} className="text-xs text-on-surface-variant hover:text-primary inline-flex items-center gap-1 mt-2">
         Need someone to work inside Planner? That’s Planner Team &amp; Access, not Participants
         <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
       </Link>
@@ -540,32 +537,18 @@ export default function PlannerPeoplePage() {
       )}
 
       <div className="mt-6">
-        {shell === 'v2' ? (
-          <PlannerPeopleTableV2
-            eventId={eventId}
-            participants={participants}
-            canManage={capability.canManage}
-            busyId={busyId}
-            onEdit={openEdit}
-            onRemove={handleRemove}
-            addMenu={participants.length === 0 ? addMenu : undefined}
-            logisticsById={logisticsById ?? undefined}
-            bendieAttendeeEmails={bendieAttendeeEmails ?? undefined}
-            selectedId={modalOpen ? (editing?.id ?? null) : null}
-          />
-        ) : (
-          <PlannerPeopleList
-            eventId={eventId}
-            participants={participants}
-            canManage={capability.canManage}
-            busyId={busyId}
-            onEdit={openEdit}
-            onRemove={handleRemove}
-            addMenu={participants.length === 0 ? addMenu : undefined}
-            logisticsById={logisticsById ?? undefined}
-            bendieAttendeeEmails={bendieAttendeeEmails ?? undefined}
-          />
-        )}
+        <PlannerPeopleTableV2
+          eventId={eventId}
+          participants={participants}
+          canManage={capability.canManage}
+          busyId={busyId}
+          onEdit={openEdit}
+          onRemove={handleRemove}
+          addMenu={participants.length === 0 ? addMenu : undefined}
+          logisticsById={logisticsById ?? undefined}
+          bendieAttendeeEmails={bendieAttendeeEmails ?? undefined}
+          selectedId={modalOpen ? (editing?.id ?? null) : null}
+        />
       </div>
 
       <PlannerPeopleModal

@@ -1,9 +1,30 @@
+import type { PlannerMovementClient } from '@/components/portal/PlannerMovementModal';
+import type { PlannerVehicleClient } from '@/components/portal/PlannerVehicleModal';
+
 /**
  * Feature 045 — Ground transport board (pure). Occupancy uses the live count the data
  * layer already computes (`vehicle.occupancy`, never a stored counter). A passenger can
  * be dropped only on a different vehicle of the same movement (the Move form's scope);
  * the server still enforces capacity and every other rule.
  */
+
+/** Ground transport shapes the Logistics page loads. Moved here from the retired PlannerGroundTransportList (071). */
+export type PlannerAssignmentClient = {
+  id: number;
+  passengerId: number;
+  passengerName: string;
+  vehicleId: number;
+  movementId: number;
+  boarded: boolean;
+  assignedAt: string;
+  boardedAt: string | null;
+  movedFromVehicleId: number | null;
+  notes: string | null;
+  flightRecordId: number | null;
+};
+
+export type PlannerGroundTransportMovement = Omit<PlannerMovementClient, 'vehicles'> & { vehicles: PlannerGroundTransportVehicle[] };
+export type PlannerGroundTransportVehicle = Omit<PlannerVehicleClient, 'assignments'> & { assignments: PlannerAssignmentClient[] };
 
 export type OccupancyTone = 'empty' | 'ok' | 'full' | 'over';
 

@@ -150,9 +150,9 @@ def main():
                 sys.exit(f"Organisation not created: {r}")
             org_id = r["body"]["organization"]["id"]
         print("organisation", org_id)
-        for table in ("organization_studio2", "organization_ai"):
-            rest(env, token, "POST", f"{table}?on_conflict=organization_id", {"organization_id": org_id, "enabled": True}, upsert=True)
-        print("Studio 2.0 and Copilot on")
+        # Feature 071: no Studio 2.0 switch any more (one layout); only the Copilot is turned on.
+        rest(env, token, "POST", "organization_ai?on_conflict=organization_id", {"organization_id": org_id, "enabled": True}, upsert=True)
+        print("Copilot on")
 
         for i, ev in enumerate(EVENTS):
             end = (date.fromisoformat(ev["start"]) + timedelta(days=ev["days"] - 1)).isoformat()

@@ -26,8 +26,6 @@ export const EMPTY_EMERGENCY_CONTACT: EmergencyContactInput = { name: '', phone:
  * `main` in fix-emergency-types-news-time).
  */
 export const SAVEABLE_CONTACT_TYPES = ['general', 'medical', 'security'];
-/** The current layout's list — now the same accepted values. */
-export const CONTACT_TYPES = SAVEABLE_CONTACT_TYPES;
 export const CONTACT_TYPE_LABEL = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export const CONTACT_TYPE_ICON: Record<string, string> = {
   general: 'call',

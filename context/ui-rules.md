@@ -12,8 +12,9 @@ Plus Jakarta Sans via `next/font/google`, applied at the root layout as `--font-
 
 ## Layout
 
-- Org-level pages: `OrgSideNav` sidebar + main content area.
-- Event pages: no sidebar — a horizontal tab bar (`EventLayout`) across all 16 sections, with a floating bottom-right "Next: {section}" button (`btn-primary shadow-lg`, `fixed bottom-6 right-6`) that guides an admin through setup in order.
+- One layout (Feature 071): `AppShell` — a global top bar, a sidebar and a canvas (breadcrumbs, page, Previous/Next). See "Studio 2.0 App Shell (Feature 030)" in `ui-registry.md`.
+- Org-level pages: `OrgSidebar` + canvas.
+- Event pages: `EventSidebar` (event areas, from `EVENT_SECTIONS[].area`) + canvas, rendered by `EventWorkspaceV2` from `useEventWorkspace()`. (The old horizontal tab bar and floating "Next" button were removed in 071.)
 - Every event-section page starts with a `<SectionHeader sectionKey="..." />` (icon badge + title + description, driven by `eventSectionMeta.ts`) inside a `mb-6` wrapper, followed by one primary content card.
 
 ---
@@ -54,7 +55,7 @@ Backed by `SectionIconBadge` (a colored rounded-square icon, colors/icon sourced
 | Body/description text          | `font-body-sm text-body-sm text-on-surface-variant` |
 | Form labels                    | `.label` (`text-label-sm text-on-surface-variant`)  |
 | Field hints                    | `.hint` (`text-xs text-on-surface-variant/70`)      |
-| Metric/stat numbers            | `font-headline-md text-headline-md` (see `MetricCard`) |
+| Metric/stat numbers            | `text-xl font-semibold text-on-surface tabular-nums` (see `OrgHomeV2`'s summary figures; `MetricCard` was removed in 071) |
 
 Always pair a `text-*` size token with its matching `font-*` weight class (they're defined together in `tailwind.config.js` — see `ui-tokens.md`).
 

@@ -1,6 +1,6 @@
 /**
- * Organisation navigation shared by the current sidebar (OrgSideNav, v1) and
- * the Studio 2.0 OrgSidebar (Feature 030). Moved verbatim from OrgSideNav.
+ * Organisation navigation for OrgSidebar (Feature 030; first written for the old
+ * layout's OrgSideNav, which 071 removed).
  */
 
 export const HELP_HREF = 'mailto:devteam@stawiexperiences.com';
@@ -40,7 +40,7 @@ export function isOrgNavActive(pathname: string, href: string): boolean {
  * sidebars and in the command palette. They used to sit at the bottom of the organisation switcher.
  */
 export const PLATFORM_NAV = [
-  { label: 'Organisations', href: '/portal/admin/organisations', icon: 'domain', keywords: ['pilot', 'studio 2.0', 'copilot', 'clients'] },
+  { label: 'Organisations', href: '/portal/admin/organisations', icon: 'domain', keywords: ['copilot', 'clients'] },
   { label: 'Moderation', href: '/portal/admin/moderation', icon: 'flag', keywords: ['reports', 'blocks'] },
   { label: 'Games library', href: '/portal/admin/games', icon: 'sports_esports', keywords: ['bingo', 'connects'] },
   // Feature 066: every deleted event and organisation (organisation admins reach their own from Settings).

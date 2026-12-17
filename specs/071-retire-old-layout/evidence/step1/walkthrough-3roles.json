@@ -1,0 +1,3407 @@
+{
+  "generated": "2026-12-16",
+  "base": "http://localhost:3450",
+  "environment": "TEST (synthetic data)",
+  "shell": "v1",
+  "results": [
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal",
+      "final_url": "/portal",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3342,
+      "h1": "Good afternoon, Test",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/activity-log",
+      "final_url": "/portal/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1686,
+      "h1": "Activity",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_activity-log.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/admin/moderation",
+      "final_url": "/portal/admin/moderation",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2041,
+      "h1": "Moderation",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_admin_moderation.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/admin/organisations",
+      "final_url": "/portal/admin/organisations",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1668,
+      "h1": "Organisations",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_admin_organisations.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/assets",
+      "final_url": "/portal/assets",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1616,
+      "h1": "Library",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_assets.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/bendie",
+      "final_url": "/portal/bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2264,
+      "h1": "Good afternoon, Test",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_bendie.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/bendie/events",
+      "final_url": "/portal/bendie/events",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2299,
+      "h1": "Bendie Events",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_bendie_events.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events",
+      "final_url": "/portal/bendie/events",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2544,
+      "h1": "Bendie Events",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_events.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/no-access",
+      "final_url": "/portal/no-access",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1575,
+      "h1": "No organisation yet",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_no-access.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/no-product",
+      "final_url": "/portal/no-product",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2050,
+      "h1": "No product set up yet",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_no-product.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/people",
+      "final_url": "/portal/people",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2045,
+      "h1": "People",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_people.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/planner",
+      "final_url": "/portal/planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2381,
+      "h1": "Good afternoon, Test",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_planner.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/planner/events",
+      "final_url": "/portal/planner/events",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2228,
+      "h1": "Bendie Planner Events",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_planner_events.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/settings",
+      "final_url": "/portal/settings",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1600,
+      "h1": "Settings",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_settings.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/teams",
+      "final_url": "/portal/teams",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1661,
+      "h1": "Teams",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_teams.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/admin/organisations/5e5e0000-0000-4000-8000-000000000001",
+      "final_url": "/portal/admin/organisations/5e5e0000-0000-4000-8000-000000000001",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1821,
+      "h1": "Studio Test Org",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_admin_organisations_5e5e0000-0000-4000-8000-000000000001.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activities",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activities",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1627,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_activities.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activity-log",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1594,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_activity-log.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1900,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_agenda.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/attendee-travel",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/attendee-travel",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1589,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_attendee-travel.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/basics",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/basics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2226,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_basics.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/bendie-planner",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/bendie-planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1575,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_bendie-planner.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2779,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_dashboard.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1959,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_emergency.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/event-photos",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/event-photos",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1805,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_event-photos.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/excursions",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/excursions",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1749,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_excursions.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/expo",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/expo",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1842,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_expo.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1950,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_facilitators.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1906,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_faqs.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/files",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/files",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2063,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_files.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/gallery",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/gallery",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2057,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_gallery.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/games",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/games",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1964,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_games.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1601,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_hero.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1900,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_info-center.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/members",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/members",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2325,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "screenshot": "screenshots/stawi_admin/summit_members.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/networking",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/networking",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1709,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_networking.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/news",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/news",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1895,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_news.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/notifications",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/notifications",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1876,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_notifications.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-agenda",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2635,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-agenda.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-checklist",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2659,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-checklist.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-logistics",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2598,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-logistics.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-overview",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2794,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-overview.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-people",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2690,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-people.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-production",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3544,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-production.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-tasks",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2805,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-tasks.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-vendors",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2758,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-vendors.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/terminology",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/terminology",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1736,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_terminology.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/theme",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/theme",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1733,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_theme.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activities",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activities",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 11324,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_activities.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activity-log",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5901,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_activity-log.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/agenda",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6456,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_agenda.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/attendee-travel",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/attendee-travel",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5693,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_attendee-travel.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/basics",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/basics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5302,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_basics.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/bendie-planner",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/bendie-planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5931,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_bendie-planner.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/dashboard",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/dashboard?product=bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5538,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_dashboard.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/emergency",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/emergency",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5153,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_emergency.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/event-photos",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/event-photos",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5656,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_event-photos.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/excursions",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/excursions",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5570,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_excursions.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/expo",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/expo",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5705,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_expo.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/facilitators",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/facilitators",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5464,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_facilitators.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/faqs",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/faqs",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5198,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_faqs.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/files",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/files",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5288,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_files.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/gallery",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/gallery",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5899,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_gallery.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/games",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/games",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5787,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_games.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/hero",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/hero",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1707,
+      "h1": "Event",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_hero.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/info-center",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/info-center",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5453,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_info-center.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/members",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/members",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5269,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_members.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/networking",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/networking",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5165,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_networking.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/news",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/news",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5441,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_news.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/notifications",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/notifications",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5097,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_notifications.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-agenda",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6591,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-agenda.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-checklist",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-checklist",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 7343,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-checklist.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6712,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-logistics.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-overview",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-overview?product=planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5180,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-overview.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-people",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-people",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 8700,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-people.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-production",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-production",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6578,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-production.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-tasks",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-tasks",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6239,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-tasks.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-vendors",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-vendors",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6886,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-vendors.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/terminology",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/terminology",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5278,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_terminology.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/theme",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/theme",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5158,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_theme.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal",
+      "final_url": "/portal",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2290,
+      "h1": "Good afternoon, Test",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/activity-log",
+      "final_url": "/portal/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1935,
+      "h1": "Activity",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/admin/moderation",
+      "final_url": "/unauthorized",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 927,
+      "h1": "Access Denied",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/admin/organisations",
+      "final_url": "/unauthorized",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 955,
+      "h1": "Access Denied",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/assets",
+      "final_url": "/portal/assets",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1983,
+      "h1": "Library",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/bendie",
+      "final_url": "/portal/bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2614,
+      "h1": "Good afternoon, Test",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/bendie/events",
+      "final_url": "/portal/bendie/events",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2504,
+      "h1": "Bendie Events",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events",
+      "final_url": "/portal/bendie/events",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2577,
+      "h1": "Bendie Events",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/no-access",
+      "final_url": "/portal/no-access",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1884,
+      "h1": "No organisation yet",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/no-product",
+      "final_url": "/portal/no-product",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2005,
+      "h1": "No product set up yet",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/people",
+      "final_url": "/portal/people",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2733,
+      "h1": "People",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/planner",
+      "final_url": "/portal/planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2442,
+      "h1": "Good afternoon, Test",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/planner/events",
+      "final_url": "/portal/planner/events",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2496,
+      "h1": "Bendie Planner Events",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/settings",
+      "final_url": "/portal/settings",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1876,
+      "h1": "Settings",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/teams",
+      "final_url": "/portal/teams",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1935,
+      "h1": "Teams",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/admin/organisations/5e5e0000-0000-4000-8000-000000000001",
+      "final_url": "/unauthorized",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 1036,
+      "h1": "Access Denied",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activities",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activities",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2656,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activity-log",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2367,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2308,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/attendee-travel",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/attendee-travel",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2301,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/basics",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/basics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2496,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/bendie-planner",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/bendie-planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2821,
+      "h1": "Event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3081,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/org_admin/summit_dashboard.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2601,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/event-photos",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/event-photos",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2311,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/excursions",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/excursions",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2305,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/expo",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/expo",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2737,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2314,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2351,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/files",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/files",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2263,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/gallery",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/gallery",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2741,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/games",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/games",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2563,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2250,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2235,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/members",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/members",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3259,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/networking",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/networking",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2293,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/news",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/news",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2261,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/notifications",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/notifications",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2341,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-agenda",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3218,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-checklist",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3449,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-logistics",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2789,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-overview",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2772,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-people",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2741,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-production",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2747,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-tasks",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2743,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-vendors",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2736,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/terminology",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/terminology",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2229,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/theme",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/theme",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2274,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activities",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activities",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6443,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activity-log",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4945,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/agenda",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5581,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/attendee-travel",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/attendee-travel",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5214,
+      "h1": "tester",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/basics",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/basics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5155,
+      "h1": "tester",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/bendie-planner",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/bendie-planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5094,
+      "h1": "tester",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/dashboard",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/dashboard?product=bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5905,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/org_admin/tester_dashboard.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/emergency",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/emergency",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5590,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/event-photos",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/event-photos",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5372,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/excursions",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/excursions",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5620,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/expo",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/expo",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6139,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/facilitators",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/facilitators",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6735,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/faqs",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/faqs",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5877,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/files",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/files",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5691,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/gallery",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/gallery",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5958,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/games",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/games",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5359,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/hero",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/hero",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5415,
+      "h1": "tester",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/info-center",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/info-center",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5527,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/members",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/members",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5624,
+      "h1": "tester",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/networking",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/networking",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5698,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/news",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/news",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5312,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/notifications",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/notifications",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5524,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-agenda",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 7676,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-checklist",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-checklist",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 10684,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 8745,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-overview",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-overview?product=planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5078,
+      "h1": "tester",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-people",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-people",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 10204,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-production",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-production",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 8423,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-tasks",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-tasks",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6358,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-vendors",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-vendors",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 10711,
+      "h1": "tester",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/terminology",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/terminology",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 8103,
+      "h1": "tester",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "org_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/theme",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/theme",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 8262,
+      "h1": "tester",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal",
+      "final_url": "/portal",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2815,
+      "h1": "Good afternoon, Test",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/activity-log",
+      "final_url": "/portal/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2420,
+      "h1": "Activity",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/admin/moderation",
+      "final_url": "/unauthorized",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 985,
+      "h1": "Access Denied",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/admin/organisations",
+      "final_url": "/unauthorized",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 1031,
+      "h1": "Access Denied",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/assets",
+      "final_url": "/portal/assets",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2446,
+      "h1": "Library",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/bendie",
+      "final_url": "/portal/bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2909,
+      "h1": "Good afternoon, Test",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/bendie/events",
+      "final_url": "/portal/bendie/events",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2712,
+      "h1": "Bendie Events",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events",
+      "final_url": "/portal/bendie/events",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3147,
+      "h1": "Bendie Events",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/no-access",
+      "final_url": "/portal/no-access",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2330,
+      "h1": "No organisation yet",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/no-product",
+      "final_url": "/portal/no-product",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2402,
+      "h1": "No product set up yet",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/people",
+      "final_url": "/portal/people",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2341,
+      "h1": "People",
+      "flags": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/planner",
+      "final_url": "/portal/planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2553,
+      "h1": "Good afternoon, Test",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/planner/events",
+      "final_url": "/portal/planner/events",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2369,
+      "h1": "Bendie Planner Events",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/settings",
+      "final_url": "/portal/settings",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2340,
+      "h1": "Settings",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/teams",
+      "final_url": "/portal/teams",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2334,
+      "h1": "Teams",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/admin/organisations/5e5e0000-0000-4000-8000-000000000001",
+      "final_url": "/unauthorized",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 1031,
+      "h1": "Access Denied",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activities",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activities",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3229,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activity-log",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3151,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3121,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/attendee-travel",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/attendee-travel",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3321,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/basics",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/basics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3291,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/bendie-planner",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/bendie-planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3028,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4679,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/event_staff/summit_dashboard.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2963,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/event-photos",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/event-photos",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3237,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/excursions",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/excursions",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2955,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/expo",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/expo",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2953,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2956,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2892,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/files",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/files",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2980,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/gallery",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/gallery",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3665,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/games",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/games",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2891,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2898,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2877,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/members",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/members",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4412,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/networking",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/networking",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2949,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/news",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/news",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2929,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/notifications",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/notifications",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2943,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-agenda",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3644,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-checklist",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3649,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-logistics",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3606,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-overview",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 4807,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-people",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3766,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-production",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3642,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-tasks",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3732,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-vendors",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3679,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/terminology",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/terminology",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3008,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/theme",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/theme",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2984,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": []
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activities",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activities",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1934,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activity-log",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1873,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/agenda",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1857,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/attendee-travel",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/attendee-travel",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1910,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/basics",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/basics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1876,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/bendie-planner",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/bendie-planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1866,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/dashboard",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/dashboard",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1983,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ],
+      "screenshot": "screenshots/event_staff/tester_dashboard.jpg"
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/emergency",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/emergency",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1956,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/event-photos",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/event-photos",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1961,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/excursions",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/excursions",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1980,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/expo",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/expo",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1953,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/facilitators",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/facilitators",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1960,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/faqs",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/faqs",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1831,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/files",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/files",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1943,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/gallery",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/gallery",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1855,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/games",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/games",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1882,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/hero",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/hero",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1864,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/info-center",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/info-center",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1856,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/members",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/members",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2382,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/networking",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/networking",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2046,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/news",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/news",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1873,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/notifications",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/notifications",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1947,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-agenda",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1814,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-checklist",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-checklist",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1966,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1851,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-overview",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-overview",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1859,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-people",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-people",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1832,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-production",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-production",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1906,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-tasks",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-tasks",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1866,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-vendors",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-vendors",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2203,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/terminology",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/terminology",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1992,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    },
+    {
+      "shell": "v1",
+      "role": "event_staff",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/theme",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/theme",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2033,
+      "h1": "You don't have access to this event",
+      "flags": [
+        "no_access"
+      ],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 406 ()",
+        "{code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+      ]
+    }
+  ]
+}

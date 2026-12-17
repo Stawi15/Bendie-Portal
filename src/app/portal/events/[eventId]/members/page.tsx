@@ -31,7 +31,6 @@ import {
 } from '@/lib/eventTeamProvisioning';
 import { useLatestRequest } from '@/lib/useLatestRequest';
 import { eventMemberContacts } from '@/lib/profileContacts';
-import { useShell } from '@/components/shell/ShellContext';
 import { ExportButton } from '@/components/data/ExportButton';
 import { attendeesTable } from '@/lib/export/lists';
 import toast from 'react-hot-toast';
@@ -85,7 +84,6 @@ type IssueAccessCodeResult = {
 export default function MembersPage() {
   const { eventId } = useParams<{ eventId: string }>();
   const { currentEvent } = useEvent();
-  const { shell } = useShell();
   const { isGlobalAdmin } = useAuth();
   const confirm = useConfirm();
   // Event Team management is an event-manager surface (host/organizer/admin),
@@ -375,15 +373,11 @@ export default function MembersPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <SectionHeader sectionKey="members" desc={`${members.length} ${members.length === 1 ? 'person' : 'people'} on this event`} />
-        {shell === 'v2' ? (
-          // Feature 048c: Studio 2.0 adds a read-only export beside Add people (the current layout is unchanged).
-          <span className="flex flex-wrap gap-2">
-            <ExportButton list="Attendees" eventName={currentEvent?.name} count={members.length} getTable={() => attendeesTable(members)} shown={{ count: filtered.length, getTable: () => attendeesTable(filtered) }} disabled={loading || members.length === 0} />
-            {addPeopleMenu}
-          </span>
-        ) : (
-          addPeopleMenu
-        )}
+        {/* Feature 048c: a read-only export beside Add people. */}
+        <span className="flex flex-wrap gap-2">
+          <ExportButton list="Attendees" eventName={currentEvent?.name} count={members.length} getTable={() => attendeesTable(members)} shown={{ count: filtered.length, getTable: () => attendeesTable(filtered) }} disabled={loading || members.length === 0} />
+          {addPeopleMenu}
+        </span>
       </div>
 
       {!isGlobalAdmin && (

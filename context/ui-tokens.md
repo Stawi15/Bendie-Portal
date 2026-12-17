@@ -147,7 +147,7 @@ Icon names come from Google's Material Symbols set (e.g. `checklist`, `image`, `
 
 ### Card
 
-The real, current recipe (from `basics/page.tsx`, `MetricCard.tsx`, etc.):
+The recipe used by the cards that predate Studio 2.0 (for example `EventsOverviewPanel.tsx`, `OrgPeoplePanel.tsx` and the pages that were never redesigned; the old `basics/page.tsx` and `MetricCard.tsx` were removed in 071). New Studio 2.0 surfaces use the Studio 2.0 tokens below:
 
 ```
 bg-white border border-[#E4EAF0] rounded-[20px] panel-shadow p-6 sm:p-8

@@ -1,15 +1,13 @@
-import { cookies } from 'next/headers';
 import { PortalShell } from '@/components/shell/PortalShell';
-import { resolveShell, SHELL_COOKIE } from '@/lib/shellLayout';
 
 /**
- * Portal layout (server component). Feature 030: the client shell lives in
- * `PortalShell`; this layout reads the `studio_shell` layout choice on the
- * server (so a v2 user never sees the v1 layout flash) and passes it down.
- * Reading cookies makes /portal/* render per request (research R3, analysis U2).
+ * Portal layout (server component). Feature 030 moved the client shell into `PortalShell`.
+ * Feature 071: Bendie Studio has one layout, so no layout cookie is read here.
+ * `/portal/*` stays rendered per request, as it was while the cookie was read (071 research R1):
+ * the pages are behind sign-in and several read the URL outside a Suspense boundary.
  */
-export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  const cookieStore = await cookies();
-  const initialShell = resolveShell(cookieStore.get(SHELL_COOKIE)?.value);
-  return <PortalShell initialShell={initialShell}>{children}</PortalShell>;
+export const dynamic = 'force-dynamic';
+
+export default function PortalLayout({ children }: { children: React.ReactNode }) {
+  return <PortalShell>{children}</PortalShell>;
 }
