@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getUserEventRole, getUserOrgRole } from '@/lib/portalAuth';
-import { roleLabel } from '@/lib/workspaceContext';
+import { supabase } from '@/lib/supabaseClient';
+import { isOrgAdminRole, roleLabel } from '@/lib/workspaceContext';
 
 /*
  * Feature 030 — the user's role label for the context strip (research R4).
@@ -70,4 +71,64 @@ export function useWorkspaceRole(
     label: roleLabel({ isGlobalAdmin: false, orgRole: roles.orgRole, eventRole: roles.eventRole }),
     loading: false,
   };
+}
+
+/**
+ * Feature 072 — whether to SHOW org-admin-only things (Activity, Library Delete) for the
+ * current organisation. Platform admins: yes, straight away. Others: their organisation role,
+ * from the same session cache as `useWorkspaceRole` (no extra request after the first). Display
+ * only: the database rules decide what anyone can actually read or change, and a role change
+ * shows here after a reload.
+ */
+export function useOrgAdmin(organizationId: string | null | undefined): { isOrgAdmin: boolean; loading: boolean } {
+  const { isGlobalAdmin, user } = useAuth();
+  const userId = user?.id ?? null;
+  const key = `${userId}:${organizationId ?? ''}`;
+  const [resolved, setResolved] = useState<{ key: string; isOrgAdmin: boolean } | null>(null);
+
+  useEffect(() => {
+    if (isGlobalAdmin || !userId || !organizationId) return;
+    let cancelled = false;
+    cached(orgRoleCache, `${userId}:${organizationId}`, () => getUserOrgRole(organizationId, userId)).then((role) => {
+      if (!cancelled) setResolved({ key, isOrgAdmin: isOrgAdminRole(role) });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isGlobalAdmin, userId, organizationId, key]);
+
+  if (isGlobalAdmin) return { isOrgAdmin: true, loading: false };
+  if (!userId || !organizationId) return { isOrgAdmin: false, loading: false };
+  if (!resolved || resolved.key !== key) return { isOrgAdmin: false, loading: true };
+  return { isOrgAdmin: resolved.isOrgAdmin, loading: false };
+}
+
+/**
+ * Feature 072 — whether the signed-in person can use this organisation's Library: org admins and
+ * organisers of one of its events (not plain members), and platform admins. Asks the database's
+ * own `can_use_org_library` helper, so the page and the rules can't disagree. Not cached: it
+ * changes when someone is made an event organiser. If the check itself fails, the page is shown
+ * and the rules still decide what loads (a failed check never locks out an admin). Display only.
+ */
+export function useLibraryAccess(organizationId: string | null | undefined): { canUseLibrary: boolean; loading: boolean } {
+  const { isGlobalAdmin, user } = useAuth();
+  const userId = user?.id ?? null;
+  const key = `${userId}:${organizationId ?? ''}`;
+  const [resolved, setResolved] = useState<{ key: string; canUse: boolean } | null>(null);
+
+  useEffect(() => {
+    if (isGlobalAdmin || !userId || !organizationId) return;
+    let cancelled = false;
+    supabase.rpc('can_use_org_library', { org_id: organizationId }).then(({ data, error }) => {
+      if (!cancelled) setResolved({ key, canUse: error ? true : data === true });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isGlobalAdmin, userId, organizationId, key]);
+
+  if (isGlobalAdmin) return { canUseLibrary: true, loading: false };
+  if (!userId || !organizationId) return { canUseLibrary: false, loading: false };
+  if (!resolved || resolved.key !== key) return { canUseLibrary: false, loading: true };
+  return { canUseLibrary: resolved.canUse, loading: false };
 }

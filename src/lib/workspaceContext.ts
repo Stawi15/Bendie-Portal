@@ -60,3 +60,8 @@ export function roleLabel({
     return EVENT_ROLE_LABEL[eventRole as EventMemberRole];
   return 'Organisation member';
 }
+
+/** Feature 072 — owner and admin are the organisation admin roles (matches `is_organization_admin`). */
+export function isOrgAdminRole(role: string | null | undefined): boolean {
+  return role === 'owner' || role === 'admin';
+}

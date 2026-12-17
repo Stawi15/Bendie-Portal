@@ -322,6 +322,7 @@ export function HeaderActions({ m, search }: { m: HeaderModel; /** Feature 048d:
     setMenuOpen,
     setMobileSearchOpen,
     setNotifOpen,
+    showActivity,
     unreadCount,
   } = m;
   return (
@@ -433,6 +434,8 @@ export function HeaderActions({ m, search }: { m: HeaderModel; /** Feature 048d:
           )}
         </div>
         )}
+        {/* Feature 072: recent organisation activity is for org admins and platform admins only. */}
+        {showActivity && (
         <div className="relative">
           <button
             onClick={() => {
@@ -497,6 +500,7 @@ export function HeaderActions({ m, search }: { m: HeaderModel; /** Feature 048d:
             </>
           )}
         </div>
+        )}
         <Link
           href="/portal/settings"
           aria-label="Organisation settings"

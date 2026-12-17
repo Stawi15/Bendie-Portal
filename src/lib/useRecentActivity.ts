@@ -34,7 +34,8 @@ function describe(tableName: string, action: string, diff: RawDiff): string {
 
 const LAST_SEEN_PREFIX = 'bendie_activity_last_seen_';
 
-export function useRecentActivity(organizationId: string | null, orgLoading: boolean) {
+/** Feature 072: `enabled` is false for anyone who isn't an org admin (or still loading) — no read, nothing shown. */
+export function useRecentActivity(organizationId: string | null, orgLoading: boolean, enabled = true) {
   const [entries, setEntries] = useState<ActivityEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -42,7 +43,7 @@ export function useRecentActivity(organizationId: string | null, orgLoading: boo
   const lastSeenKey = organizationId ? `${LAST_SEEN_PREFIX}${organizationId}` : null;
 
   const fetchEntries = useCallback(async () => {
-    if (!organizationId) return;
+    if (!organizationId || !enabled) return;
     setLoading(true);
 
     const { data, error } = await supabase
@@ -88,12 +89,18 @@ export function useRecentActivity(organizationId: string | null, orgLoading: boo
     }
 
     setLoading(false);
-  }, [organizationId, lastSeenKey]);
+  }, [organizationId, lastSeenKey, enabled]);
 
   useEffect(() => {
     if (orgLoading) return;
+    if (!enabled) {
+      setEntries([]);
+      setUnreadCount(0);
+      setLoading(false);
+      return;
+    }
     fetchEntries();
-  }, [orgLoading, fetchEntries]);
+  }, [orgLoading, enabled, fetchEntries]);
 
   const markAllRead = useCallback(() => {
     if (!lastSeenKey) return;

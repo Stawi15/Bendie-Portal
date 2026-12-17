@@ -17,6 +17,15 @@ Dated entries, newest first. Each entry lists exactly what changed in the backen
 means for the portal. Superseded guidance in the numbered sections below is updated in place;
 this section is the running "what's new since you last synced the portal" log.
 
+### 2026-12-17 — Feature 072: Library, Activity and Teams access (Portal migration `zz_org_library_activity_access.sql`)
+
+- **New helpers** (SQL, STABLE, SECURITY DEFINER, `search_path public`): `is_organization_staff(org_id)` — the caller is an `organization_members` owner/admin/member of the org; `can_use_org_library(org_id)` — org admin (owner/admin; plain members are not Library users), **or** `host`/`organizer`/`admin` in `event_members` of a non-binned (`deleted_at is null`) event of that org.
+- **`organization_assets`** (§11): read and insert for `can_use_org_library` (insert only as yourself, `storage_path` inside the org's folder); delete for org admins (`is_organization_admin`). Existing platform-admin policies unchanged.
+- **`storage.objects`, bucket `org-assets`**: `org_assets_public_read` removed; list/read for platform admins and `can_use_org_library` of the folder's org; upload for the same into `{orgId}/…`; delete for org admins. The bucket stays public, so image links keep working for attendees.
+- **`organization_audit_log`**: read for org admins; direct inserts only by platform admins (`org_audit_log_insert_platform_admin`, used by the product switch). "System can insert organization audit log entries" (insert for anyone) removed. The SECURITY DEFINER triggers still write the automatic history.
+- **`teams` / `team_members`**: read limited to organisation staff (`teams_select_org_staff`, `team_members_select_org_staff`), replacing `teams_select_org_member` / `team_members_select_org_member`, which included attendees. Writes unchanged.
+- Policy names, the before/after sets, the pre-check and the rollback: `specs/072-library-activity-access/contracts/access-rules.md`. Production: runbook migration 6.
+
 ### 2026-11-19 — Feature 028: `content_reports` moderation (no Portal migration)
 
 - **`content_reports`** (Bendie, live): `id, reporter_id → profiles ON DELETE CASCADE, content_type ∈ {post, message, profile}, content_id, reason ∈ {spam, harassment, inappropriate, impersonation, other}, details, status ∈ {pending, reviewed, dismissed, actioned}, created_at`. App users can only insert. The Portal reads and writes it **only with the service role**, from `src/lib/moderation.ts`, behind `requirePlatformAdmin()`.
@@ -641,7 +650,7 @@ their own. Confirmed no app code writes to this table (read-only in `domains/age
 tightening it to event host/organizer-only, matching its role as a portal-only "Agenda editor"
 field per §4's own description.
 
-**Flagging, not changed — confirm with your team:** `organization_assets`, `team_members`, and
+**Resolved by Feature 072 (2026-12-17); kept for history — originally flagged, not changed:** `organization_assets`, `team_members`, and
 `teams` (§11) are writable **only** by `portal_is_global_admin()` — no event- or
 organization-scoped alternative exists for any of the three. Unlike the 4 tables above, this
 looked like it could be intentional (organization/team management is a higher-trust tier than
@@ -1500,9 +1509,9 @@ entry above; nothing here is new, it was just missing from git until 2026-08-13.
 | `organization_members`                               | `organization_id`, `user_id`, `role` (`owner`/`admin`/`member`/`attendee`/`facilitator`/`staff`)                                              | org-level roles                                                                                                                                                                                             |
 | `event_members`                                      | `event_id`, `user_id`, `organization_id`, `role` (`host`/`organizer`/`admin`/`attendee`/`facilitator`/`staff`/`speaker`), `onboarding_status` | **portal access control**: only `host`/`organizer`/`admin` should reach the editor (already the pattern used in `domains/admin/presentation/screens/admin-event-codes.tsx`'s `canManageCurrentEvent` check) |
 | `event_user_access_codes`                            | `code_hash`, `code_last4`, `expires_at`, `used_at`, `is_active`, `attempt_count`                                                              | issued per-user via RPC `issue_event_access_code`; an "Admin Event Codes" screen already exists — reuse/extend rather than rebuild                                                                          |
-| `teams` / `team_members`                             | `organization_id`, `name`; `team_id`+`user_id`                                                                                                | groups org members for faster event assignment — already portal-managed                                                                                                                                     |
-| `organization_assets`                                | `organization_id`, `name`, `url`, `storage_path`                                                                                              | the org-level asset library backing the `org-assets` storage bucket — already portal-managed                                                                                                                |
-| `organization_audit_log` / `event_content_audit_log` | `organization_id`/`event_id`, `table_name`, `action`, `diff`, `actor_user_id`                                                                 | automatic change history via triggers on most of the tables in this doc — read-only, already portal-managed                                                                                                 |
+| `teams` / `team_members`                             | `organization_id`, `name`; `team_id`+`user_id`                                                                                                | groups org members for faster event assignment; read by organisation staff only (072) — already portal-managed                                                                                                                                     |
+| `organization_assets`                                | `organization_id`, `name`, `url`, `storage_path`                                                                                              | the org-level asset library backing the `org-assets` storage bucket — org admins and event organisers list/upload, org admins delete (072); already portal-managed                                                                                                                |
+| `organization_audit_log` / `event_content_audit_log` | `organization_id`/`event_id`, `table_name`, `action`, `diff`, `actor_user_id`                                                                 | automatic change history via triggers on most of the tables in this doc — read-only, already portal-managed; `organization_audit_log` is read by org admins only (072)                                                                                                 |
 
 `portal_is_global_admin()` is the SQL function gating admin-bypass RLS across nearly every table
 in this document — if your portal authenticates as a "global admin" role, it rides this bypass

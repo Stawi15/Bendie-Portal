@@ -230,10 +230,12 @@ function CommandPalette({ m, eventSource, recent, remember, onClose }: { m: Head
   const tours = useTours();
   const base = useMemo<PaletteItem[]>(() => {
     const events: PaletteItem[] = m.events.map((e) => ({ id: `event-go:${e.id}`, group: 'Events', label: e.name, hint: e.location ?? undefined, icon: 'event', action: 'go-event', eventId: e.id }));
+    // Feature 072: Activity only for org admins and platform admins; Library only for org admins and event organisers.
+    const hideOrgOnly = (it: PaletteItem) => (m.showActivity || it.href !== '/portal/activity-log') && (m.showLibrary || it.href !== '/portal/assets');
     return [
-      ...(query.trim() ? [] : recentItems(recent)),
+      ...(query.trim() ? [] : recentItems(recent).filter(hideOrgOnly)),
       ...(eventSource ? eventDestinations(eventSource) : []),
-      ...ORG_DESTINATIONS,
+      ...ORG_DESTINATIONS.filter(hideOrgOnly),
       ...(m.isGlobalAdmin ? PLATFORM_DESTINATIONS : []),
       ...(eventSource ? eventActions(eventSource) : []),
       ...(m.canCreateEvent ? [{ id: 'action:new-event', group: 'Actions' as const, label: 'New event', icon: 'add', action: 'create-event' as const }] : []),
@@ -241,7 +243,7 @@ function CommandPalette({ m, eventSource, recent, remember, onClose }: { m: Head
       ...(tours ? tourItems(tours.available) : []),
       SHORTCUTS_ITEM,
     ];
-  }, [m.events, m.canCreateEvent, m.isGlobalAdmin, eventSource, recent, query, tours]);
+  }, [m.events, m.canCreateEvent, m.isGlobalAdmin, m.showActivity, m.showLibrary, eventSource, recent, query, tours]);
 
   const items = useMemo(() => {
     const ranked = rankItems(base, query);

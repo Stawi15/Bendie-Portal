@@ -63,7 +63,8 @@ export function OrgSidebar() {
         aria-label="Organisation"
         className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar p-3 space-y-0.5"
       >
-        {ITEMS.map((item) => (
+        {/* Feature 072: Activity only for org admins (m.showActivity); Library only for org admins and event organisers (m.showLibrary). */}
+        {ITEMS.filter((item) => (m.showActivity || item.href !== '/portal/activity-log') && (m.showLibrary || item.href !== '/portal/assets')).map((item) => (
           <div key={item.href} className="space-y-0.5">
             <NavLink item={item} active={isOrgNavActive(pathname, item.href) || !!item.also?.some((h) => isOrgNavActive(pathname, h))} />
             {item.children?.map((child) => (

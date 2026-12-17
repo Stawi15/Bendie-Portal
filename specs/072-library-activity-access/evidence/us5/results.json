@@ -1,0 +1,13 @@
+{
+  "admin_created_team_listed": true,
+  "admin_added_member": true,
+  "org_staff_sees_team": true,
+  "org_staff_manage_buttons": 0,
+  "org_staff_error": false,
+  "event_organiser_attendee_sees_team": false,
+  "event_organiser_attendee_manage_buttons": 0,
+  "event_organiser_attendee_error": false,
+  "admin_deleted_team": true,
+  "activity_mentions_test_team": 2,
+  "console_errors": []
+}

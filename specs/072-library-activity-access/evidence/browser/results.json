@@ -1,0 +1,55 @@
+{
+  "org_admin": {
+    "sidebar_activity": 1,
+    "header_bell": 1,
+    "palette_activity_option": 1,
+    "library_stawi_note": false,
+    "library_upload_button": 1,
+    "library_no_organisation_screen": false,
+    "library_zz072_images": 1,
+    "library_delete_buttons": 1,
+    "activity_admin_note": false,
+    "activity_audit_log_requests": 2,
+    "activity_mentions_zz072": 9,
+    "picker_news_pick": {
+      "images_listed": 1,
+      "picked": true,
+      "uploaded": false
+    },
+    "console_errors": []
+  },
+  "org_staff": {
+    "sidebar_activity": 0,
+    "header_bell": 0,
+    "palette_activity_option": 0,
+    "library_stawi_note": false,
+    "library_upload_button": 1,
+    "library_no_organisation_screen": false,
+    "library_zz072_images": 2,
+    "library_delete_buttons": 0,
+    "activity_admin_note": true,
+    "activity_audit_log_requests": 0,
+    "activity_mentions_zz072": 0,
+    "teams_page_error": false,
+    "console_errors": []
+  },
+  "event_organiser": {
+    "sidebar_activity": 0,
+    "header_bell": 0,
+    "palette_activity_option": 0,
+    "library_stawi_note": false,
+    "library_upload_button": 0,
+    "library_no_organisation_screen": true,
+    "library_zz072_images": 0,
+    "library_delete_buttons": 0,
+    "activity_admin_note": false,
+    "activity_audit_log_requests": 0,
+    "activity_mentions_zz072": 0,
+    "console_errors": []
+  },
+  "cleanup": {
+    "deleted_via_app": 2,
+    "zz072_left_in_library": 0,
+    "activity_lines_mentioning_zz072": 12
+  }
+}

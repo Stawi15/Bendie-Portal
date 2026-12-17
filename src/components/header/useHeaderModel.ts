@@ -12,6 +12,7 @@ import { PRODUCT_PRESENTATION, NEUTRAL_PRESENTATION } from '@/lib/productPresent
 import { useProductEntitlement } from '@/contexts/AvailableProductsContext';
 import { useOrgEvents } from '@/lib/useOrgEvents';
 import { useRecentActivity } from '@/lib/useRecentActivity';
+import { useLibraryAccess, useOrgAdmin } from '@/lib/useWorkspaceRole';
 import { isProductAvailableForEvent } from '@/lib/eventAuth';
 import {
   resolveProductSwitchDestination,
@@ -45,12 +46,18 @@ export function useHeaderModel() {
     loading: orgLoading,
   } = useOrganization();
   const { events } = useOrgEvents(organizationId, orgLoading);
+  // Feature 072: organisation Activity is for org admins and platform admins only. The one
+  // decision point for the header bell, the sidebar item and ⌘K (false while the role loads).
+  const { isOrgAdmin: showActivity } = useOrgAdmin(organizationId);
+  // Feature 072 (narrowed): the Library is for org admins and event organisers; hidden for others
+  // in the sidebar and ⌘K (also while the check runs).
+  const { canUseLibrary: showLibrary } = useLibraryAccess(organizationId);
   const {
     entries: activityEntries,
     loading: activityLoading,
     unreadCount,
     markAllRead,
-  } = useRecentActivity(organizationId, orgLoading);
+  } = useRecentActivity(organizationId, orgLoading, showActivity);
   const { product: currentProduct } = useProduct();
   // /code-review findings F3/F4: reads the ONE shared entitlement load
   // (AvailableProductsProvider) instead of independently re-fetching
@@ -188,6 +195,8 @@ export function useHeaderModel() {
     handleProductSwitch,
     isGlobalAdmin,
     isProductPaused,
+    showActivity,
+    showLibrary,
     markAllRead,
     menuOpen,
     mobileSearchOpen,
