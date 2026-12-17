@@ -3,8 +3,7 @@
 import { useMemo, useState } from 'react';
 import { DataTable } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
-import type { PlannerAssignmentClient, PlannerGroundTransportMovement, PlannerGroundTransportVehicle } from '@/components/portal/PlannerGroundTransportList';
-import { canDropOn, matchesMovement, occupancyTone, passengerMatches } from '@/lib/planner/transport';
+import { canDropOn, matchesMovement, occupancyTone, passengerMatches, type PlannerAssignmentClient, type PlannerGroundTransportMovement, type PlannerGroundTransportVehicle } from '@/lib/planner/transport';
 
 /*
  * Feature 045 — Ground transport as a board (Studio 2.0; doc 19 J5). Each movement is a
@@ -12,7 +11,7 @@ import { canDropOn, matchesMovement, occupancyTone, passengerMatches } from '@/l
  * drag a chip onto another vehicle of the same movement (the same move endpoint as the
  * Move form; the server enforces capacity). The keyboard and screen-reader way stays
  * today's: each chip has Move… (the Move form, in the side panel) and Unassign. Same props
- * as today's PlannerGroundTransportList, plus `onMoveTo` for drops.
+ * as the old PlannerGroundTransportList, plus `onMoveTo` for drops.
  */
 
 type Props = {

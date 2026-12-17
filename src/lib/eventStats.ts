@@ -12,15 +12,6 @@ export type EventStats = {
   checksTotal: number;
 };
 
-/**
- * Plain-language list of what the organisation-level "setup basics" figure checks.
- * Deliberately NOT the event Dashboard's Required/Recommended/Optional readiness
- * (that needs per-event module choices and attendee counts this batched list read
- * doesn't have) — shown as a tooltip so the two are never confused.
- */
-export const SETUP_BASICS_DESCRIPTION =
-  'Setup basics: description, location, hero image, theme colour, and at least one speaker, agenda session, emergency contact and FAQ. Open the event for its full readiness.';
-
 const PROGRESS_RELATED_TABLES = ['facilitators', 'agenda_sessions', 'emergency_contacts', 'faqs'] as const;
 
 async function batchCountByEventId(table: string, eventIds: string[]): Promise<Record<string, number>> {

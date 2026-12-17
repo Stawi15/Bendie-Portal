@@ -26,7 +26,6 @@ import { knownErrorMessage } from '@/lib/userFacingError';
 import { DismissibleTip } from '@/components/portal/DismissibleTip';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { OrganizationContext } from '@/contexts/OrganizationContext';
-import { useShell } from '@/components/shell/ShellContext';
 import { documentReadError, readDocument, useDocumentImportAvailable, type DocumentReadResult } from '@/lib/ai/useDocumentImport';
 import { readBrief } from '@/lib/ai/briefStore';
 
@@ -185,10 +184,9 @@ export function CsvImportModal<T>({
   const [importMode, setImportMode] = useState<ImportMode>('add');
   const [replaceOutcome, setReplaceOutcome] = useState<ReplaceOutcome>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  // Feature 055 — "Read a document" (Studio 2.0 with the organisation's Copilot on).
-  const { shell } = useShell();
+  // Feature 055 — "Read a document" (when the organisation's Copilot is on).
   const organizationId = useContext(OrganizationContext)?.organizationId ?? null;
-  const documentAvailable = useDocumentImportAvailable(organizationId, open && shell === 'v2');
+  const documentAvailable = useDocumentImportAvailable(organizationId, open);
   const [docFile, setDocFile] = useState<File | null>(null);
   const [docText, setDocText] = useState('');
   const [docReading, setDocReading] = useState(false);

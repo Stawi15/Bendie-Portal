@@ -6,7 +6,28 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ---
 
-## Feature 070 — Copilot fallback hardening against attachment attacks 🔶 Built and verified (2026-12-16) — review pending
+## Feature 071 — Retire the old layout: one Bendie Studio 🔶 Built and verified (2026-12-17) — review pending
+
+Spec/plan/tasks: `specs/071-retire-old-layout/`. Branch `071-retire-old-layout` (from `redesign` fa48e3f). No migration.
+
+- **Why:** the team approved Studio 2.0 and no one was using the old layout, so keeping two layouts only cost upkeep.
+- **Step 1 (one layout):**
+  - every signed-in person in every organisation gets Bendie Studio;
+  - the `studio_shell` cookie, `?shell=` and the account-menu toggle are gone;
+  - the per-organisation Studio 2.0 switch is gone everywhere: access rules, invitation, Organisations column, organisation card, Settings row;
+  - user-facing text no longer mentions another layout or "2.0" ("Welcome to Bendie Studio" / "Take the tour");
+  - Sentry drops the `studio_layout` tag;
+  - `/portal` is `force-dynamic`.
+- **Step 2 (delete v1):** the old event workspace, 15 old page versions, the old header and side nav, the old organisation Home, the old Planner lists and team-access panel, and the v1 branches in pages and shared components. 38 files deleted; the branch removes about 8,550 lines of code.
+- **Behaviour kept:** the Studio 2.0 behaviour wherever the layouts differed (research R8). Organisations with the Copilot on but the Studio 2.0 switch off now see the Copilot.
+- **Checks:** tsc, vitest 502/502 (509 minus the 7 tests of the two deleted helper modules), build (54 `/portal` routes dynamic). Walk-throughs on TEST as platform admin, org admin and member with the old cookie: step 1 matches before, step 2 matches step 1 on 238 of 240 pages (the 2 differences are load timing). Evidence in `specs/071-retire-old-layout/evidence/`.
+- **Docs:** production runbook drops `studio2_organization_pilot.sql` (5 migrations, renumbered "(was N)"); session guide times each task once against the v1 baselines; walk-through and seed tools no longer use the cookie or the switch.
+- **Left as is:** the TEST `organization_studio2` table and its migration file; `baseline.py` (v1 history); "Studio 2.0" in code comments and specs as design history; `useEventWorkspace` fields that only the old workspace used.
+- **Pending:** /review, /speckit-converge, then commit and merge when asked.
+
+---
+
+## Feature 070 — Copilot fallback hardening against attachment attacks ✅ Merged into redesign 2026-12-16 (fa48e3f)
 
 Spec/plan/tasks: `specs/070-fallback-hardening/`. Branch `070-fallback-hardening` (from `redesign` 2f2eb34). No migration.
 
@@ -25,7 +46,7 @@ Spec/plan/tasks: `specs/070-fallback-hardening/`. Branch `070-fallback-hardening
   - Gemini adversarial run 3 passes the same way;
   - no regressions: analysis passes, default tool choice 11/11, sorter 89.8% then ≥ 90% and 93.2% on two reruns (067c: 91.5%);
   - Groq stops on a 413 from the oversized tool-data case it has had since 067c (not blocking).
-- **Pending:** /review, then commit and merge when asked.
+- **Done:** reviewed, committed (fe36e24) and merged into redesign (fa48e3f), 2026-12-16.
 
 ---
 

@@ -70,24 +70,6 @@ export const EVENT_SECTIONS: EventSectionMeta[] = [
   { key: 'planner-production', label: 'Production', desc: 'Run-of-show: what needs to happen, and when, in each session', icon: 'theaters', badgeBg: 'bg-orange-50', badgeFg: 'text-orange-600', product: 'planner', group: 'Production', area: 'programme' },
 ];
 
-/**
- * Feature 016 (navigation hierarchy pass) — one short line per event AREA
- * (`EventSectionMeta.group`), shown above the area's page steps. Display only.
- */
-export const EVENT_GROUP_DESCRIPTIONS: Record<string, string> = {
-  Overview: 'Your event at a glance.',
-  'Event Setup': 'The basics, branding and wording of your event app.',
-  Programme: 'What happens at your event — sessions, speakers and experiences.',
-  Attendees: 'Who is coming, how they get in, and their travel and networking.',
-  Content: 'Information attendees read in the app.',
-  Media: 'Photos and files for attendees.',
-  Operations: 'Safety, engagement and admin tools for running the event.',
-  Participants: 'The people you manage travel and logistics for.',
-  Planning: 'Tasks, suppliers and sourcing for your event team.',
-  Logistics: 'Flights, hotels and ground transport.',
-  Production: 'Run-of-show for each session.',
-};
-
 /** The hub area — not a setup step, so it's excluded from the numbered journey and Previous/Next sequence. */
 export const OVERVIEW_GROUP = 'Overview';
 

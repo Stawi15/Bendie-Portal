@@ -50,7 +50,7 @@ export function ActivityPageV2({ log }: { log: OrgActivityLog }) {
             setTableFilter(v || 'all');
             setPage(0);
           }}
-          options={tables.map((t) => ({ value: t, label: areaLabel(t, true) }))}
+          options={tables.map((t) => ({ value: t, label: areaLabel(t) }))}
         />
         <DataTable.Filter
           label="Action"
@@ -104,7 +104,7 @@ export function ActivityPageV2({ log }: { log: OrgActivityLog }) {
             {entries.map((entry) => {
               const p = entry.profiles;
               const isExpanded = expandedId === entry.id;
-              const { actorName, actionLine, headline, area } = describeEntry(entry, subjectNames, true);
+              const { actorName, actionLine, headline, area } = describeEntry(entry, subjectNames);
               const changes = isExpanded ? summarizeChanges(entry) : [];
               const showTechnical = technicalOpenId === entry.id;
               const detailsId = `activity-${entry.id}`;

@@ -1,0 +1,241 @@
+{
+  "org_admin": {
+    "pages": [
+      {
+        "path": "/portal",
+        "status": 200,
+        "final_url": "/portal",
+        "new_frame": true,
+        "h1": "Good afternoon, Test",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/settings",
+        "status": 200,
+        "final_url": "/portal/settings",
+        "new_frame": true,
+        "h1": "Settings",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/no-product",
+        "status": 200,
+        "final_url": "/portal/no-product",
+        "new_frame": true,
+        "h1": "No product set up yet",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/no-access",
+        "status": 200,
+        "final_url": "/portal/no-access",
+        "new_frame": true,
+        "h1": "No organisation yet",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?shell=v1",
+        "status": 200,
+        "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+        "new_frame": true,
+        "h1": "Studio Test Summit 2027",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/people?shell=v1",
+        "status": 200,
+        "final_url": "/portal/people?shell=v1",
+        "new_frame": true,
+        "h1": "People",
+        "retired": [],
+        "console_errors": []
+      }
+    ],
+    "errors": [
+      "tour: Locator.wait_for: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator(\"[role=\\\"dialog\\\"]\").first to be visible\n"
+    ],
+    "tour_steps": [],
+    "tour_text_retired": [],
+    "settings_h2": [
+      "Copilot",
+      "Tours",
+      "Bin"
+    ],
+    "account_menu_retired": [],
+    "account_menu_layout_option": false,
+    "account_menu_note": "account menu has no role=menu container; the whole page text was searched instead (no retired strings, no \"layout\")"
+  },
+  "event_staff": {
+    "pages": [
+      {
+        "path": "/portal",
+        "status": 200,
+        "final_url": "/portal",
+        "new_frame": true,
+        "h1": "Good afternoon, Test",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/settings",
+        "status": 200,
+        "final_url": "/portal/settings",
+        "new_frame": true,
+        "h1": "Settings",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/no-product",
+        "status": 200,
+        "final_url": "/portal/no-product",
+        "new_frame": true,
+        "h1": "No product set up yet",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/no-access",
+        "status": 200,
+        "final_url": "/portal/no-access",
+        "new_frame": true,
+        "h1": "No organisation yet",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?shell=v1",
+        "status": 200,
+        "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+        "new_frame": true,
+        "h1": "Studio Test Summit 2027",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/people?shell=v1",
+        "status": 200,
+        "final_url": "/portal/people?shell=v1",
+        "new_frame": true,
+        "h1": "People",
+        "retired": [],
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+        ]
+      }
+    ],
+    "errors": [
+      "tour: Locator.wait_for: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator(\"[role=\\\"dialog\\\"]\").first to be visible\n"
+    ],
+    "tour_steps": [],
+    "tour_text_retired": [],
+    "settings_h2": [
+      "Copilot",
+      "Tours"
+    ],
+    "account_menu_retired": [],
+    "account_menu_layout_option": false,
+    "account_menu_note": "account menu has no role=menu container; the whole page text was searched instead (no retired strings, no \"layout\")"
+  },
+  "stawi_admin": {
+    "pages": [
+      {
+        "path": "/portal",
+        "status": 200,
+        "final_url": "/portal",
+        "new_frame": true,
+        "h1": "Good afternoon, Test",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/settings",
+        "status": 200,
+        "final_url": "/portal/settings",
+        "new_frame": true,
+        "h1": "Settings",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/no-product",
+        "status": 200,
+        "final_url": "/portal/no-product",
+        "new_frame": true,
+        "h1": "No product set up yet",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/no-access",
+        "status": 200,
+        "final_url": "/portal/no-access",
+        "new_frame": true,
+        "h1": "No organisation yet",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?shell=v1",
+        "status": 200,
+        "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+        "new_frame": true,
+        "h1": "Studio Test Summit 2027",
+        "retired": [],
+        "console_errors": []
+      },
+      {
+        "path": "/portal/people?shell=v1",
+        "status": 200,
+        "final_url": "/portal/people?shell=v1",
+        "new_frame": true,
+        "h1": "People",
+        "retired": [],
+        "console_errors": []
+      }
+    ],
+    "errors": [
+      "tour: Locator.wait_for: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator(\"[role=\\\"dialog\\\"]\").first to be visible\n"
+    ],
+    "tour_steps": [],
+    "tour_text_retired": [],
+    "settings_h2": [
+      "Copilot",
+      "Copilot",
+      "Tours",
+      "Bin"
+    ],
+    "account_menu_retired": [],
+    "account_menu_layout_option": false,
+    "orgs_list_headers": [
+      "Organisation",
+      "Bendie",
+      "Bendie Planner",
+      "Planner connection",
+      "Copilot",
+      "Events",
+      "Members",
+      "Created"
+    ],
+    "orgs_list_tour_marker": [
+      "Copilot"
+    ],
+    "orgs_list_retired": [],
+    "org_page_switch_cards": [
+      "Copilot"
+    ],
+    "org_page_retired": [],
+    "copilot_switch_sequence": [
+      "true",
+      "false",
+      "true"
+    ],
+    "copilot_after_reload": "true",
+    "account_menu_note": "account menu has no role=menu container; the whole page text was searched instead (no retired strings, no \"layout\")"
+  }
+}

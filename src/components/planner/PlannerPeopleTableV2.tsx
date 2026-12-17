@@ -8,13 +8,12 @@ import { CellControls, FilterTabs, useRecordAddress } from '@/components/planner
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable';
 import { StatusBadge } from '@/components/data/StatusBadge';
 import type { PlannerParticipantClient } from '@/components/portal/PlannerPeopleModal';
-import type { ParticipantLogisticsInfo } from '@/components/portal/PlannerPeopleList';
-import { participantTravelGaps, matchesParticipant, type ParticipantFilter } from '@/lib/planner/participants';
+import { participantTravelGaps, matchesParticipant, type ParticipantFilter, type ParticipantLogisticsInfo } from '@/lib/planner/participants';
 
 /*
  * Feature 044a — Participants in the Studio 2.0 table: sortable, searchable, filterable
  * by travel gaps, a list on phones, the open participant highlighted. Same props and
- * actions as `PlannerPeopleList` (the page owns loading and saving); a row opens today's
+ * actions as the old `PlannerPeopleList` (the page owns loading and saving); a row opens today's
  * participant editor, which Studio 2.0 shows in the side panel (043).
  */
 

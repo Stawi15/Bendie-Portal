@@ -114,30 +114,20 @@ type PlannerProductionCapabilityState =
  * Feature 030 — the event workspace's logic, moved VERBATIM from
  * `src/app/portal/events/[eventId]/layout.tsx` (no behaviour change): workspace
  * access, product availability, the six Planner capability states,
- * `isSectionAvailable`, redirects, the journey and Manage modules. It is the
- * single place these are decided (constitution v2.0.0, Principle II); both the
- * current layout (EventWorkspaceV1) and the Studio 2.0 shell (EventWorkspaceV2)
- * render from its return value. Never re-implement availability elsewhere.
+ * `isSectionAvailable`, redirects and the journey. It is the single place these
+ * are decided (constitution v2.0.0, Principle II); the event workspace
+ * (EventWorkspaceV2) renders from its return value. Never re-implement
+ * availability elsewhere. (071 removed the old layout's workspace and the state
+ * only it used: the group steps, tab scrolling and Manage modules.)
  */
 export function useEventWorkspace() {
   const { eventId } = useParams<{ eventId: string }>();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { currentEvent, loading, canAccessWorkspace, workspaceAccessChecked, setCurrentEvent, clearCurrentEvent, patchCurrentEvent } = useEvent();
-  // Feature 016 — "Manage modules" (display preference only; see ManageModulesModal).
-  const [manageModulesOpen, setManageModulesOpen] = useState(false);
+  const { currentEvent, loading, canAccessWorkspace, workspaceAccessChecked, setCurrentEvent, clearCurrentEvent } = useEvent();
   const { organizationId } = useOrganization();
   const { isGlobalAdmin } = useAuth();
-  // Navigation pass (016 continuation 3) — §19: the group-pill row needs the
-  // same horizontal-scroll affordance as the child-tab row on narrow
-  // screens, not just an overflow that silently runs off-screen. A second,
-  // independent ref/state pair (matching this file's established
-  // "duplicate rather than generalize across sibling UI" convention) rather
-  // than parameterizing the existing tab-scroll logic.
-  const groupNavRef = useRef<HTMLDivElement>(null);
-  const [canScrollGroupLeft, setCanScrollGroupLeft] = useState(false);
-  const [canScrollGroupRight, setCanScrollGroupRight] = useState(false);
   // Which products (per EVENT_SECTIONS' classification) are actually available for
   // this event -- Feature 003: navigation filtering is UX, this is the same data
   // source direct-route access below is gated on, never route names or nav state.
@@ -429,18 +419,6 @@ export function useEventWorkspace() {
     return groups.sort((a, b) => rank(a) - rank(b));
   }, [visibleSections]);
 
-  // Navigation pass (016 continuation 3) — confirmed bug fix: the group pill
-  // used to be independent React state, so clicking "Logistics" changed
-  // which child tabs were LISTED without navigating anywhere — the page
-  // content stayed on whatever section was previously routed to. Per the
-  // brief's §9 ("prefer route-derived state over duplicated React state"),
-  // there is no `selectedGroup` state at all anymore: the active group is
-  // purely derived from the current route (`activeSection`), so it can never
-  // disagree with what's actually on screen, and it automatically follows
-  // deep links and browser Back/Forward for free (both just change
-  // `pathname`, which `activeSection` already reacts to).
-  const currentGroupKey = activeSection?.group ?? groupedVisibleSections[0]?.group;
-
   // Feature 005 — deterministic Planner-only default landing, generalized by
   // Feature 006 into the full Both-event and mismatched-origin contract
   // (FR-035-FR-039). Two independent rules, keyed on the same
@@ -584,34 +562,6 @@ export function useEventWorkspace() {
       });
   }, [organizationId, router]);
 
-
-  const updateGroupScrollState = useCallback(() => {
-    const el = groupNavRef.current;
-    if (!el) return;
-    setCanScrollGroupLeft(el.scrollLeft > 4);
-    setCanScrollGroupRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  }, []);
-
-  useEffect(() => {
-    updateGroupScrollState();
-    const el = groupNavRef.current;
-    if (!el) return;
-    el.addEventListener('scroll', updateGroupScrollState);
-    window.addEventListener('resize', updateGroupScrollState);
-    return () => {
-      el.removeEventListener('scroll', updateGroupScrollState);
-      window.removeEventListener('resize', updateGroupScrollState);
-    };
-  }, [updateGroupScrollState, groupedVisibleSections]);
-
-  // Keep the active tab visible when navigating directly to one that's
-  // scrolled out of view (e.g. deep-linking to a tab near the end).
-  useEffect(() => {
-    groupNavRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-  }, [pathname]);
-
-  const scrollGroups = (amount: number) => groupNavRef.current?.scrollBy({ left: amount, behavior: 'smooth' });
-
   // Feature 016 (navigation hierarchy pass) — ONE canonical journey, derived
   // from the same `groupedVisibleSections` the area row and the area stepper
   // render, so top nav, numbered steps and Previous/Next can never disagree.
@@ -640,12 +590,6 @@ export function useEventWorkspace() {
         ? journey[journeyIndex + 1]
         : null;
 
-  const currentGroup = groupedVisibleSections.find((g) => g.group === currentGroupKey);
-  const groupSteps = currentGroup?.sections ?? [];
-  const groupStepIndex = groupSteps.findIndex((s) => s.key === activeSectionKey);
-  // Numbered steps only where they mean something: a non-Overview area with 2+ visible pages.
-  const isSteppedGroup = !!currentGroup && currentGroup.group !== OVERVIEW_GROUP && groupSteps.length > 1 && groupStepIndex >= 0;
-
   // Same product-signal rule the area links use (corrective fix, Participants
   // investigation): single-product pages carry their own product, 'shared' ones
   // inherit the current context — so crossing Bendie → Planner via Next never
@@ -663,27 +607,6 @@ export function useEventWorkspace() {
   // and not when the area and page share a name ("Participants").
   const journeyLabel = (section: EventSectionMeta) =>
     section.group !== activeSection?.group && section.group !== section.label ? `${section.group} — ${section.label}` : section.label;
-
-  // Feature 016 (product environment identity): which product's accent an AREA wears.
-  // Single-product areas wear their own product; mixed (Overview) and shared-only
-  // areas follow the CURRENT view context (the route's product signal) — so on a
-  // Both event, Planner Overview reads orange in Planner context, not blue.
-  const areaProductFor = (sections: EventSectionMeta[]): ProductKey => {
-    const mixedOrShared = sections.some((s) => s.product !== sections[0].product) || sections[0].product === 'shared';
-    if (mixedOrShared) return effectiveTabProduct ?? (activeSection?.product === 'planner' ? 'planner' : 'bendie');
-    return sections[0].product === 'planner' ? 'planner' : 'bendie';
-  };
-
-  // Area link target — unchanged logic from the previous pill row (Participants
-  // corrective fix): mixed-product Overview prefers the current product's page;
-  // every single-product area targets its own product.
-  const groupHref = (sections: EventSectionMeta[]) => {
-    const isMixedProductGroup = sections.some((s) => s.product !== sections[0].product);
-    const firstSection = isMixedProductGroup ? (sections.find((s) => s.product === effectiveTabProduct) ?? sections[0]) : sections[0];
-    const targetProduct = isMixedProductGroup ? effectiveTabProduct : firstSection.product !== 'shared' ? firstSection.product : effectiveTabProduct;
-    const basePath = `/portal/events/${eventId}/${firstSection.key}`;
-    return targetProduct ? `${basePath}?product=${targetProduct}` : basePath;
-  };
 
   // --- Authorization state machine (Feature 003 / F-R1 correction) ---
   // A successful `currentEvent` fetch never implies workspace access -- org
@@ -789,39 +712,20 @@ export function useEventWorkspace() {
     activeSection,
     activeSectionKey,
     activeSectionUnavailable,
-    areaProductFor,
-    canScrollGroupLeft,
-    canScrollGroupRight,
     currentEvent,
-    currentGroup,
-    currentGroupKey,
     eventId,
-    groupHref,
-    groupNavRef,
-    groupStepIndex,
-    groupSteps,
     groupedVisibleSections,
-    isSectionAvailable,
-    isSteppedGroup,
-    journey,
     journeyLabel,
     loading,
-    manageModulesOpen,
     moduleProducts,
     navSettled,
     nextStep,
-    organizationId,
-    patchCurrentEvent,
     pausedActiveProduct,
-    plannerCapabilitiesSettled,
     previousStep,
     productAuthPending,
     productAvailability,
     productAvailabilityChecked,
-    router,
-    scrollGroups,
     sectionHref,
-    setManageModulesOpen,
     visibleSections,
     workspaceAuthDenied,
     workspaceAuthPending,

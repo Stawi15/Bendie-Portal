@@ -1,15 +1,8 @@
 'use client';
 
-import { useShell } from '@/components/shell/ShellContext';
-import { SpeakersPageV1 } from '@/components/speakers/SpeakersPageV1';
 import { SpeakersPageV2 } from '@/components/speakers/SpeakersPageV2';
 
-/**
- * Speakers (route stays `facilitators`). Feature 031: a thin switch by layout —
- * the current layout renders SpeakersPageV1 (today's page); the Studio 2.0
- * layout renders SpeakersPageV2 (table + inspector).
- */
+/** Speakers (route stays `facilitators`). Feature 031. The Studio 2.0 page (071 removed the old layout's version). */
 export default function FacilitatorsPage() {
-  const { shell } = useShell();
-  return shell === 'v2' ? <SpeakersPageV2 /> : <SpeakersPageV1 />;
+  return <SpeakersPageV2 />;
 }

@@ -31,7 +31,7 @@ If this skill conflicts with those files, they win. Flag the conflict; don't sil
 
 ## Build checklist (new or changed UI)
 
-1. **Find the existing pattern** in `ui-registry.md` and `src/components/portal/` (`FormModal`, `CsvImportModal`, `EmptyState`, `SaveStatus`, `SectionHeader`, `RowActionsMenu` and so on). Extend it; don't fork it.
+1. **Find the existing pattern** in `ui-registry.md` and `src/components/portal/` (`FormModal`, `CsvImportModal`, `EmptyState`, `SectionHeader`, `RowActionsMenu`, `DataTable`, `RightPanel`, `InspectorFooter` and so on). Extend it; don't fork it.
 2. **Pick the container.** List and table for records, inspector for edit-in-context, modal for short tasks, page for a workspace. See the decision tables in `references/hig-patterns-components.md` (Modality, Sheets, Popovers, Panels, Sidebars, Toolbars, Lists and tables, Search fields).
 3. **Design all states:** loading (skeleton for >1s), empty (what it is + a primary action + an import action where one exists), error (cause + fix + retry), partial, permission-hidden (say why when it matters), and Planner provisioning.
 4. **Forms:** visible labels, inline errors on blur, focus the first error on submit, venue-time dates through `src/lib/eventTimeZone.ts`, an unsaved-changes guard on in-app navigation as well as `beforeunload`.

@@ -26,9 +26,9 @@ export const PRODUCT_LABEL: Record<ProductKey, string> = {
 };
 
 /**
- * Feature 030 — TopHeader's state and derived data, moved VERBATIM so the same
- * controls can render in the current header (TopHeader) and in the Studio 2.0
- * shell (sidebar header + global top bar) without duplicating behaviour.
+ * Feature 030 — the header's state and derived data (first written for the old
+ * layout's TopHeader, which 071 removed), used by the shell's sidebar header and
+ * global top bar.
  */
 export function useHeaderModel() {
   const pathname = usePathname();

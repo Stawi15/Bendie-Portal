@@ -6,7 +6,6 @@ import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import { emailsForUnnamed } from '@/lib/profileContacts';
 import { useAuth } from '@/contexts/AuthContext';
-import { Studio2PilotCard } from '@/components/shell/Studio2Pilot';
 import { CopilotOrgCard } from '@/components/copilot/CopilotOrgCard';
 import { DeleteOrganisationSection } from '@/components/bin/DeleteOrganisationSection';
 import { ProductsCard, type AdminEventItem, type AdminPlannerLink, type AdminProductRow } from '@/components/portal/admin/ProductsCard';
@@ -152,9 +151,8 @@ export default function OrganisationAdminDetailPage() {
         </p>
       </div>
 
-      {/* Feature 049a/054: the Studio 2.0 pilot and Copilot switches. Feature 064: first on the page, so they're found without scrolling. */}
+      {/* Feature 054: the Copilot switch (071 removed the Studio 2.0 pilot switch). Feature 064: first on the page, so it's found without scrolling. */}
       <div data-tour="org-switches" className="mb-4 grid gap-4 lg:grid-cols-2 items-start">
-        <Studio2PilotCard organizationId={org.id} organizationName={org.name} />
         <CopilotOrgCard organizationId={org.id} organizationName={org.name} />
       </div>
 

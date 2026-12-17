@@ -86,7 +86,7 @@ export function CopilotOrgCard({ organizationId, organizationName }: { organizat
         Copilot
       </h2>
       <p className="text-sm text-on-surface-variant mb-3">
-        When on, this organisation’s members can ask the Copilot in Studio 2.0 event pages. It reads and drafts; it never changes anything.
+        When on, this organisation’s members can ask the Copilot in their event pages. It reads and drafts; it never changes anything.
       </p>
       {state.status === 'loading' ? (
         <div className="h-9 rounded-ui-md bg-surface-container-low animate-pulse" aria-busy="true" />

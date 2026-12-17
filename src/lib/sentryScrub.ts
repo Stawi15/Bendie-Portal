@@ -42,9 +42,8 @@ export function scrubBreadcrumb<B extends Obj>(crumb: B): B {
   return scrubDeep(crumb);
 }
 
-/** The layout and organisation tags (049c FR-C2): only the layout name and the organisation's id. */
-export const studioTags = (shell: string, organizationId: string | null | undefined) => ({
-  studio_layout: shell === 'v2' ? 'v2' : 'v1',
+/** The organisation tag (049c FR-C2): only the organisation's id. 071: no layout tag (one layout). */
+export const studioTags = (organizationId: string | null | undefined) => ({
   studio_org: organizationId ?? 'none',
 });
 
@@ -55,5 +54,3 @@ export const pageTag = (pathname: string) =>
     .replace(/\/\d+(?=\/|$)/g, '/:n')
     .replace(/\/+$/, '') || '/';
 
-/** The layout from a document.cookie string (studio_shell=v1|v2), for the very first page load. */
-export const layoutFromCookie = (cookie: string) => (/(?:^|;\s*)studio_shell=v2(?:;|$)/.test(cookie) ? 'v2' : 'v1');

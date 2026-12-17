@@ -8,38 +8,11 @@ import { Avatar } from '@/components/portal/Avatar';
 import { CreateOrganizationFlow } from '@/components/portal/admin/CreateOrganizationFlow';
 import { PRODUCT_LABEL, type HeaderModel } from '@/components/header/useHeaderModel';
 import type { ProductKey } from '@/lib/productNavigation';
-import { ShellToggle } from '@/components/shell/ShellToggle';
 
 /*
- * Feature 030 — TopHeader's controls as composable pieces. Markup moved VERBATIM
- * from TopHeader.tsx; the current header renders them exactly as before.
+ * Feature 030 — the header's controls as composable pieces (first written for the
+ * old layout's TopHeader, which 071 removed).
  */
-
-/** Menu button (touch), organisation switcher and product switcher. */
-export function HeaderContextControls({
-  m,
-  onOpenNav,
-}: {
-  m: HeaderModel;
-  onOpenNav?: () => void;
-}) {
-  return (
-    <div className="flex items-center gap-3 min-w-0">
-      <button
-        type="button"
-        onClick={onOpenNav}
-        className="desk:hidden -ml-1 flex-shrink-0 p-2 rounded-full text-on-surface-variant hover:bg-surface-container-low"
-        aria-label="Open navigation menu"
-      >
-        <span className="material-symbols-outlined">menu</span>
-      </button>
-
-      <HeaderOrgSwitcher m={m} />
-
-      <HeaderProductSwitcher m={m} />
-    </div>
-  );
-}
 
 /** Organisation switcher (incl. New Organisation, Organisations and Moderation for Stawi admins). */
 export function HeaderOrgSwitcher({ m }: { m: HeaderModel }) {
@@ -177,7 +150,7 @@ export function HeaderProductSwitcher({
   onSwitch,
 }: {
   m: HeaderModel;
-  /** Feature 051 (Studio 2.0): the product to show as current; omitted = the route's product (current layout). */
+  /** Feature 051 (Studio 2.0): the product to show as current; omitted = the route's product. */
   selected?: ProductKey | null;
   /** Feature 051 (Studio 2.0): what pressing a product does; omitted = navigate as today. */
   onSwitch?: (product: ProductKey) => void;
@@ -554,8 +527,6 @@ export function HeaderActions({ m, search }: { m: HeaderModel; /** Feature 048d:
                 <p className="px-4 py-1 text-xs text-on-surface-variant truncate">
                   {profile?.email}
                 </p>
-                {/* Feature 030: switch between the current layout and the Studio 2.0 shell (both layouts). */}
-                <ShellToggle onDone={() => setMenuOpen(false)} />
                 <button
                   onClick={handleLogout}
                   className="w-full text-left px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low"

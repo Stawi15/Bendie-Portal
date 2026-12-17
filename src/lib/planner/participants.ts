@@ -1,11 +1,12 @@
-import type { ParticipantLogisticsInfo } from '@/components/portal/PlannerPeopleList';
-
 /**
  * Feature 044a — Participants table (pure). Travel gaps read today's per-participant
  * logistics summary (the Participants page's own aggregate fetch): a flight label of
  * "Missing" or no record means no flight; no hotel label means no booking (today's page
  * shows that as "Missing" too); no transport label means unassigned.
  */
+
+/** Portal UX continuation (016) — one flight/hotel/ground-transport indicator per participant, built from one aggregate fetch each (never per-row). Moved here from the retired PlannerPeopleList (071). */
+export type ParticipantLogisticsInfo = { flightsLabel: string; hotelLabel: string | null; transportLabel: string | null };
 
 export type ParticipantFilter = 'all' | 'no_flight' | 'no_hotel' | 'no_transport';
 

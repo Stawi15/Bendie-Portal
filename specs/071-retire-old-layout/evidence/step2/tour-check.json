@@ -1,0 +1,40 @@
+{
+  "org_admin": {
+    "replay_buttons": [
+      "tour\nTake the tour"
+    ],
+    "tours": {
+      "tour\nTake the tour": [
+        "Welcome to Bendie Studio \u00b7 1 of 6\n\nWelcome to Bendie Studio\n\nA one-minute look around. You can skip it, and replay it any time from Settings.\n\nSkip tour\nNext",
+        "Welcome to Bendie Studio \u00b7 2 of 6\n\nYour organisation\n\nHome, Events, People, Library and Activity are all here. Teams is a tab of People.\n\nSkip tour\nBack\nNext",
+        "Welcome to Bendie Studio \u00b7 3 of 6\n\nBendie and Bendie Planner\n\nOn Events, People and other pages, the switch at the top moves between the attendee app (Bendie) and logistics (Bendie Planner).\n\nSkip tour\nBack\nNext",
+        "Welcome to Bendie Studio \u00b7 4 of 6\n\nSearch or jump to anything\n\nFind pages, events, speakers and sessions, or run an action. The shortcut is \u2318K (Ctrl K on Windows).\n\nSkip tour\nBack\nNext",
+        "Welcome to Bendie Studio \u00b7 5 of 6\n\nCreate an event\n\nStart from scratch, or let the Copilot read a brief or document and fill in the details for you to check.\n\nSkip tour\nBack\nNext",
+        "Welcome to Bendie Studio \u00b7 6 of 6\n\nNext: inside an event\n\nOpen any event and the tour continues there, with the event\u2019s pages, guided build and the Copilot.\n\nSkip tour\nBack\nDone"
+      ]
+    }
+  },
+  "stawi_admin": {
+    "replay_buttons": [
+      "tour\nTake the tour",
+      "tour\nTake the platform tour"
+    ],
+    "tours": {
+      "tour\nTake the tour": [
+        "Welcome to Bendie Studio \u00b7 1 of 6\n\nWelcome to Bendie Studio\n\nA one-minute look around. You can skip it, and replay it any time from Settings.\n\nSkip tour\nNext",
+        "Welcome to Bendie Studio \u00b7 2 of 6\n\nYour organisation\n\nHome, Events, People, Library and Activity are all here. Teams is a tab of People.\n\nSkip tour\nBack\nNext",
+        "Welcome to Bendie Studio \u00b7 3 of 6\n\nBendie and Bendie Planner\n\nOn Events, People and other pages, the switch at the top moves between the attendee app (Bendie) and logistics (Bendie Planner).\n\nSkip tour\nBack\nNext",
+        "Welcome to Bendie Studio \u00b7 4 of 6\n\nSearch or jump to anything\n\nFind pages, events, speakers and sessions, or run an action. The shortcut is \u2318K (Ctrl K on Windows).\n\nSkip tour\nBack\nNext",
+        "Welcome to Bendie Studio \u00b7 5 of 6\n\nCreate an event\n\nStart from scratch, or let the Copilot read a brief or document and fill in the details for you to check.\n\nSkip tour\nBack\nNext",
+        "Welcome to Bendie Studio \u00b7 6 of 6\n\nNext: inside an event\n\nOpen any event and the tour continues there, with the event\u2019s pages, guided build and the Copilot.\n\nSkip tour\nBack\nDone"
+      ],
+      "tour\nTake the platform tour": [
+        "Platform tools \u00b7 1 of 5\n\nPlatform tools\n\nOnly platform admins see this section. Organisations, Moderation and the Games library are here, and in \u2318K.\n\nSkip tour\nNext",
+        "Platform tools \u00b7 2 of 5\n\nOrganisations\n\nEvery client organisation: its products, its Planner connection, and whether the Copilot is on.\n\nSkip tour\nBack\nNext",
+        "Platform tools \u00b7 3 of 5\n\nModeration\n\nReports and blocks from the Bendie app, for every event.\n\nSkip tour\nBack\nNext",
+        "Platform tools \u00b7 4 of 5\n\nGames library\n\nThe default Human Bingo prompts and Connects cards. Events without their own copy use these.\n\nSkip tour\nBack\nNext",
+        "Platform tools \u00b7 5 of 5\n\nBin\n\nDeleted events and organisations stay here for 30 days, so they can be restored. Then they\u2019re deleted for good.\n\nSkip tour\nBack\nDone"
+      ]
+    }
+  }
+}

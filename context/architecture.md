@@ -30,8 +30,8 @@ src/
 │   └── portal/
 │       ├── layout.tsx, page.tsx, loading.tsx
 │       ├── events/page.tsx                                  → org-wide events list
-│       ├── layout.tsx (server)                               → reads the `studio_shell` cookie → `components/shell/PortalShell`
-│       ├── events/[eventId]/layout.tsx                       → `useEventWorkspace()` → EventWorkspaceV1 (current) | EventWorkspaceV2 (Studio 2.0)
+│       ├── layout.tsx (server, `force-dynamic`)              → `components/shell/PortalShell` (one layout, 071)
+│       ├── events/[eventId]/layout.tsx                       → `useEventWorkspace()` → EventWorkspaceV2
 │       ├── events/[eventId]/{dashboard,basics,hero,theme,terminology,
 │       │   facilitators,agenda,attendee-travel,activities,excursions,
 │       │   expo,news,networking,faqs,info-center,emergency,
@@ -40,8 +40,8 @@ src/
 │       ├── people/page.tsx, teams/page.tsx, assets/page.tsx
 │       ├── settings/page.tsx, activity-log/page.tsx
 ├── components/portal/          → reusable portal UI (pages' building blocks)
-├── components/shell/           → Feature 030: PortalShell, AppShell (v2 frame), sidebars, ContextStrip, Breadcrumbs, RightPanel, EventWorkspaceV1/V2
-├── components/header/          → Feature 030: the header's model (`useHeaderModel`) and parts, shared by v1 TopHeader and the v2 top bar/sidebar
+├── components/shell/           → Feature 030: PortalShell, AppShell (the frame), sidebars, ContextStrip, Breadcrumbs, RightPanel, EventWorkspaceV2
+├── components/header/          → Feature 030: the header's model (`useHeaderModel`) and parts, used by the shell's top bar and sidebar
 ├── contexts/                   → AuthContext, EventContext, OrganizationContext, ConfirmContext
 ├── lib/                        → supabaseClient.ts, portalAuth.ts, csvImport.ts, assetUpload.ts,
 │                                   eventSectionMeta.ts, eventStats.ts, portalLabels.ts,
@@ -70,14 +70,16 @@ There is no `agent/`, `actions/`, or `services/` layer — this is a much flatte
 
 ---
 
-## Studio 2.0 shell (Feature 030)
+## Bendie Studio shell (Feature 030; one layout since 071)
 
-Two layouts wrap the same pages, chosen per browser by the `studio_shell` cookie (`v1` default, `v2` = Studio 2.0; `?shell=v1|v2` overrides and sticks). `app/portal/layout.tsx` is a server component that reads the cookie (so `/portal/*` renders per request) and passes it to the client `PortalShell`. The account menu's "Try the new layout" / "Back to the current layout" switches it.
+Bendie Studio has **one layout** (the Studio 2.0 design, Features 030–070). Feature 071 removed the old layout (v1): the `studio_shell` cookie and `?shell=` are no longer read, there is no account-menu layout toggle, and the per-organisation Studio 2.0 switch (`organization_studio2`, 049a) is gone from the code. The TEST table and its migration file remain as history; production never gets it. `app/portal/layout.tsx` sets `export const dynamic = 'force-dynamic'` so `/portal/*` still renders per request (it used to be dynamic because it read the cookie). Page components keep their `…V2` names; there is no V1 to tell them apart from any more.
 
-- **v1** (current): `OrgSideNav` + `TopHeader`; event pages via `EventWorkspaceV1` (area tabs + steps).
-- **v2**: `AppShell` (global top bar: search, activity, settings, account, New event) + a sidebar + canvas (breadcrumbs, page, Previous/Next) + one right-panel slot (no content yet). Organisation routes use `OrgSidebar`; event routes use `EventSidebar` (six areas from `EVENT_SECTIONS[].area`, display only) with the `ContextStrip` (products, visibility in the attendee app, your role).
-- Both event layouts render from one `useEventWorkspace()` and share `EventContentGate`, so availability, redirects and paused-product rules can't drift. Never decide availability in a layout or sidebar.
-- The header's state lives in `useHeaderModel()`; the v1 header and the v2 shell render the same parts (`components/header/HeaderParts.tsx`).
+- `AppShell` (global top bar: search, activity, settings, account, New event) + a sidebar + canvas (breadcrumbs, page, Previous/Next) + one right-panel slot (no content yet). Organisation routes use `OrgSidebar`; event routes use `EventSidebar` (six areas from `EVENT_SECTIONS[].area`, display only) with the `ContextStrip` (products, visibility in the attendee app, your role).
+- Event pages render from one `useEventWorkspace()` through `EventContentGate`, so availability, redirects and paused-product rules live in one place. Never decide availability in a layout or sidebar.
+- The header's state lives in `useHeaderModel()`; the shell renders its parts (`components/header/HeaderParts.tsx`).
+- `ShellContext` holds only the small-screen navigation drawer state.
+- Sentry tags: `studio_org` and `studio_page` (`SentryTags`, `lib/sentryScrub.ts`). The `studio_layout` tag was dropped in 071.
+- Per-organisation switches: only the Copilot (`organization_ai`), on Platform › Organisations, the organisation page and Settings.
 
 ---
 

@@ -43,8 +43,8 @@ const isOrgPage = (path: string) => clean(path).startsWith('/portal') && !isEven
 export const TOURS: TourDef[] = [
   {
     id: 'studio2',
-    title: 'What’s new in Studio 2.0',
-    replayLabel: 'Take the Studio 2.0 tour',
+    title: 'Welcome to Bendie Studio',
+    replayLabel: 'Take the tour',
     audience: 'everyone',
     home: '/portal',
     chapters: [
@@ -53,8 +53,8 @@ export const TOURS: TourDef[] = [
         match: (p) => isOrgPage(p) && !isAdminPage(p),
         steps: [
           {
-            title: 'Welcome to Studio 2.0',
-            body: 'A one-minute look at what’s new. You can skip it, and replay it any time from Settings.',
+            title: 'Welcome to Bendie Studio',
+            body: 'A one-minute look around. You can skip it, and replay it any time from Settings.',
           },
           {
             target: 'nav[aria-label="Organisation"]',
@@ -76,11 +76,6 @@ export const TOURS: TourDef[] = [
             target: 'header button[aria-label="New event"]',
             title: 'Create an event',
             body: 'Start from scratch, or let the Copilot read a brief or document and fill in the details for you to check.',
-          },
-          {
-            target: 'button[aria-label="Account menu"]',
-            title: 'Switch back any time',
-            body: 'Your account menu lets you go back to the current layout, and return to Studio 2.0 later.',
           },
           {
             title: 'Next: inside an event',
@@ -134,7 +129,7 @@ export const TOURS: TourDef[] = [
           {
             target: 'a[href="/portal/admin/organisations"]',
             title: 'Organisations',
-            body: 'Every client organisation: its products, its Planner connection, and whether Studio 2.0 and the Copilot are on.',
+            body: 'Every client organisation: its products, its Planner connection, and whether the Copilot is on.',
           },
           {
             target: 'a[href="/portal/admin/moderation"]',
@@ -159,7 +154,7 @@ export const TOURS: TourDef[] = [
         steps: [
           {
             target: '[data-tour="org-switch-columns"]',
-            title: 'Studio 2.0 and the Copilot at a glance',
+            title: 'The Copilot at a glance',
             body: 'On or Off for every organisation. Open an organisation to change them.',
           },
         ],
@@ -170,8 +165,8 @@ export const TOURS: TourDef[] = [
         steps: [
           {
             target: '[data-tour="org-switches"]',
-            title: 'Turn them on or off',
-            body: 'Studio 2.0 lets this organisation’s members switch layouts; the Copilot adds the assistant to their event pages. Changes apply straight away.',
+            title: 'Turn it on or off',
+            body: 'The Copilot adds the assistant to this organisation’s event pages. Changes apply straight away.',
           },
         ],
       },

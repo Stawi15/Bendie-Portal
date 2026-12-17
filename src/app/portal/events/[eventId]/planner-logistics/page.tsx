@@ -6,14 +6,11 @@ import toast from 'react-hot-toast';
 import { SectionHeader } from '@/components/portal/SectionHeader';
 import { PRODUCT_PRESENTATION } from '@/lib/productPresentation';
 import { useConfirm } from '@/contexts/ConfirmContext';
-import { PlannerFlightList } from '@/components/portal/PlannerFlightList';
 import { PlannerFlightTableV2, PlannerHotelTableV2 } from '@/components/planner/LogisticsTablesV2';
 import { PlannerTransportBoardV2 } from '@/components/planner/TransportBoardV2';
-import { useShell } from '@/components/shell/ShellContext';
 import { PlannerFlightModal, type PlannerFlightClient, type ParticipantOption, type PlannerFlightFormValues } from '@/components/portal/PlannerFlightModal';
-import { PlannerHotelList } from '@/components/portal/PlannerHotelList';
 import { PlannerHotelModal, type PlannerHotelBookingClient, type PlannerHotelFormValues } from '@/components/portal/PlannerHotelModal';
-import { PlannerGroundTransportList, type PlannerGroundTransportMovement, type PlannerGroundTransportVehicle, type PlannerAssignmentClient } from '@/components/portal/PlannerGroundTransportList';
+import { type PlannerGroundTransportMovement, type PlannerGroundTransportVehicle, type PlannerAssignmentClient } from '@/lib/planner/transport';
 import { PlannerMovementModal, type PlannerMovementFormValues } from '@/components/portal/PlannerMovementModal';
 import { PlannerVehicleModal, type PlannerVehicleFormValues } from '@/components/portal/PlannerVehicleModal';
 import { PlannerAssignPassengerModal, type VehicleOption } from '@/components/portal/PlannerAssignPassengerModal';
@@ -102,7 +99,6 @@ type MoveTarget = { kind: 'move'; assignment: PlannerAssignmentClient; movement:
 
 export default function PlannerLogisticsPage() {
   // Feature 044d: Studio 2.0 shows Flights and Hotels as Studio 2.0 tables (same data and actions).
-  const { shell } = useShell();
   const { eventId } = useParams<{ eventId: string }>();
   const router = useRouter();
   const pathname = usePathname();
@@ -1075,94 +1071,49 @@ export default function PlannerLogisticsPage() {
       </div>
 
       {subTab === 'flights' && (
-        shell === 'v2' ? (
-          <PlannerFlightTableV2
-            flights={flights}
-            canManage={capability.canManage}
-            busyId={busyId}
-            onEdit={openEditFlight}
-            onDelete={handleDeleteFlight}
-            onToggleMarked={handleToggleMarked}
-            onAdd={openCreateFlight}
-            onImportCsv={() => setCsvModalOpen(true)}
-            selectedId={flightModalOpen ? (editingFlight?.id ?? null) : null}
-          />
-        ) : (
-          <PlannerFlightList
-            flights={flights}
-            canManage={capability.canManage}
-            busyId={busyId}
-            onEdit={openEditFlight}
-            onDelete={handleDeleteFlight}
-            onToggleMarked={handleToggleMarked}
-            onAdd={openCreateFlight}
-            onImportCsv={() => setCsvModalOpen(true)}
-          />
-        )
+        <PlannerFlightTableV2
+          flights={flights}
+          canManage={capability.canManage}
+          busyId={busyId}
+          onEdit={openEditFlight}
+          onDelete={handleDeleteFlight}
+          onToggleMarked={handleToggleMarked}
+          onAdd={openCreateFlight}
+          onImportCsv={() => setCsvModalOpen(true)}
+          selectedId={flightModalOpen ? (editingFlight?.id ?? null) : null}
+        />
       )}
       {subTab === 'hotels' && (
-        shell === 'v2' ? (
-          <PlannerHotelTableV2
-            bookings={bookings}
-            canManage={capability.canManage}
-            busyId={busyId}
-            onEdit={openEditHotel}
-            onDelete={handleDeleteHotel}
-            onAdd={openCreateHotel}
-            onImportCsv={() => setCsvModalOpen(true)}
-            selectedId={hotelModalOpen ? (editingBooking?.id ?? null) : null}
-          />
-        ) : (
-          <PlannerHotelList
-            bookings={bookings}
-            canManage={capability.canManage}
-            busyId={busyId}
-            onEdit={openEditHotel}
-            onDelete={handleDeleteHotel}
-            onAdd={openCreateHotel}
-            onImportCsv={() => setCsvModalOpen(true)}
-          />
-        )
+        <PlannerHotelTableV2
+          bookings={bookings}
+          canManage={capability.canManage}
+          busyId={busyId}
+          onEdit={openEditHotel}
+          onDelete={handleDeleteHotel}
+          onAdd={openCreateHotel}
+          onImportCsv={() => setCsvModalOpen(true)}
+          selectedId={hotelModalOpen ? (editingBooking?.id ?? null) : null}
+        />
       )}
       {subTab === 'groundTransport' && (
-        shell === 'v2' ? (
-          <PlannerTransportBoardV2
-            movements={movements}
-            canManage={capability.canManage}
-            busyId={busyId}
-            onEditMovement={openEditMovement}
-            onDeleteMovement={handleDeleteMovement}
-            onAddVehicle={openCreateVehicle}
-            onEditVehicle={openEditVehicle}
-            onDeleteVehicle={handleDeleteVehicle}
-            onAssign={openAssign}
-            onMove={(assignment) => {
-              const movement = movements.find((m) => m.id === assignment.movementId);
-              if (movement) openMove(assignment, movement);
-            }}
-            onUnassign={handleUnassign}
-            onAddMovement={openCreateMovement}
-            onMoveTo={handleMoveTo}
-          />
-        ) : (
-          <PlannerGroundTransportList
-            movements={movements}
-            canManage={capability.canManage}
-            busyId={busyId}
-            onEditMovement={openEditMovement}
-            onDeleteMovement={handleDeleteMovement}
-            onAddVehicle={openCreateVehicle}
-            onEditVehicle={openEditVehicle}
-            onDeleteVehicle={handleDeleteVehicle}
-            onAssign={openAssign}
-            onMove={(assignment) => {
-              const movement = movements.find((m) => m.id === assignment.movementId);
-              if (movement) openMove(assignment, movement);
-            }}
-            onUnassign={handleUnassign}
-            onAddMovement={openCreateMovement}
-          />
-        )
+        <PlannerTransportBoardV2
+          movements={movements}
+          canManage={capability.canManage}
+          busyId={busyId}
+          onEditMovement={openEditMovement}
+          onDeleteMovement={handleDeleteMovement}
+          onAddVehicle={openCreateVehicle}
+          onEditVehicle={openEditVehicle}
+          onDeleteVehicle={handleDeleteVehicle}
+          onAssign={openAssign}
+          onMove={(assignment) => {
+            const movement = movements.find((m) => m.id === assignment.movementId);
+            if (movement) openMove(assignment, movement);
+          }}
+          onUnassign={handleUnassign}
+          onAddMovement={openCreateMovement}
+          onMoveTo={handleMoveTo}
+        />
       )}
 
       <PlannerFlightModal
