@@ -604,7 +604,7 @@ Last updated: 2026-12-03
 **Run of show (046):** day sections (`bg-surface-container-lowest border rounded-ui-lg p-3`, heading `text-sm font-semibold`); rows `flex gap-3 px-3 py-2.5 rounded-ui-md`, time column `w-[92px] tabular-nums`; layer tags Agenda = StatusBadge.Info, Production = `bg-product-planner-bg text-product-planner-fg` pill; parallel tracks nested `ml-6 border-l-2 border-outline-variant pl-3`; "Internal notes" = StatusBadge.Warning `lock`; open row `bg-primary/5 ring-1 ring-primary/30`.
 **Org Home (047a):** metric tiles `bg-surface-container-lowest border border-outline-variant rounded-ui-lg px-4 py-3`, icon `text-[22px] text-primary`, value `text-xl font-semibold tabular-nums`; sections same card with `h2 text-sm font-semibold px-4 pt-3 pb-2`; rows `border-t border-outline-variant px-4 py-2.5 hover:bg-surface-container-low/60`; product tags = `product-*-bg/fg` pills `text-[11px]`; readiness = StatusBadge (Blocking / Warning / Done); product filter = FilterTabs.
 **People | Teams tabs (047b):** link tabs styled like FilterTabs (`inline-flex gap-1 p-1 rounded-ui-lg bg-surface-container-low`; current `bg-surface-container-lowest text-primary shadow-elev-1`, `aria-current="page"`), in a `nav` above the page heading. Teams = DataTable with no row open; explicit text buttons (`h-8 px-2 rounded-ui-sm text-xs font-medium`, Manage members `text-primary`, Delete `text-error`) in both the table and the phone list.
-**Library and Activity (047c):** Library = MediaGrid (037) with actions under the card (Copy link `text-primary`, Delete `text-error ml-auto`, `h-8 px-2 rounded-ui-sm text-xs`); Activity = one `ul` card (`bg-surface-container-lowest border border-outline-variant rounded-ui-lg divide-y`), rows are disclosure buttons (`px-4 py-3`, `aria-expanded`), details `bg-surface-container-low/40` as a `dl`; filters = DataTable.Filter with a text Reset; errors = DataTable.Error with Retry; page heading `font-headline-md` like the other org pages.
+**Library and Activity (047c):** Library = MediaGrid (037) with actions under the card (Copy link `text-primary`, Delete `text-error ml-auto`, `h-8 px-2 rounded-ui-sm text-xs`); Activity = one `ul` card (`bg-surface-container-lowest border border-outline-variant rounded-ui-lg divide-y`), rows are disclosure buttons (`px-4 py-3`, `aria-expanded`), details `bg-surface-container-low/40` as a `dl`; filters = DataTable.Filter with a text Reset; errors = DataTable.Error with Retry; page heading `font-headline-md` like the other org pages. **072 update (2026-12-17):** Library has no "managed by Stawi" state any more: org admins, event organisers and platform admins see the grid and Upload; anyone else gets `DataTable.Empty icon="lock"` "Only organisation admins and event organisers can use the Library" and no Upload, with the subtitle shortened to "Images shared across your organisation." (`useLibraryAccess`). Library is hidden in the sidebar and ⌘K for them (`m.showLibrary`), like Activity. Delete is rendered only for org admins and platform admins (`useOrgAdmin`). Activity has no "kept by Stawi" state either; it is reached by org admins only, and anyone else who opens `/portal/activity-log` sees the page heading plus `DataTable.Empty icon="lock"` "Only organisation admins can see this" with one line pointing to each event's own Activity page (no Retry, no action). Hidden, not disabled: Activity in the sidebar, ⌘K and the header bell.
 **Guided build (048a):** sidebar switch (`role=switch`, track `h-5 w-9 rounded-full bg-primary|bg-outline-variant`, knob `bg-surface-container-lowest shadow-elev-1`), progress text `text-xs` + bar `h-1.5 rounded-full bg-surface-container-low` / fill `bg-primary`; steps are SHELL_ITEM links (current `SHELL_ITEM_ACTIVE`, `aria-current="step"`), icons check_circle `text-status-done-fg` / error `text-status-blocking-fg` / radio_button_*; right-hand status `text-[11px] text-on-surface-variant`.
 **Create sheet (048b):** right sheet `fixed inset-y-0 right-0 w-full sm:w-[480px] bg-surface-container-lowest shadow-elev-3` (shell-sheet-in), backdrop `bg-on-surface/40`; header `font-headline-sm`, body `px-5 py-4 space-y-5`, footer `border-t` with btn-secondary + btn-primary; product radios `rounded-ui-md border px-3 py-2.5` (selected `border-primary bg-primary/5 ring-1 ring-primary/30`, radio_button icons), named by label with the description linked; "More options" disclosure with `aria-expanded`.
 **Export (048c):** `btn-secondary` with `download` icon ("Exporting…" while busy) beside the page's Import/Add buttons; disclosure panel `absolute right-0 mt-1 w-56 p-1 bg-surface-container-lowest border border-outline-variant rounded-ui-md shadow-elev-2`, options `h-control px-3 rounded-ui-sm text-sm hover:bg-surface-container-low` (Excel first, then CSV), note `text-[11px] text-on-surface-variant` "The whole list, as you can see it."
@@ -618,6 +618,32 @@ Last updated: 2026-12-03
 These exist and are in active use but haven't had their classes extracted into this registry yet — capture with `/imprint [filepath]` the next time each is touched:
 
 `CsvImportModal` (Feature 021 options and Feature 023 steps captured above; the base pick/preview/result shell is not), `AssetPickerModal`, `Avatar`, `CreateEventModal`, `CreateOrganizationModal`, `CreateTeamModal`, `AddPersonModal`, `EditProfileModal`, `TeamMembersModal`, `EventAssignmentsDropdown`, `ComingSoonPanel` (currently unused dead code — confirm before deleting or wiring it up).
+
+### Access note: a page that isn't for this person (Feature 072)
+
+Files: `src/app/portal/activity-log/page.tsx`, `src/components/org/LibraryPageV2.tsx` (shell: `DataTable.Empty` → `Message` in `src/components/data/DataTable.tsx`)
+Last updated: 2026-12-17
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-surface-container-lowest` (from `DataTable.Empty`) |
+| Border           | `border border-outline-variant` |
+| Border radius    | `rounded-ui-lg` |
+| Icon             | `icon="lock"`, `material-symbols-outlined text-5xl text-on-surface-variant/40 mb-3` |
+| Text — primary   | title `font-medium text-on-surface`: "Only organisation admins can see this" / "Only organisation admins and event organisers can use the Library" |
+| Text — secondary | one line `text-sm text-on-surface-variant mt-1 max-w-md mx-auto`: where to go or whom to ask |
+| Spacing          | `py-10 px-4` (from `Message`); page heading above as usual (`font-headline-md text-headline-md text-on-surface`) |
+| Hover state      | none (no button) |
+| Shadow           | none |
+| Accent usage     | none |
+
+**Pattern notes:**
+- Use when a signed-in person can open a page's address but the page isn't for their role. Title = "Only <who> can <see this / use the X>"; one sentence on what to do instead. No action button, no Retry, no "managed by Stawi" wording.
+- Hide the page's entry points (sidebar and ⌘K) for the same people, decided once in the header model (`m.showActivity`, `m.showLibrary`) and read by `OrgSidebar` and `CommandPalette`. Hidden, not disabled; hidden while the check runs.
+- Don't fetch the page's data for them (the Activity page mounts its reader only for admins).
+- While the role check runs: the page's normal skeleton, never the note (avoids flashing "Only …" at people it is for).
+- Keep the heading; shorten any subtitle that describes actions the person can't take (Library: "Images shared across your organisation.").
+- The check is display-only; the database rules enforce. If the check itself fails, show the page and let the rules decide (Library's `useLibraryAccess`) rather than locking out someone it is for.
 
 ### Icon sizes (fix, 2026-12-04)
 

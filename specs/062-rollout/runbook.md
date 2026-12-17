@@ -15,7 +15,7 @@ Since 071 there is one layout: after deploying, **everyone sees Bendie Studio** 
 - Check: the site loads; signing in works; every organisation opens in Bendie Studio. Old `studio_shell` cookies and `?shell=` links are ignored.
 
 ## 2. Database (Bendie **production** project), in this order
-Run each file in the production project's SQL editor. All are additive (new tables or new policies; nothing existing is changed or removed).
+Run each file in the production project's SQL editor. 1–5 are additive (new tables or new policies; nothing existing is changed or removed). 6 replaces 4 existing policies; see its pre-check.
 
 | # | File | Adds | Check (SQL) |
 |---|---|---|---|
@@ -24,8 +24,14 @@ Run each file in the production project's SQL editor. All are additive (new tabl
 | 3 (was 4) | `supabase/migrations/organiser_faqs_speakers.sql` | Write policies: event hosts/organisers/admins can edit their event's FAQs and speakers | `select policyname from pg_policies where policyname in ('faqs_write_event_organisers','facilitators_write_event_organisers');` → 2 rows |
 | 4 (was 5) | `supabase/migrations/event_org_bin.sql` (066) | Delete events and organisations with a 30-day bin: `deleted_at`/`deleted_by` columns, 4 restrictive "not in bin" policies, 11 bin functions | The 3 checks at the end of the file → 4, 4, 11 |
 | 5 (was 6) | `supabase/migrations/copilot_attachments_limits.sql` (067a) | `ai_action_log.attachments` (counts only), index `ai_action_log_user_created`, `ai_user_usage()` (per-person limits; without it every AI request is refused with 503) | `select proname from pg_proc where proname='ai_user_usage';` → 1 row; `select column_name from information_schema.columns where table_name='ai_action_log' and column_name='attachments';` → 1 row |
+| 6 | `supabase/migrations/zz_org_library_activity_access.sql` (072) | Library, Activity and Teams access: helpers `is_organization_staff()` and `can_use_org_library()`; 10 policies (org admins and event organisers can list, pick and upload Library images — plain members can't; org admins delete; Activity read by org admins, direct inserts by platform admins only; Teams read by staff only); removes 4 older policies (`System can insert organization audit log entries`, `org_assets_public_read`, `teams_select_org_member`, `team_members_select_org_member`). **Changes existing rules**, unlike 1–5. | **First** the read-only pre-check (below). After: the post-check in the file → 10, 0, 2 |
 
 **Order matters for migration 5 (was 6):** apply it to production **before** the 067a code is deployed. The code checks each person's limits through `ai_user_usage()` and fails closed: without the function every Copilot, Read a document, brief and draft request is refused ("Copilot is unavailable"), and the server log says `ai_user_usage() is missing`. Run its two checks first, then merge.
+
+**Migration 6 (072): pre-check, then apply, then deploy.**
+1. Run the read-only pre-check from `specs/072-library-activity-access/contracts/access-rules.md` ("Production pre-check") in production. It must return exactly the "Before" set (23 rows, as recorded in `specs/072-library-activity-access/evidence/before-policies.md`). **If anything differs, stop** and compare with TEST before going on.
+2. Apply `zz_org_library_activity_access.sql` (it can be run again safely), then its post-check → 10, 0, 2.
+3. Only then deploy the 072 code. The code hides Activity and Library Delete from people the new rules refuse; deployed without the migration, org admins would see an empty Activity and Library.
 
 Note on 3 (was 4): it changes who can edit (organisers gain FAQ and speaker editing). That is the developer's decision of 2026-12-07.
 
@@ -41,6 +47,7 @@ Names only (values from the providers' dashboards; never commit them). See `.env
 - [ ] Home, an event and Settings open in Bendie Studio (sidebar and canvas); the account menu has no layout option.
 - [ ] An organisation admin page shows the "Copilot" card, Off. Platform › Organisations has a Copilot column and no Studio 2.0 column.
 - [ ] Bin (066): Platform › Bin opens and is empty; an event's details page shows "Delete this event" (don't press it on a real event).
+- [ ] Library (072): as an organisation admin (not a Stawi admin), the Library lists the organisation's images and Upload works; Delete is shown. Activity opens and lists the upload. Delete the test image afterwards.
 - [ ] Sentry receives a test error from `production` (optional: trigger one from the browser console on a test page).
 
 ## 5. The Copilot for the friendly client
@@ -53,3 +60,4 @@ Names only (values from the providers' dashboards; never commit them). See `.env
 - Layout: there is no per-organisation layout rollback any more. To go back, redeploy the previous `main` (below).
 - Copilot: the organisation's "Copilot" switch Off, or `AI_ENABLED=false` for everyone.
 - Code: redeploy the previous `main`. The migrations can stay (additive; unused tables are harmless). Migration 4 (was 5) can be undone by dropping its 4 `*_not_in_bin*` policies (binned items reappear; restore them first). Migration 3 (was 4) can be undone with `drop policy faqs_write_event_organisers on faqs; drop policy facilitators_write_event_organisers on facilitators;`.
+- Migration 6 (072): run the rollback section at the end of `zz_org_library_activity_access.sql` (drops the 10 new policies and 2 helpers, restores the 4 old policies), then redeploy the previous `main`. Do both: the 072 code on the old rules shows org admins an empty Library and Activity.

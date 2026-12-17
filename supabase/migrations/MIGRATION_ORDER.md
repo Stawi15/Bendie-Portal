@@ -115,6 +115,17 @@ in this explicit order, not `ORDER BY filename`**:
     corrective pass, R3/R4/R5; `CREATE OR REPLACE` of item 32's function body only, same
     signature — depends on item 32)**
 
+Later features' migrations (005 onward) are listed in each feature's spec and in
+`specs/062-rollout/runbook.md`. One is noted here because its order matters:
+
+- `zz_org_library_activity_access.sql` **(Feature 072 — replaces the open
+  `organization_audit_log` insert, the open `org-assets` listing and the two Teams
+  reads that admitted attendees; adds `is_organization_staff` / `can_use_org_library`.
+  Depends on item 1's `portal_is_global_admin` and `is_organization_admin`, on the
+  live `try_uuid()` helper (used by the existing storage policies; not in a committed file),
+  on `event_org_bin.sql`'s `events.deleted_at`, and on the Library, Activity and Teams
+  tables. Named `zz_` so it runs after the files whose policies it replaces.)**
+
 Items 1-2 are placed first deliberately (see their own file headers): they
 define helper functions (`portal_is_global_admin`, `is_organization_admin`,
 `is_event_host_or_organizer`, `set_updated_at`, etc.) that migrations from

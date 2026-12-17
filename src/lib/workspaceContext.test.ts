@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLANNER_SCOPE_NOTE,
+  isOrgAdminRole,
   roleLabel,
   visibilityLines,
   visibilitySentence } from './workspaceContext';
@@ -59,3 +60,12 @@ describe('roleLabel', () => {
   });
 });
 
+
+describe('isOrgAdminRole (072)', () => {
+  it.each(['owner', 'admin'])('%s is an organisation admin', (r) => {
+    expect(isOrgAdminRole(r)).toBe(true);
+  });
+  it.each(['member', 'attendee', null, undefined, ''])('%s is not', (r) => {
+    expect(isOrgAdminRole(r)).toBe(false);
+  });
+});

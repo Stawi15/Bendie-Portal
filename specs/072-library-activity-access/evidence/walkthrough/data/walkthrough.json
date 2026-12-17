@@ -1,0 +1,1101 @@
+{
+  "generated": "2026-12-17",
+  "base": "http://localhost:3450",
+  "environment": "TEST (synthetic data)",
+  "results": [
+    {
+      "role": "stawi_admin",
+      "path": "/portal",
+      "final_url": "/portal",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2560,
+      "h1": "Good morning, Test",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/activity-log",
+      "final_url": "/portal/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1978,
+      "h1": "Activity",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_activity-log.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/admin/moderation",
+      "final_url": "/portal/admin/moderation",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1976,
+      "h1": "Moderation",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_admin_moderation.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/admin/organisations",
+      "final_url": "/portal/admin/organisations",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1909,
+      "h1": "Organisations",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_admin_organisations.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/assets",
+      "final_url": "/portal/assets",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1953,
+      "h1": "Library",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_assets.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/bendie",
+      "final_url": "/portal/bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2895,
+      "h1": "Good morning, Test",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_bendie.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/bendie/events",
+      "final_url": "/portal/bendie/events",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3137,
+      "h1": "Bendie Events",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_bendie_events.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events",
+      "final_url": "/portal/bendie/events",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 2997,
+      "h1": "Bendie Events",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_events.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/no-access",
+      "final_url": "/portal/no-access",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1969,
+      "h1": "No organisation yet",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_no-access.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/no-product",
+      "final_url": "/portal/no-product",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1860,
+      "h1": "No product set up yet",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_no-product.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/people",
+      "final_url": "/portal/people",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2329,
+      "h1": "People",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_people.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/planner",
+      "final_url": "/portal/planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2782,
+      "h1": "Good morning, Test",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_planner.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/planner/events",
+      "final_url": "/portal/planner/events",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2768,
+      "h1": "Bendie Planner Events",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_planner_events.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/settings",
+      "final_url": "/portal/settings",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1882,
+      "h1": "Settings",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_settings.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/teams",
+      "final_url": "/portal/teams",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1837,
+      "h1": "Teams",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_teams.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/admin/organisations/5e5e0000-0000-4000-8000-000000000001",
+      "final_url": "/portal/admin/organisations/5e5e0000-0000-4000-8000-000000000001",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2376,
+      "h1": "Studio Test Org",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/portal_admin_organisations_5e5e0000-0000-4000-8000-000000000001.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activities",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activities",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2267,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_activities.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activity-log",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2513,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_activity-log.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2630,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_agenda.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/attendee-travel",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/attendee-travel",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2371,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_attendee-travel.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/basics",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/basics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3349,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_basics.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/bendie-planner",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/bendie-planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1708,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_bendie-planner.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 3657,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_dashboard.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/emergency",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2240,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_emergency.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/event-photos",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/event-photos",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1895,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_event-photos.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/excursions",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/excursions",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1900,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_excursions.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/expo",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/expo",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1901,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_expo.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/facilitators",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1917,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_facilitators.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/faqs",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2039,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_faqs.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/files",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/files",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2068,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_files.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/gallery",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/gallery",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2227,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_gallery.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/games",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/games",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2365,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_games.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/hero",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1889,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_hero.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/info-center",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2087,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_info-center.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/members",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/members",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2991,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "screenshot": "screenshots/stawi_admin/summit_members.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/networking",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/networking",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1955,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_networking.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/news",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/news",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2067,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_news.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/notifications",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/notifications",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 1981,
+      "h1": "Studio Test Summit 2027",
+      "flags": [
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_notifications.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-agenda",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3550,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-agenda.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-checklist",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3178,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-checklist.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-logistics",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3272,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-logistics.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-overview",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3061,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-overview.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-people",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3790,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-people.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-production",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3254,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-production.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-tasks",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3308,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-tasks.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/planner-vendors",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/dashboard?product=bendie",
+      "redirected": true,
+      "status": 200,
+      "load_ms": 3300,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_planner-vendors.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/terminology",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/terminology",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2377,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_terminology.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/theme",
+      "final_url": "/portal/events/5e5e0000-0000-4000-8000-0000000000e1/theme",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 2345,
+      "h1": "Studio Test Summit 2027",
+      "flags": [],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/summit_theme.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activities",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activities",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 7468,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_activities.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activity-log",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/activity-log",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6247,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_activity-log.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/agenda",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5700,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_agenda.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/attendee-travel",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/attendee-travel",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4584,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_attendee-travel.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/basics",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/basics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5573,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_basics.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/bendie-planner",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/bendie-planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5444,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_bendie-planner.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/dashboard",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/dashboard?product=bendie",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6097,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_dashboard.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/emergency",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/emergency",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6331,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_emergency.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/event-photos",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/event-photos",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 8533,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_event-photos.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/excursions",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/excursions",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 7666,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_excursions.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/expo",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/expo",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6142,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_expo.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/facilitators",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/facilitators",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 8650,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_facilitators.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/faqs",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/faqs",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5844,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_faqs.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/files",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/files",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5029,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_files.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/gallery",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/gallery",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5808,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_gallery.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/games",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/games",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5062,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_games.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/hero",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/hero",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4494,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_hero.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/info-center",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/info-center",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4531,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_info-center.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/members",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/members",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4867,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_members.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/networking",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/networking",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4528,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_networking.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/news",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/news",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4640,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_news.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/notifications",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/notifications",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4755,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_notifications.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-agenda",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-agenda",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5679,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-agenda.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-checklist",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-checklist",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 6202,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-checklist.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-logistics",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5347,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-logistics.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-overview",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-overview?product=planner",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4605,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-overview.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-people",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-people",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 7275,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-people.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-production",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-production",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5427,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-production.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-tasks",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-tasks",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5046,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-tasks.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-vendors",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/planner-vendors",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5758,
+      "h1": "tester",
+      "flags": [
+        "error_text",
+        "empty_state"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_planner-vendors.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/terminology",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/terminology",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 5366,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_terminology.jpg"
+    },
+    {
+      "role": "stawi_admin",
+      "path": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/theme",
+      "final_url": "/portal/events/a8f27084-53ad-4779-9379-72d5e820664c/theme",
+      "redirected": false,
+      "status": 200,
+      "load_ms": 4894,
+      "h1": "tester",
+      "flags": [
+        "error_text"
+      ],
+      "console_errors": [],
+      "screenshot": "screenshots/stawi_admin/tester_theme.jpg"
+    }
+  ]
+}
